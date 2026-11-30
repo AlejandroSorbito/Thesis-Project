@@ -103,6 +103,46 @@
     border: 1px solid #a7f3d0;
 }
 
+.status-verified {
+    background: #ecfdf5;
+    color: #065f46;
+    border: 1px solid #a7f3d0;
+}
+
+.status-pending-verification {
+    background: #fffbeb;
+    color: #92400e;
+    border: 1px solid #fde68a;
+}
+
+.profile-completion-reminder {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid #bfdbfe;
+    border-radius: 10px;
+    background: #eff6ff;
+    color: #1e3a8a;
+    font-size: 0.88rem;
+}
+
+.profile-completion-reminder[hidden] {
+    display: none;
+}
+
+.profile-reminder-link {
+    margin-left: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #1d4ed8;
+    font: inherit;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
 .profile-role {
     font-size: 0.95rem;
     font-weight: 700;

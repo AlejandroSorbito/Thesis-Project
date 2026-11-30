@@ -50,31 +50,30 @@ registerForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
 
     const firstName = document.getElementById('firstName').value;
+    const middleName = document.getElementById('middleName').value;
     const lastName = document.getElementById('lastName').value;
     const email = document.getElementById('email').value;
     const password = document.getElementById('password').value;
+    const confirmPassword = document.getElementById('confirmPassword').value;
     const role = document.getElementById('role').value;
-    const depedEmployeeId = document.getElementById('depedEmployeeId')?.value || '';
-    const plantillaItemNo = document.getElementById('plantillaItemNo')?.value || '';
-    const prcLicenseNo = document.getElementById('prcLicenseNo')?.value || '';
-    const employmentStatus = document.getElementById('employmentStatus')?.value || '';
-    const yearsInService = document.getElementById('yearsInService')?.value || '';
-    const division = document.getElementById('division')?.value || '';
     const school = document.getElementById('school')?.value || '';
-    const assignedInstitution = document.getElementById('assignedInstitution')?.value || school || '';
-    const department = document.getElementById('department')?.value || '';
-    const advisoryClass = document.getElementById('advisoryClass')?.value || '';
-    const educationalAttainment = document.getElementById('educationalAttainment')?.value || '';
-    const contactNumber = document.getElementById('contactNumber')?.value || '';
-    const teachingLevel = document.getElementById('teachingLevel')?.value || '';
 
-    // Maps the frontend HTML value attributes to the database ENUM values
+    if (password !== confirmPassword) {
+        alert('Passwords do not match. Please verify before submitting.');
+        return;
+    }
+
+    // Keep registration values aligned with the role values used by existing auth routing.
     const formRoleToEnum = {
         'Teacher': 'teacher',
-        'Master Teacher': 'teacher',
         'Principal': 'principal'
     };
     const normalizedRole = formRoleToEnum[role];
+
+    if (role === 'Super Admin') {
+        alert('Super Admin accounts are invitation-only. Please contact an administrator.');
+        return;
+    }
 
     if (!normalizedRole) {
         console.error(`No enum mapping for role "${role}" — check register.html dropdown values.`);
@@ -89,20 +88,21 @@ registerForm?.addEventListener('submit', async (e) => {
         options: {
             data: {
                 first_name: firstName,
+                middle_name: middleName,
                 last_name: lastName,
                 role: normalizedRole,
-                deped_employee_id: depedEmployeeId,
-                plantilla_item_no: plantillaItemNo,
-                prc_license_no: prcLicenseNo,
-                employment_status: employmentStatus,
-                years_in_service: yearsInService ? Number(yearsInService) : null,
-                division: division,
-                assigned_institution: assignedInstitution,
-                department: department,
-                advisory_class: advisoryClass,
-                educational_attainment: educationalAttainment,
-                contact_number: contactNumber,
-                grade_level: teachingLevel,
+                deped_employee_id: '',
+                plantilla_item_no: '',
+                prc_license_no: '',
+                employment_status: '',
+                years_in_service: null,
+                division: '',
+                assigned_institution: school,
+                department: '',
+                advisory_class: '',
+                educational_attainment: '',
+                contact_number: '',
+                grade_level: '',
                 school: school
             }
         }
@@ -115,6 +115,11 @@ registerForm?.addEventListener('submit', async (e) => {
     }
 
     console.log("Registration successful! Backend trigger handling profile creation.", data);
+    if (data.user?.id && normalizedRole !== 'admin') {
+        localStorage.setItem('kandili_profile_completion_pending', data.user.id);
+    } else if (!data.user?.id) {
+        console.error('Registration succeeded without a user ID; the profile completion prompt cannot be scheduled.');
+    }
     alert("Success! Account successfully created. You may now log in.");
 
     window.location.href = "login.html";

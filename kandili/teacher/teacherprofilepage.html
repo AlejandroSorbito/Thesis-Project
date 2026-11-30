@@ -130,7 +130,7 @@
                         <div class="profile-summary">
                             <div class="profile-heading">
                                 <h1 class="profile-name" id="display-name">Loading Name...</h1>
-                                <span class="status-badge status-active">Active Account</span>
+                                <span class="status-badge" id="verificationBadge">Pending Admin Verification</span>
                             </div>
                             <p class="profile-role" id="display-role">Loading Role...</p>
                             <div class="profile-highlights">
@@ -144,6 +144,12 @@
                         </div>
                     </section>
 
+                    <div class="profile-completion-reminder" id="profileCompletionReminder" role="status" hidden>
+                        <i class="fas fa-circle-info"></i>
+                        <span>Your DepEd HR details are incomplete. Complete your profile for accurate workload tracking and reports.</span>
+                        <button type="button" class="profile-reminder-link" id="completeProfileFromBanner">Complete profile</button>
+                    </div>
+
                     <!-- EDIT PROFILE FORM (EXPANDABLE) -->
                     <section class="card profile-card" id="edit-profile-section" style="display: none;">
                         <div class="section-heading">
@@ -153,6 +159,10 @@
                             <div class="form-group flex-2">
                                 <label>First Name</label>
                                 <input type="text" id="input-firstName" required>
+                            </div>
+                            <div class="form-group flex-2">
+                                <label>Middle Name</label>
+                                <input type="text" id="input-middleName">
                             </div>
                             <div class="form-group flex-2">
                                 <label>Last Name</label>
@@ -197,8 +207,16 @@
                                 <input type="text" id="input-institution">
                             </div>
                             <div class="form-group flex-2">
+                                <label>Division</label>
+                                <input type="text" id="input-division">
+                            </div>
+                            <div class="form-group flex-2">
                                 <label>Department / Subject</label>
                                 <input type="text" id="input-department">
+                            </div>
+                            <div class="form-group flex-2">
+                                <label>Grade Level / Teaching Model</label>
+                                <input type="text" id="input-gradeLevel">
                             </div>
                             <div class="form-group flex-2">
                                 <label>Advisory Class</label>
@@ -270,8 +288,16 @@
                                             <span id="display-institution">Not set</span>
                                         </div>
                                         <div class="detail-row">
+                                            <strong>Division</strong>
+                                            <span id="display-division">Not set</span>
+                                        </div>
+                                        <div class="detail-row">
                                             <strong>Grade Level / Department</strong>
                                             <span id="display-department">Not set</span>
+                                        </div>
+                                        <div class="detail-row">
+                                            <strong>Teaching Model</strong>
+                                            <span id="display-grade">Not set</span>
                                         </div>
                                         <div class="detail-row">
                                             <strong>Advisory Class</strong>
@@ -339,27 +365,9 @@
     <script src="../../static/js/authGuard.js" data-allowed-roles="teacher,principal"></script>
     <script src="../../static/js/logout.js"></script>
     <script src="../../js/sidebarToggle.js"></script>
-    <script src="../../js/teacherProfile.js"></script>
+    <script src="../../static/js/teacherProfile.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            // Toggle Edit Form Display
-            const editBtn = document.getElementById('edit-profile-btn');
-            const cancelBtn = document.getElementById('cancel-edit-btn');
-            const editSection = document.getElementById('edit-profile-section');
-
-            if (editBtn && editSection) {
-                editBtn.addEventListener('click', () => {
-                    editSection.style.display = 'block';
-                    editSection.scrollIntoView({ behavior: 'smooth' });
-                });
-            }
-
-            if (cancelBtn && editSection) {
-                cancelBtn.addEventListener('click', () => {
-                    editSection.style.display = 'none';
-                });
-            }
-
             // Stepper Arrow Logic
             const yearInput = document.getElementById('input-years');
             const upBtn = document.getElementById('stepUpBtn');

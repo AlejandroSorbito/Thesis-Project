@@ -25,16 +25,27 @@
 
             <div class="form-group">
                 <label for="password">Password</label>
-                <input id="password" type="password" placeholder="Enter password" required />
+                <div class="auth-password-wrap">
+                    <input id="password" type="password" placeholder="Enter password" autocomplete="current-password" required />
+                    <button type="button" class="auth-password-toggle" data-target="password" aria-label="Show password" aria-pressed="false">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                            <line class="eye-slash" x1="4" y1="4" x2="20" y2="20"></line>
+                        </svg>
+                    </button>
+                </div>
             </div>
 
             <div class="form-group">
                 <label for="role">Role</label>
-                <select id="role" name="role">
-                  <option value="../teacher/teacherdashboard.html">Teacher</option>
-                  <option value="../principal/principaldashboard.html">Principal</option>
-                  <option value="../admin/admindashboard.html">Admin</option>
-                </select>
+                <div class="auth-select-wrap">
+                    <select id="role" name="role" class="auth-control-select">
+                      <option value="../teacher/teacherdashboard.html">Teacher</option>
+                      <option value="../principal/principaldashboard.html">Principal</option>
+                      <option value="../admin/admindashboard.html">Admin</option>
+                    </select>
+                </div>
             </div>
 
             <button type="submit" class="btn-primary btn-login">
@@ -54,6 +65,7 @@
 
     <!-- 2. Load your connection script -->
         <script src="../../static/js/supabaseClient.js"></script>
+    <script src="../../static/js/authFormControls.js"></script>
 
     <!-- 3. Your logic for this specific page -->
         <script src="../../static/js/loginLogic.js"></script>

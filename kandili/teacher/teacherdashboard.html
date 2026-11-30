@@ -81,7 +81,7 @@
                 </a>
                 <a href="#official-workload-section" class="app-sidebar-link">
                     <i class="fas fa-file-signature"></i>
-                    <span>eSF7 Workload</span>
+                    <span>Class Program Workload</span>
                 </a>
                 <a href="#student-grades-section" class="app-sidebar-link">
                     <i class="fas fa-graduation-cap"></i>
@@ -170,14 +170,18 @@
                 <!-- CLASS PROGRAM UPLOAD -->
                 <div class="alert-banner-row">
                     <div class="alert-banner alert-banner--info upload-banner">
-                        <div class="alert-text">
-                            <i class="fas fa-upload banner-icon"></i>
-                            <strong>Class Program Upload:</strong> Upload your updated class program document for the current semester.
+                        <div class="upload-guide">
+                            <div class="alert-text">
+                                <i class="fas fa-upload banner-icon"></i>
+                                <strong>Class Program Upload</strong>
+                            </div>
+                            <p>Upload your official DepEd class program as an <strong>.xlsx</strong> file.</p>
+                            <span class="active-period-badge"><i class="fas fa-calendar-alt"></i> <span id="activeAcademicPeriod">SY 2026–2027 | Trimester 1</span></span>
                         </div>
                         <div class="upload-controls">
                             <label class="upload-btn">
                                 <i class="fas fa-folder-open"></i> Choose File
-                                <input type="file" id="classProgramFile" accept=".pdf,.doc,.docx,.xls,.xlsx" hidden>
+                                <input type="file" id="classProgramFile" accept=".xlsx" hidden>
                             </label>
                             <span class="file-name" id="fileDisplay">No file chosen</span>
                             <button class="btn-primary btn-nowrap" id="uploadProgramBtn" type="button"><i class="fas fa-cloud-upload-alt"></i> Upload Program</button>
@@ -339,14 +343,21 @@
                             </p>
                             <div class="risk-index-wrapper">
                                 <div class="risk-index-box">
-                                    <div class="risk-index-value">72<span class="risk-index-max">/100</span></div>
+                                    <div class="risk-index-value" id="burnoutRiskIndex">--<span class="risk-index-max">/100</span></div>
                                     <div class="risk-index-label">Risk Index</div>
                                 </div>
                                 <div class="assessment-meta">
-                                    <div><i class="fas fa-history meta-icon"></i> <strong>Last Assessment:</strong> June 15, 2026</div>
+                                    <div><i class="fas fa-history meta-icon"></i> <strong>Last Assessment:</strong> <span id="burnoutLastAssessment">No assessment recorded</span></div>
                                     <div><i class="fas fa-clock meta-icon text-crimson"></i> <strong>Next Due:</strong> <span class="text-crimson font-bold">Trimester 1 Statutory Window</span> (Overdue)</div>
+                                    <div class="burnout-breakdown"><strong>Emotional Exhaustion:</strong> <span id="burnoutEmotionalScore">No score recorded</span></div>
+                                    <div class="burnout-breakdown"><strong>Teaching + Administrative:</strong> <span id="burnoutWorkloadHours">-- hrs/week</span></div>
+                                    <div><strong>Risk Level:</strong> <span id="burnoutRiskLevel">Not yet assessed</span></div>
                                 </div>
                             </div>
+                            <details class="risk-calculation-help">
+                                <summary>How is this risk interpreted?</summary>
+                                <p>The MBI-ES Risk Index weights Emotional Exhaustion (50%), Depersonalization (30%), and reverse-scored Personal Accomplishment (20%). Weekly teaching and administrative hours are shown alongside as workload context; they are not added into the MBI score.</p>
+                            </details>
                         </div>
 
                         <div class="burnout-col burnout-action-box">
@@ -392,6 +403,9 @@
                             <h4>Institutional Workload &amp; Risk Assessment Report</h4>
                             <p>Generate and view the official formula breakdown, MBI diagnostic breakdown, and system recommendations for your current workload cycle.</p>
                         </div>
+                        <button class="btn-outline" id="printWorkloadReportBtn" type="button">
+                            <i class="fas fa-print"></i> Print Report
+                        </button>
                         <button class="btn-primary" id="openFullReportBtn" type="button" onclick="window.location.href='teacher_report.html'">
                             <i class="fas fa-file-alt"></i> View Full Report
                         </button>
@@ -453,15 +467,15 @@
                         </table>
                     </div>
                     <div class="action-row margin-top-md">
-                        <button class="btn-outline" id="exportPdfBtn" type="button" onclick="window.location.href='classprogram.html'"><i class="fas fa-file-pdf"></i> View Class Program</button>
+                        <button class="btn-outline" id="exportPdfBtn" type="button" onclick="window.location.href='classprogram.html'"><i class="fas fa-calendar-alt"></i> View Class Schedule</button>
                         <button class="btn-outline btn-right" id="exportCalendarBtn" type="button" onclick="window.location.href='../general/calendar.html?origin=teacher'"><i class="fas fa-calendar-plus"></i> Open Master Calendar</button>
                     </div>
                 </section>
 
-                <!-- ESF7 WORKLOAD -->
+                <!-- CLASS PROGRAM WORKLOAD -->
                 <section class="content-card" id="official-workload-section">
                     <div class="card-title">
-                        <i class="fas fa-file-signature"></i> Official Workload (From eSF7)
+                        <i class="fas fa-file-signature"></i> Workload from Class Program
                         <span class="card-title-meta">Total: 27 hrs/week</span>
                     </div>
                     <div class="data-table-wrapper">
@@ -628,6 +642,90 @@
                     <span class="version-label">Faculty Portal v2.2.0</span>
                 </div>
             </footer>
+        </div>
+    </div>
+
+    <article class="print-report" id="printWorkloadReport" aria-label="Teacher Workload and Burnout Risk Assessment Report">
+        <header class="print-report-header">
+            <div class="print-school-name" id="printSchoolName">School Name</div>
+            <h1>Teacher Workload &amp; Burnout Risk Assessment Report</h1>
+            <div class="print-report-period" id="printAcademicPeriod">SY 2026–2027 | Trimester 1</div>
+            <div class="print-generated">Date Generated: <span id="printGeneratedDate"></span></div>
+        </header>
+
+        <section class="print-report-section">
+            <h2>Teacher Information</h2>
+            <table class="print-info-table">
+                <tbody>
+                    <tr><th>Name</th><td id="printTeacherName">Not available</td><th>Role</th><td id="printTeacherRole">Not available</td></tr>
+                    <tr><th>Plantilla Item No.</th><td id="printPlantillaNumber">Not set</td><th>Employee ID</th><td id="printEmployeeId">Not set</td></tr>
+                    <tr><th>Grade Level / Department</th><td id="printGradeLevel">Not set</td><th>School</th><td id="printTeacherSchool">Not set</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="print-report-section">
+            <h2>Teaching Load</h2>
+            <table class="print-data-table">
+                <thead><tr><th>Subject</th><th>Grade / Section</th><th>Minutes / Week</th><th>Hours / Week</th><th>WLU</th></tr></thead>
+                <tbody id="printTeachingLoadRows"><tr><td colspan="5">No teaching-load records for this school year.</td></tr></tbody>
+            </table>
+        </section>
+
+        <section class="print-report-section">
+            <h2>Administrative / Ancillary Duties</h2>
+            <table class="print-data-table">
+                <thead><tr><th>Duty</th><th>Hours / Week</th><th>WLU</th></tr></thead>
+                <tbody id="printAncillaryRows"><tr><td colspan="3">No administrative or ancillary duty records for this school year.</td></tr></tbody>
+            </table>
+        </section>
+
+        <section class="print-report-section">
+            <h2>Total Hours / WLU Summary</h2>
+            <table class="print-data-table">
+                <thead><tr><th>Teaching Hours</th><th>Ancillary Hours</th><th>Assignment Hours</th><th>Total Weekly Hours</th><th>Total WLU</th><th>Workload Status</th></tr></thead>
+                <tbody><tr>
+                    <td id="printTeachingHours">0.0</td><td id="printAncillaryHours">0.0</td><td id="printAssignmentHours">0.0</td>
+                    <td id="printTotalHours">0.0</td><td id="printTotalWlu">0.0</td><td id="printWorkloadStatus">No data</td>
+                </tr></tbody>
+            </table>
+        </section>
+
+        <section class="print-report-section">
+            <h2>Burnout Risk Assessment (MBI-ES)</h2>
+            <table class="print-data-table">
+                <thead><tr><th>Emotional Exhaustion</th><th>Depersonalization</th><th>Personal Accomplishment</th><th>Risk Index</th><th>Risk Level</th></tr></thead>
+                <tbody><tr>
+                    <td id="printEeScore">Not assessed</td><td id="printDpScore">Not assessed</td><td id="printPaScore">Not assessed</td>
+                    <td id="printRiskIndex">Not assessed</td><td id="printRiskLevel">Not assessed</td>
+                </tr></tbody>
+            </table>
+            <p class="print-method-note">Risk Index uses the existing MBI-ES weighted scoring: Emotional Exhaustion 50%, Depersonalization 30%, and reverse-scored Personal Accomplishment 20%. Workload hours and WLU are reported separately as context.</p>
+        </section>
+
+        <footer class="print-signatories">
+            <div><div class="print-signature-line"></div><strong>Prepared by (Teacher)</strong><span id="printPreparedBy"></span></div>
+            <div><div class="print-signature-line"></div><strong>Noted / Approved by (School Principal)</strong></div>
+        </footer>
+    </article>
+
+    <div class="modal-overlay" id="profileCompletionModal" role="dialog" aria-modal="true" aria-labelledby="profileCompletionTitle">
+        <div class="modal-container modal-container--sm modal-padded" style="border-top: 5px solid #0038A8;">
+            <div class="modal-header border-none padding-bottom-zero" style="display: flex; gap: 0.75rem; align-items: center;">
+                <div class="reminder-icon-bubble" style="background: #dbeafe; color: #1d4ed8;">
+                    <i class="fas fa-id-card"></i>
+                </div>
+                <h2 id="profileCompletionTitle" style="font-size: 1.15rem; margin: 0; color: #0f172a;">Complete Your Profile</h2>
+            </div>
+            <div class="modal-body padding-top-sm">
+                <p style="font-size: 0.88rem; color: #475569; line-height: 1.5; margin: 0.75rem 0 1.25rem;">
+                    Add your DepEd HR details, such as your Plantilla Item Number and Employment Status, to support accurate workload tracking and report generation.
+                </p>
+                <div class="modal-actions modal-actions--split">
+                    <button type="button" class="btn-outline" id="remindProfileLaterBtn" style="font-size: 0.85rem;">Remind Me Later</button>
+                    <button type="button" class="btn-primary" id="completeProfileNowBtn" style="font-size: 0.85rem;">Complete Profile Now</button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -846,7 +944,7 @@
 
                     <div style="font-size: 0.74rem; color: #475569; display: flex; align-items: center; gap: 0.4rem;">
                         <i class="fas fa-shield-halved text-blue"></i>
-                        <span>DepEd Health Mandate: Absence verified against objective eSF7 workload metrics.</span>
+                        <span>DepEd Health Mandate: Absence verified against objective class program workload metrics.</span>
                     </div>
                 </div>
 
@@ -909,6 +1007,7 @@
     <script src="../../static/js/esf7Parser.js"></script>
     <script src="../../static/js/teacherDashboard.js"></script>
     <script src="../../static/js/workloadManager.js"></script>
+    <script src="../../static/js/profileCompletionReminder.js"></script>
     <script src="../../js/teacherdashboard-ui.js"></script>
 
     <!-- Modal & Workflow Interaction Controller -->
@@ -936,11 +1035,19 @@
                 closeBtn?.addEventListener('click', dismissReminder);
                 snoozeBtn?.addEventListener('click', dismissReminder);
 
-                if (!isCompleted && !isSnoozed) {
-                    setTimeout(() => {
+                const showReminder = () => {
+                    if (!isCompleted && !isSnoozed) {
+                        setTimeout(() => {
                         reminderModal.style.display = 'flex';
                         reminderModal.classList.add('active');
-                    }, 500);
+                        }, 500);
+                    }
+                };
+
+                if (sessionStorage.getItem('kandili_profile_completion_prompt_active') === 'true') {
+                    document.addEventListener('kandili:profile-prompt-closed', showReminder, { once: true });
+                } else {
+                    showReminder();
                 }
             })();
 
@@ -949,48 +1056,9 @@
                 alert("Learner quarterly grades saved successfully in local storage!");
             });
 
-            // 3. LEAVE REQUEST MODAL & JUSTIFICATION SUBMISSION
-            const leaveModal = document.getElementById('requestLeaveModal');
-            const openLeaveBtn = document.getElementById('openLeaveModalBtn');
-            const closeLeaveBtn = document.getElementById('leaveModalCloseBtn');
-            const cancelLeaveBtn = document.getElementById('cancelLeaveBtn');
-            const submitLeaveBtn = document.getElementById('submitLeaveBtn');
-
-            openLeaveBtn?.addEventListener('click', () => leaveModal?.classList.add('active'));
-            closeLeaveBtn?.addEventListener('click', () => leaveModal?.classList.remove('active'));
-            cancelLeaveBtn?.addEventListener('click', () => leaveModal?.classList.remove('active'));
-
-            submitLeaveBtn?.addEventListener('click', () => {
-                const leaveType = document.getElementById('leaveTypeSelect')?.value;
-                const startDate = document.getElementById('leaveStartDate')?.value;
-                const reason = document.getElementById('leaveReasonTextarea')?.value.trim();
-
-                if (!startDate) {
-                    alert("Please select a start date for the absence.");
-                    return;
-                }
-
-                // Add row to Absence Requests table with clinical badge
-                const tbody = document.getElementById('absenceTableBody');
-                if (tbody) {
-                    const tr = document.createElement('tr');
-                    tr.innerHTML = `
-                        <td>${startDate}</td>
-                        <td>${leaveType}</td>
-                        <td><span class="clinical-badge-row">High EE (72/100)</span></td>
-                        <td><span class="status-badge status-pending">Pending</span></td>
-                        <td>TCH-015</td>
-                        <td class="text-muted">${reason || 'Health recovery requested'}</td>
-                    `;
-                    tbody.prepend(tr);
-                }
-
-                alert("Absence request submitted to the School Head with attached Workload Diagnostic Justification!");
-                leaveModal?.classList.remove('active');
-            });
         });
 
-        // 4. ROLE-SWITCH RETENTION FOR PRINCIPAL TESTING
+        // 3. ROLE-SWITCH RETENTION FOR PRINCIPAL TESTING
         (function initAdminSwitchButton() {
             const adminBtn = document.getElementById('adminSwitchBtn');
             if (!adminBtn) return;

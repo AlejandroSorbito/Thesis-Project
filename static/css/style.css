@@ -763,6 +763,88 @@ input[type=range] { flex: 1; cursor: pointer; accent-color: var(--deped-blue); }
     }
 }
 
+.auth-password-wrap,
+.auth-select-wrap {
+    position: relative;
+}
+
+.auth-password-wrap input {
+    padding-right: 3.25rem;
+}
+
+.auth-password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 0.65rem;
+    z-index: 1;
+    display: inline-flex;
+    width: 2.25rem;
+    height: 2.25rem;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #334155;
+    cursor: pointer;
+    transform: translateY(-50%);
+}
+
+.auth-password-toggle svg {
+    display: block;
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.auth-password-toggle .eye-slash {
+    display: none;
+}
+
+.auth-password-toggle[aria-pressed="true"] .eye-slash {
+    display: block;
+}
+
+.auth-password-toggle:hover,
+.auth-password-toggle:focus-visible {
+    background: #eff6ff;
+    color: #0038a8;
+}
+
+.auth-password-toggle:focus-visible {
+    outline: 2px solid #0038a8;
+    outline-offset: 2px;
+}
+
+.auth-select-wrap .auth-control-select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    width: 100%;
+    padding-right: 2.75rem;
+    background-color: #f8fafc;
+    background-image: none;
+    cursor: pointer;
+}
+
+.auth-select-wrap::after {
+    position: absolute;
+    top: 50%;
+    right: 1rem;
+    width: 0.65rem;
+    height: 0.65rem;
+    border-right: 2px solid #0038a8;
+    border-bottom: 2px solid #0038a8;
+    content: "";
+    pointer-events: none;
+    transform: translateY(-70%) rotate(45deg);
+}
+
 /* Field Hints */
 #requestLeaveModal .field-hint {
     font-size: 0.75rem;
@@ -12500,3 +12582,10 @@ footer {
     }
 }
 
+.auth-select-wrap .auth-control-select {
+    background-image: none !important;
+}
+
+.auth-password-wrap input {
+    padding-right: 3.25rem !important;
+}

@@ -109,7 +109,7 @@
                     <!-- Top Profile Identity Banner -->
                     <section class="profile-header-card">
                         <div class="profile-avatar-container">
-                            <img src="../../assets/placeholder-photo.svg" id="profileImageDisplay" alt="Profile Photo" class="profile-photo" onerror="this.src='https://ui-avatars.com/api/?name=Mylene+Panaguiton&background=0038A8&color=fff&size=128';">
+                            <img src="../../assets/placeholder-photo.svg" id="profileImageDisplay" alt="Profile Photo" class="profile-photo">
                             <input type="file" id="avatarFileInput" accept="image/*" style="display: none;">
                             <button class="avatar-edit-badge" id="avatarBadgeBtn" type="button" title="Upload new photo">
                                 <i class="fas fa-camera"></i>
@@ -117,14 +117,13 @@
                         </div>
                         <div class="profile-summary">
                             <div class="profile-heading">
-                                <h1 class="profile-name" id="displayFullName">Mylene Panaguiton</h1>
-                                <span class="status-badge status-active">Active Account</span>
+                                <h1 class="profile-name" id="displayFullName">Loading Name...</h1>
+                                <span class="status-badge status-pending-verification" id="verificationBadge">Pending Admin Verification</span>
                             </div>
-                            <p class="profile-role" id="displayRoleTitle">Principal II &bull; School Head</p>
+                            <p class="profile-role" id="displayRoleTitle">Loading Role...</p>
                             <div class="profile-highlights">
                                 <span class="pill"><i class="fas fa-award"></i> Institutional Leadership</span>
                                 <span class="pill pill-muted"><i class="fas fa-school"></i> School Operations</span>
-                                <span class="pill pill-muted"><i class="fas fa-clipboard-check"></i> DepEd Authorized</span>
                             </div>
                         </div>
                         <div class="profile-actions">
@@ -132,6 +131,12 @@
                             <button class="btn-primary btn-small" id="editProfileBtn" type="button"><i class="fas fa-pen"></i> Edit Profile</button>
                         </div>
                     </section>
+
+                    <div class="profile-completion-reminder" id="profileCompletionReminder" role="status" hidden>
+                        <i class="fas fa-circle-info"></i>
+                        <span>Your DepEd HR details are incomplete. Complete your profile for accurate workload tracking and reports.</span>
+                        <button type="button" class="profile-reminder-link" id="completeProfileFromBanner">Complete profile</button>
+                    </div>
 
                     <!-- Dual Column Information Grid -->
                     <div class="profile-grid">
@@ -146,23 +151,23 @@
                                 <div class="stat-list">
                                     <div class="stat-item">
                                         <label>DepEd Employee ID</label>
-                                        <p id="displayEmployeeId">104238</p>
+                                        <p id="displayEmployeeId">Not set</p>
                                     </div>
                                     <div class="stat-item">
                                         <label>Plantilla Item No.</label>
-                                        <p id="displayPlantilla">OSEC-DECSB-SP2-123456</p>
+                                        <p id="displayPlantilla">Not set</p>
                                     </div>
                                     <div class="stat-item">
                                         <label>PRC License No.</label>
-                                        <p id="displayPrcLicense">0492811</p>
+                                        <p id="displayPrcLicense">Not set</p>
                                     </div>
                                     <div class="stat-item">
                                         <label>Employment Status</label>
-                                        <p class="text-green font-bold"><i class="fas fa-check-circle"></i> Permanent</p>
+                                        <p id="displayEmploymentStatus">Not set</p>
                                     </div>
                                     <div class="stat-item">
                                         <label>Years in Service</label>
-                                        <p id="displayYearsService">12 Years</p>
+                                        <p id="displayYearsService">Not set</p>
                                     </div>
                                 </div>
                             </section>
@@ -181,11 +186,23 @@
                                     <div class="profile-details-list">
                                         <div class="detail-row">
                                             <strong>Assigned Institution</strong>
-                                            <span id="displayInstitution">Trailblazers Elementary School</span>
+                                            <span id="displayInstitution">Not set</span>
                                         </div>
                                         <div class="detail-row">
-                                            <strong>Office Address</strong>
-                                            <span id="displayOfficeAddress">Office of the Principal, Trailblazer Campus</span>
+                                            <strong>Division</strong>
+                                            <span id="displayDivision">Not set</span>
+                                        </div>
+                                        <div class="detail-row">
+                                            <strong>Department / Subject</strong>
+                                            <span id="displayDepartment">Not set</span>
+                                        </div>
+                                        <div class="detail-row">
+                                            <strong>Advisory Class</strong>
+                                            <span id="displayAdvisory">Not set</span>
+                                        </div>
+                                        <div class="detail-row">
+                                            <strong>Grade Level / Teaching Model</strong>
+                                            <span id="displayGradeLevel">Not set</span>
                                         </div>
                                     </div>
                                 </div>
@@ -195,15 +212,15 @@
                                     <div class="profile-details-list">
                                         <div class="detail-row">
                                             <strong>Highest Educational Attainment</strong>
-                                            <span id="displayDegree">Ph.D. in Educational Management</span>
+                                            <span id="displayDegree">Not set</span>
                                         </div>
                                         <div class="detail-row">
                                             <strong>Official Email</strong>
-                                            <span id="displayEmail">principal.office@deped.gov.ph</span>
+                                            <span id="displayEmail">Not set</span>
                                         </div>
                                         <div class="detail-row">
                                             <strong>Contact Number</strong>
-                                            <span id="displayContact">+63 912 345 6789</span>
+                                            <span id="displayContact">Not set</span>
                                         </div>
                                     </div>
                                 </div>
@@ -265,26 +282,21 @@
             <form id="editProfileForm">
                 <div class="modal-body">
                     <div class="profile-form-grid">
-                        <div class="form-group">
-                            <label for="editFullName">Full Name</label>
-                            <input type="text" id="editFullName" class="form-control" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="editRoleTitle">Position / Title</label>
-                            <input type="text" id="editRoleTitle" class="form-control" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="editEmail">Official Email</label>
-                            <input type="email" id="editEmail" class="form-control" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="editContact">Contact Number</label>
-                            <input type="text" id="editContact" class="form-control" required>
-                        </div>
-                        <div class="form-group form-group--full">
-                            <label for="editDegree">Educational Attainment</label>
-                            <input type="text" id="editDegree" class="form-control" required>
-                        </div>
+                        <div class="form-group"><label for="editFirstName">First Name</label><input type="text" id="editFirstName" class="form-control" required></div>
+                        <div class="form-group"><label for="editMiddleName">Middle Name</label><input type="text" id="editMiddleName" class="form-control"></div>
+                        <div class="form-group"><label for="editLastName">Last Name</label><input type="text" id="editLastName" class="form-control" required></div>
+                        <div class="form-group"><label for="editDepedEmployeeId">DepEd Employee ID</label><input type="text" id="editDepedEmployeeId" class="form-control"></div>
+                        <div class="form-group"><label for="editPlantillaItemNo">Plantilla Item No.</label><input type="text" id="editPlantillaItemNo" class="form-control"></div>
+                        <div class="form-group"><label for="editPrcLicenseNo">PRC License No.</label><input type="text" id="editPrcLicenseNo" class="form-control"></div>
+                        <div class="form-group"><label for="editEmploymentStatus">Employment Status</label><input type="text" id="editEmploymentStatus" class="form-control"></div>
+                        <div class="form-group"><label for="editYearsInService">Years in Service</label><input type="number" id="editYearsInService" class="form-control" min="0"></div>
+                        <div class="form-group"><label for="editInstitution">Assigned Institution</label><input type="text" id="editInstitution" class="form-control"></div>
+                        <div class="form-group"><label for="editDivision">Division</label><input type="text" id="editDivision" class="form-control"></div>
+                        <div class="form-group"><label for="editDepartment">Department / Subject</label><input type="text" id="editDepartment" class="form-control"></div>
+                        <div class="form-group"><label for="editAdvisory">Advisory Class</label><input type="text" id="editAdvisory" class="form-control"></div>
+                        <div class="form-group"><label for="editGradeLevel">Grade Level / Teaching Model</label><input type="text" id="editGradeLevel" class="form-control"></div>
+                        <div class="form-group"><label for="editDegree">Educational Attainment</label><input type="text" id="editDegree" class="form-control"></div>
+                        <div class="form-group"><label for="editContact">Contact Number</label><input type="text" id="editContact" class="form-control"></div>
                     </div>
                 </div>
                 <div class="modal-actions">

@@ -8,7 +8,6 @@ document.addEventListener('DOMContentLoaded', () => {
     initSidebarActiveSync();
     initPulseCheckinModal();
     initAdjustmentModal();
-    initLeaveModal();
     initNavigationAndLogout();
     initAdminConsoleSwitch();
 });
@@ -161,37 +160,7 @@ function initAdjustmentModal() {
 }
 
 /* ==========================================================================
-   6. Leave Request Modal
-   ========================================================================== */
-function initLeaveModal() {
-    const modal = document.getElementById('requestLeaveModal');
-    const openBtn = document.getElementById('openLeaveModalBtn');
-    const closeBtn = document.getElementById('leaveModalCloseBtn');
-    const cancelBtn = document.getElementById('cancelLeaveBtn');
-    const submitBtn = document.getElementById('submitLeaveBtn');
-
-    if (openBtn) openBtn.addEventListener('click', () => toggleModal(modal, true));
-    if (closeBtn) closeBtn.addEventListener('click', () => toggleModal(modal, false));
-    if (cancelBtn) cancelBtn.addEventListener('click', () => toggleModal(modal, false));
-
-    if (submitBtn) {
-        submitBtn.addEventListener('click', () => {
-            const startDate = document.getElementById('leaveStartDate')?.value;
-            const endDate = document.getElementById('leaveEndDate')?.value;
-
-            if (!startDate || !endDate) {
-                alert('Please specify both the start and end dates.');
-                return;
-            }
-
-            alert('Absence/Leave request submitted for review.');
-            toggleModal(modal, false);
-        });
-    }
-}
-
-/* ==========================================================================
-   7. Navigation & Logout Handlers
+   6. Navigation & Logout Handlers
    ========================================================================== */
 function initNavigationAndLogout() {
     document.getElementById('sidebarLogoutBtn')?.addEventListener('click', (e) => {

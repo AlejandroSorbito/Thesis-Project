@@ -123,122 +123,56 @@
             <div class="form-row">
                 <div class="form-group">
                     <label for="password">Password <span class="required-star">*</span></label>
-                    <input type="password" id="password" placeholder="At least 8 characters" minlength="8" required>
+                    <div class="auth-password-wrap">
+                        <input type="password" id="password" placeholder="At least 8 characters" minlength="8" autocomplete="new-password" required>
+                        <button type="button" class="auth-password-toggle" data-target="password" aria-label="Show password" aria-pressed="false">
+                            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                                <line class="eye-slash" x1="4" y1="4" x2="20" y2="20"></line>
+                            </svg>
+                        </button>
+                    </div>
                 </div>
                 <div class="form-group">
                     <label for="confirmPassword">Confirm Password <span class="required-star">*</span></label>
-                    <input type="password" id="confirmPassword" placeholder="Re-enter password" minlength="8" required>
+                    <div class="auth-password-wrap">
+                        <input type="password" id="confirmPassword" placeholder="Re-enter password" minlength="8" autocomplete="new-password" required>
+                        <button type="button" class="auth-password-toggle" data-target="confirmPassword" aria-label="Show password" aria-pressed="false">
+                            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                                <line class="eye-slash" x1="4" y1="4" x2="20" y2="20"></line>
+                            </svg>
+                        </button>
+                    </div>
                     <span id="passwordMatchNote" class="field-subtext"></span>
                 </div>
             </div>
 
-            <!-- Professional / Statutory Credentials -->
-            <div class="form-row">
-                <div class="form-group">
-                    <label for="depedEmployeeId">DepEd Employee ID <span class="required-star">*</span></label>
-                    <input type="text" id="depedEmployeeId" placeholder="e.g. 1234567" required>
-                </div>
-                <div class="form-group">
-                    <label for="plantillaItemNo">Plantilla Item No. <span class="required-star">*</span></label>
-                    <input type="text" id="plantillaItemNo" placeholder="e.g. T-2024-001" required>
-                </div>
-            </div>
-
-            <div class="form-row">
-                <div class="form-group">
-                    <label for="prcLicenseNo">PRC Professional License No. <span class="required-star">*</span></label>
-                    <input type="text" id="prcLicenseNo" placeholder="e.g. 1234567" required>
-                </div>
-                <div class="form-group">
-                    <label for="contactNumber">Active Contact Number <span class="required-star">*</span></label>
-                    <input type="tel" id="contactNumber" placeholder="+63 912 345 6789" required>
-                </div>
-            </div>
-
-            <!-- Demographics (Age & Years in Service) -->
-            <div class="form-row">
-                <div class="form-group">
-                    <label for="age">Age <span class="required-star">*</span></label>
-                    <input type="number" id="age" min="20" max="65" placeholder="e.g. 34" required>
-                </div>
-                <div class="form-group">
-                    <label for="yearsInService">Years in Service <span class="required-star">*</span></label>
-                    <input type="number" id="yearsInService" min="0" max="45" placeholder="e.g. 8" required>
-                </div>
-            </div>
-
-            <!-- School Assignment Dropdowns -->
-            <div class="form-row">
-                <div class="form-group">
-                    <label for="division">DepEd Division <span class="required-star">*</span></label>
-                    <select id="division" required>
-                        <option value="" disabled selected>Select Division...</option>
-                        <option value="Division of Iloilo City">Division of Iloilo City</option>
-                        <option value="Division of Iloilo Province">Division of Iloilo Province</option>
-                        <option value="Division of Guimaras">Division of Guimaras</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label for="school">Assigned School <span class="required-star">*</span></label>
-                    <select id="school" required>
-                        <option value="" disabled selected>Select School...</option>
-                        <option value="Raul O.V. Causing Memorial School">Raul O.V. Causing Memorial School (ROVCMS)</option>
-                        <option value="Lopez Jaena Elementary School">Lopez Jaena Elementary School (LJES)</option>
-                        <option value="San Miguel Elementary School">San Miguel Elementary School (SMES)</option>
-                    </select>
-                </div>
-            </div>
-
-            <!-- Subject & Grade Delivery Models (Dropdown Options) -->
-            <div class="form-row">
-                <div class="form-group">
-                    <label for="department">Learning Area / Specialization <span class="required-star">*</span></label>
-                    <select id="department" required>
-                        <option value="" disabled selected>Select Area...</option>
-                        <option value="General Elementary (Self-Contained)">General Elementary (Self-Contained)</option>
-                        <option value="Mathematics & Science">Mathematics &amp; Science</option>
-                        <option value="English & Filipino (Literacy)">English &amp; Filipino (Literacy)</option>
-                        <option value="Araling Panlipunan & ESP">Araling Panlipunan &amp; ESP</option>
-                        <option value="MAPEH & EPP/TLE">MAPEH &amp; EPP/TLE</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label for="teachingLevel">Teaching Model <span class="required-star">*</span></label>
-                    <select id="teachingLevel" required>
-                        <option value="Primary (Grades 1-3) - Self-Contained" selected>Primary (Grades 1–3) - Self-Contained Advisory</option>
-                        <option value="Intermediate (Grades 4-6) - Departmentalized">Intermediate (Grades 4–6) - Departmentalized</option>
-                    </select>
-                </div>
-            </div>
-
-            <!-- Educational Attainment & Role -->
-            <div class="form-row">
-                <div class="form-group">
-                    <label for="educationalAttainment">Highest Educational Attainment <span class="required-star">*</span></label>
-                    <select id="educationalAttainment" required>
-                        <option value="" disabled selected>Select Degree...</option>
-                        <option value="Bachelor of Elementary Education (BEEd)">Bachelor of Elementary Education (BEEd)</option>
-                        <option value="Bachelor of Secondary Education (BSEd)">Bachelor of Secondary Education (BSEd)</option>
-                        <option value="Master of Arts in Education (MAEd)">Master of Arts in Education (MAEd)</option>
-                        <option value="Doctor of Education (EdD / PhD)">Doctor of Education (EdD / PhD)</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label for="role">Requested System Role <span class="required-star">*</span></label>
-                    <select id="role" required>
-                        <option value="Teacher" selected>Teaching Faculty</option>
-                        <option value="Principal">Principal / School Head</option>
-                    </select>
-                </div>
-            </div>
-
             <div class="form-group">
-                <span class="field-subtext" style="color: #64748b; font-style: italic;">
-                    * Note: Permanent / Provisional employment classification is officially validated and managed by Division HR upon account verification.
-                </span>
+                <label for="school">Assigned School <span class="required-star">*</span></label>
+                <select id="school" required>
+                    <option value="" disabled selected>Select School...</option>
+                    <option value="Raul O.V. Causing Memorial School">Raul O.V. Causing Memorial School (ROVCMS)</option>
+                    <option value="Lopez Jaena Elementary School">Lopez Jaena Elementary School (LJES)</option>
+                    <option value="San Miguel Elementary School">San Miguel Elementary School (SMES)</option>
+                </select>
             </div>
 
-            <button type="submit" class="btn-primary" id="btnSubmitRegistration">Create Educator Profile</button>
+            <div class="form-group register-role-group">
+                <label for="role">Role <span class="required-star">*</span></label>
+                <div class="auth-select-wrap">
+                    <select id="role" class="auth-control-select" required>
+                        <option value="" disabled selected>Select your role...</option>
+                        <option value="Teacher">Teacher</option>
+                        <option value="Principal">Principal</option>
+                        <option value="Super Admin" disabled>Super Admin (Invitation Only)</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-primary" id="btnSubmitRegistration">Create Account</button>
 
             <div class="footer-text" style="margin-top: 1rem;">
                 <p>By creating an account, you agree to our <a href="privacy-policy.html">Data Privacy &amp; Protection Terms</a>.</p>
@@ -255,12 +189,12 @@
     <!-- Scripts Stack -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="../../static/js/supabaseClient.js"></script>
+    <script src="../../static/js/authFormControls.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const pwd = document.getElementById('password');
             const confirmPwd = document.getElementById('confirmPassword');
             const note = document.getElementById('passwordMatchNote');
-            const form = document.getElementById('registerForm');
 
             function checkPasswords() {
                 if (!confirmPwd.value) {
@@ -280,13 +214,6 @@
 
             pwd.addEventListener('input', checkPasswords);
             confirmPwd.addEventListener('input', checkPasswords);
-
-            form.addEventListener('submit', (e) => {
-                if (!checkPasswords()) {
-                    e.preventDefault();
-                    alert("Passwords do not match. Please verify before submitting.");
-                }
-            });
         });
     </script>
     <script src="../../static/js/registerLogic.js"></script>

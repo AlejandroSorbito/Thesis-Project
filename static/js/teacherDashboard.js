@@ -13,11 +13,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     async function loadWorkload() {
         try {
             // Fetch User Profile
-            const { data: profile } = await window.supabaseClient
+            const { data: profile, error: profileError } = await window.supabaseClient
                 .from('profiles')
                 .select('*')
                 .eq('id', userId)
                 .single();
+            if (profileError) throw profileError;
 
             if (profile) {
                 const welcomeHeading = document.querySelector('.welcome-header h1');
@@ -32,35 +33,43 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
 
             // Fetch Teaching Loads
-            const { data: teachingLoads } = await window.supabaseClient
+            const activeSchoolYear = getActiveSchoolYear();
+            const { data: teachingLoads, error: teachingError } = await window.supabaseClient
                 .from('teaching_loads')
                 .select('*')
-                .eq('teacher_id', userId);
+                .eq('teacher_id', userId)
+                .eq('school_year', activeSchoolYear);
+            if (teachingError) throw teachingError;
 
             // Fetch Ancillary Duties
-            const { data: ancillaryDuties } = await window.supabaseClient
+            const { data: ancillaryDuties, error: ancillaryError } = await window.supabaseClient
                 .from('ancillary_duties')
                 .select('*')
-                .eq('teacher_id', userId);
+                .eq('teacher_id', userId)
+                .eq('school_year', activeSchoolYear);
+            if (ancillaryError) throw ancillaryError;
 
             // Compute Totals
             const totalTeachingMinutes = (teachingLoads || []).reduce((sum, load) => sum + (load.minutes_per_week || 0), 0);
             const totalTeachingHours = (totalTeachingMinutes / 60);
             const totalAncillaryHours = (ancillaryDuties || []).reduce((sum, duty) => sum + parseFloat(duty.hours_per_week || 0), 0);
             const totalWorkloadHours = (totalTeachingHours + totalAncillaryHours);
+            const workloadHours = document.getElementById('burnoutWorkloadHours');
+            if (workloadHours) workloadHours.textContent = `${totalWorkloadHours.toFixed(1)} hrs/week`;
 
             // Render Chart.js Analytics
             renderTeacherCharts(totalWorkloadHours, totalTeachingHours, totalAncillaryHours);
 
         } catch (err) {
             console.error("Failed to load teacher workload:", err);
-            // Fallback rendering
-            renderTeacherCharts(27, 22, 5);
+            renderTeacherCharts(0, 0, 0);
         }
     }
 
     loadWorkload();
-    setupClassProgramUpload();
+    setupClassProgramUpload(userId);
+    loadLatestBurnoutAssessment(userId);
+    setupPrintReport(userId);
 
     // Restore saved extracted class program data across refreshes & sessions
     try {
@@ -94,7 +103,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 });
 
 // Class Program Upload Handler
-function setupClassProgramUpload() {
+function setupClassProgramUpload(userId) {
     const fileInput = document.getElementById('classProgramFile');
     const fileDisplay = document.getElementById('fileDisplay');
     const uploadBtn = document.getElementById('uploadProgramBtn');
@@ -132,30 +141,40 @@ function setupClassProgramUpload() {
         }
 
         const selectedFile = fileInput.files[0];
+        if (!selectedFile.name.toLowerCase().endsWith('.xlsx')) {
+            alert('Please choose an .xlsx file following the DepEd Standard Class Program layout.');
+            resetButtonState();
+            return;
+        }
+
         uploadBtn.disabled = true;
         uploadBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Uploading...`;
 
         try {
-            const { data: { session } } = await window.supabaseClient.auth.getSession();
-            const teacherId = session ? session.user.id : 'teacher';
-            const fileExt = selectedFile.name.split('.').pop();
-            const filePath = `class-programs/${teacherId}_${Date.now()}.${fileExt}`;
+            const schoolYear = getActiveSchoolYear();
+            const [teachingCountResult, ancillaryCountResult] = await Promise.all([
+                window.supabaseClient.from('teaching_loads').select('teacher_id', { count: 'exact', head: true })
+                    .eq('teacher_id', userId).eq('school_year', schoolYear),
+                window.supabaseClient.from('ancillary_duties').select('teacher_id', { count: 'exact', head: true })
+                    .eq('teacher_id', userId).eq('school_year', schoolYear)
+            ]);
+            if (teachingCountResult.error) throw teachingCountResult.error;
+            if (ancillaryCountResult.error) throw ancillaryCountResult.error;
 
-            // Process Excel file for schedule extraction & dashboard update
-            if (fileExt === 'xlsx' || fileExt === 'xls') {
-                const extractedData = await processExcelClassProgram(selectedFile);
-                if (extractedData) {
-                    applyExtractedProgramToDashboard(extractedData);
-                }
+            if ((teachingCountResult.count > 0 || ancillaryCountResult.count > 0) && !window.confirm(
+                `A class program already exists for SY ${schoolYear}. Re-uploading will replace this school year's workload records. Records from other school years are not changed. The current schema does not separate records by trimester. Continue?`
+            )) {
+                resetButtonState();
+                return;
             }
 
-            // Upload to Supabase storage bucket 'documents'
-            const { data, error } = await window.supabaseClient.storage
-                .from('documents')
-                .upload(filePath, selectedFile, { upsert: true });
-
-            if (error) {
-                console.warn("Storage upload note:", error.message);
+            const extractedData = await processExcelClassProgram(selectedFile);
+            if (!extractedData) {
+                throw new Error('The spreadsheet could not be read. Check that it is a valid .xlsx class program and try again.');
+            }
+            const result = await parseAndUploadESF7(selectedFile, userId, schoolYear);
+            if (!extractedData.isWorkloadTemplate) {
+                await applyExtractedProgramToDashboard(extractedData);
             }
 
             // Success UI Feedback
@@ -167,18 +186,22 @@ function setupClassProgramUpload() {
             fileDisplay.style.color = '#059669';
             fileDisplay.style.fontWeight = '600';
 
-            // Auto-reset button state after 2.5 seconds
-            setTimeout(() => {
-                fileInput.value = '';
-                resetButtonState();
-            }, 2500);
+            const archiveNotice = result.storageWarning
+                ? `\nThe workload was imported, but the spreadsheet could not be archived: ${result.storageWarning}`
+                : '';
+            alert(`Class program updated for SY ${schoolYear}: ${result.teachingCount} teaching loads and ${result.ancillaryCount} ancillary duties imported.${archiveNotice}`);
+            setTimeout(() => window.location.reload(), 900);
 
         } catch (err) {
             console.error("Upload error:", err);
             resetButtonState();
-            alert(`Class Program "${selectedFile.name}" updated successfully!`);
+            alert(`Could not upload "${selectedFile.name}": ${err.message || err}`);
         }
     });
+}
+
+function getActiveSchoolYear() {
+    return document.getElementById('dashSYVal')?.textContent.trim() || '2026-2027';
 }
 
 // Process Excel File (.xlsx / .xls) with SheetJS
@@ -194,7 +217,8 @@ async function processExcelClassProgram(file) {
                 }
                 const data = new Uint8Array(e.target.result);
                 const workbook = XLSX.read(data, { type: 'array' });
-                const firstSheetName = workbook.SheetNames[0];
+                const isWorkloadTemplate = workbook.SheetNames.some(name => name.toLowerCase() === 'workload data');
+                const firstSheetName = workbook.SheetNames.find(name => name.toLowerCase() === 'workload data') || workbook.SheetNames[0];
                 const worksheet = workbook.Sheets[firstSheetName];
                 const jsonRows = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
 
@@ -208,7 +232,8 @@ async function processExcelClassProgram(file) {
                     coreHours: 22,
                     ancillaryHours: 5,
                     totalLogged: 27,
-                    scheduleMatrix: []
+                    scheduleMatrix: [],
+                    isWorkloadTemplate
                 };
 
                 let matrixRows = [];
@@ -306,7 +331,7 @@ async function processExcelClassProgram(file) {
 
                 if (matrixRows.length > 0) {
                     extracted.scheduleMatrix = matrixRows;
-                } else {
+                } else if (!isWorkloadTemplate) {
                     extracted.scheduleMatrix = [
                         { time: '07:30 - 08:30 AM', min: 60, mon: 'English', tue: 'English', wed: 'English', thu: 'English', fri: 'English' },
                         { time: '08:30 - 09:30 AM', min: 60, mon: 'Mathematics', tue: 'Mathematics', wed: 'Mathematics', thu: 'Mathematics', fri: 'Mathematics' },
@@ -585,10 +610,29 @@ document.addEventListener('DOMContentLoaded', () => {
 document.addEventListener('DOMContentLoaded', () => {
     const leaveModal = document.getElementById('requestLeaveModal');
     // Finds the "+ Request Leave" link in the card title
-    const requestLeaveBtn = document.querySelector('a[href="#"][style*="Request Leave"]') || document.querySelector('.card-title a');
+    const requestLeaveBtn = document.getElementById('openLeaveModalBtn') || document.querySelector('a[href="#"][style*="Request Leave"]');
     const closeBtn = document.getElementById('leaveModalCloseBtn');
     const cancelBtn = document.getElementById('cancelLeaveBtn');
     const submitBtn = document.getElementById('submitLeaveBtn');
+    const leaveTypeSelect = document.getElementById('leaveTypeSelect');
+    const startDate = document.getElementById('leaveStartDate');
+    const endDate = document.getElementById('leaveEndDate');
+
+    const localToday = () => {
+        const now = new Date();
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    };
+    const updateDateConstraints = () => {
+        if (!startDate || !endDate) return;
+        const sickLeave = leaveTypeSelect?.value === 'Sick Leave';
+        startDate.min = sickLeave ? '' : localToday();
+        endDate.min = sickLeave ? (startDate.value || '') : (startDate.value > localToday() ? startDate.value : localToday());
+        if (startDate.value && startDate.min && startDate.value < startDate.min) startDate.value = startDate.min;
+        if (endDate.value && endDate.min && endDate.value < endDate.min) endDate.value = endDate.min;
+    };
+    leaveTypeSelect?.addEventListener('change', updateDateConstraints);
+    startDate?.addEventListener('change', updateDateConstraints);
+    updateDateConstraints();
 
     // Open Modal
     if (requestLeaveBtn && leaveModal) {
@@ -598,11 +642,10 @@ document.addEventListener('DOMContentLoaded', () => {
             document.body.style.overflow = 'hidden';
 
             // Default dates to today
-            const today = new Date().toISOString().split('T')[0];
-            const startDate = document.getElementById('leaveStartDate');
-            const endDate = document.getElementById('leaveEndDate');
-            if (startDate) startDate.value = today;
-            if (endDate) endDate.value = today;
+            const today = localToday();
+            if (startDate && (!startDate.value || startDate.value < today) && leaveTypeSelect?.value !== 'Sick Leave') startDate.value = today;
+            if (endDate && (!endDate.value || endDate.value < today) && leaveTypeSelect?.value !== 'Sick Leave') endDate.value = today;
+            updateDateConstraints();
         });
     }
 
@@ -631,9 +674,18 @@ document.addEventListener('DOMContentLoaded', () => {
             const endDate = document.getElementById('leaveEndDate')?.value;
             const substitute = document.getElementById('substituteSelect')?.value || '-';
             const reason = document.getElementById('leaveReasonTextarea')?.value.trim();
+            const today = localToday();
 
             if (!startDate || !endDate) {
                 alert('Please select valid start and end dates.');
+                return;
+            }
+            if (endDate < startDate) {
+                alert('The end date must be on or after the start date.');
+                return;
+            }
+            if (leaveType !== 'Sick Leave' && startDate < today) {
+                alert('Vacation and personal leave must start today or on a future date.');
                 return;
             }
             if (!reason) {
@@ -642,17 +694,19 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             // Append new row to Absence Requests table
-            const tableBody = document.querySelector('.content-card:has(.fa-calendar-times) tbody');
+            const tableBody = document.getElementById('absenceTableBody');
             if (tableBody) {
                 const formattedDate = new Date(startDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
                 const newRow = document.createElement('tr');
-                newRow.innerHTML = `
-                    <td>${formattedDate}</td>
-                    <td>${leaveType}</td>
-                    <td><span class="status-badge status-pending">Pending</span></td>
-                    <td>${substitute}</td>
-                    <td style="color: #64748b;">${reason}</td>
-                `;
+                [formattedDate, leaveType, 'Pending', substitute, reason].forEach((value, index) => {
+                    const cell = document.createElement('td');
+                    cell.textContent = value;
+                    if (index === 2) {
+                        cell.innerHTML = '<span class="status-badge status-pending">Pending</span>';
+                    }
+                    if (index === 4) cell.style.color = '#64748b';
+                    newRow.appendChild(cell);
+                });
                 tableBody.insertBefore(newRow, tableBody.firstChild);
             }
 
@@ -668,7 +722,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
 document.addEventListener('DOMContentLoaded', async () => {
     await initTeacherDashboard();
-    setupESF7UploadListener();
 });
 
 // 1. Initialize Dashboard & Populate Live Workload Tables
@@ -680,11 +733,12 @@ async function initTeacherDashboard() {
         const userId = session.user.id;
 
         // Fetch User Profile
-        const { data: profile } = await window.supabaseClient
+        const { data: profile, error: profileError } = await window.supabaseClient
             .from('profiles')
             .select('first_name, last_name, department')
             .eq('id', userId)
             .single();
+        if (profileError) throw profileError;
 
         if (profile) {
             const welcomeText = document.querySelector('.welcome-header h1');
@@ -695,16 +749,20 @@ async function initTeacherDashboard() {
         }
 
         // Fetch Teaching Loads
-        const { data: teachingLoads } = await window.supabaseClient
+        const { data: teachingLoads, error: teachingError } = await window.supabaseClient
             .from('teaching_loads')
             .select('*')
-            .eq('teacher_id', userId);
+            .eq('teacher_id', userId)
+            .eq('school_year', getActiveSchoolYear());
+        if (teachingError) throw teachingError;
 
         // Fetch Ancillary Duties
-        const { data: ancillaryDuties } = await window.supabaseClient
+        const { data: ancillaryDuties, error: ancillaryError } = await window.supabaseClient
             .from('ancillary_duties')
             .select('*')
-            .eq('teacher_id', userId);
+            .eq('teacher_id', userId)
+            .eq('school_year', getActiveSchoolYear());
+        if (ancillaryError) throw ancillaryError;
 
         // Update Official Workload Table
         renderOfficialWorkloadTable(teachingLoads || [], ancillaryDuties || []);
@@ -725,7 +783,7 @@ function renderOfficialWorkloadTable(teachingLoads, ancillaryDuties) {
         tableBody.innerHTML = `
             <tr>
                 <td colspan="7" style="text-align: center; padding: 1.5rem; color: #64748b;">
-                    No eSF7 workload records found. Choose an eSF7 spreadsheet (.xlsx) above and click <strong>Upload Program</strong> to populate your schedule.
+                    No class program workload records found. Choose your official DepEd class program (.xlsx) above and click <strong>Upload Program</strong> to populate your schedule.
                 </td>
             </tr>`;
         return;
@@ -763,41 +821,142 @@ function renderOfficialWorkloadTable(teachingLoads, ancillaryDuties) {
     });
 }
 
-// 3. Attach Ingestion Engine to Team's Upload Button (#uploadProgramBtn)
-function setupESF7UploadListener() {
-    const fileInput = document.getElementById('classProgramFile');
-    const uploadBtn = document.getElementById('uploadProgramBtn');
+function setupPrintReport(userId) {
+    const button = document.getElementById('printWorkloadReportBtn');
+    if (!button) return;
 
-    if (!uploadBtn || !fileInput) return;
-
-    uploadBtn.addEventListener('click', async (e) => {
-        e.preventDefault();
-
-        const file = fileInput.files[0];
-        if (!file) {
-            alert("Please select an eSF7 spreadsheet file (.xlsx) first.");
-            return;
-        }
-
-        const { data: { session } } = await window.supabaseClient.auth.getSession();
-        if (!session) {
-            alert("Session expired. Please log in again.");
-            return;
-        }
-
-        uploadBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Processing...`;
-        uploadBtn.disabled = true;
-
+    button.addEventListener('click', async () => {
+        button.disabled = true;
         try {
-            // Call esf7Parser.js function
-            const result = await parseAndUploadESF7(file, session.user.id);
-            alert(`Success! Ingested ${result.teachingCount} teaching loads and ${result.ancillaryCount} ancillary duties.`);
-            window.location.reload();
-        } catch (err) {
-            alert("Upload Failed: " + (err.message || err));
+            const schoolYear = getActiveSchoolYear();
+            const [profileResult, teachingResult, ancillaryResult, assessmentResult] = await Promise.all([
+                window.supabaseClient.from('profiles').select('*').eq('id', userId).single(),
+                window.supabaseClient.from('teaching_loads').select('*').eq('teacher_id', userId).eq('school_year', schoolYear),
+                window.supabaseClient.from('ancillary_duties').select('*').eq('teacher_id', userId).eq('school_year', schoolYear),
+                window.supabaseClient.from('burnout_assessments').select('*').eq('teacher_id', userId).order('created_at', { ascending: false }).limit(1)
+            ]);
+
+            const errors = [profileResult.error, teachingResult.error, ancillaryResult.error, assessmentResult.error].filter(Boolean);
+            if (errors.length) throw errors[0];
+
+            const profile = profileResult.data || {};
+            const teachingLoads = teachingResult.data || [];
+            const ancillaryDuties = ancillaryResult.data || [];
+            const assessment = assessmentResult.data?.[0] || null;
+            const workload = window.calculateWLUDetails
+                ? window.calculateWLUDetails({ teaching_loads: teachingLoads, ancillary_duties: ancillaryDuties })
+                : {
+                    teachingHours: teachingLoads.reduce((sum, load) => sum + (Number(load.minutes_per_week) || 0) / 60, 0),
+                    ancillaryHours: ancillaryDuties.reduce((sum, duty) => sum + (Number(duty.hours_per_week) || 0), 0),
+                    assignmentHours: 0,
+                    totalHours: 0,
+                    totalJDS: 0,
+                    status: 'Not available'
+                };
+            const fullName = [profile.first_name, profile.middle_name, profile.last_name].filter(Boolean).join(' ') || 'Not available';
+            const school = profile.school || profile.assigned_institution || 'Not set';
+            const riskLevel = assessment
+                ? (Number(assessment.risk_index) > 70 ? 'High' : Number(assessment.risk_index) >= 50 ? 'Moderate' : 'Low')
+                : 'Not assessed';
+            const setText = (id, value) => {
+                const element = document.getElementById(id);
+                if (element) element.textContent = value == null || value === '' ? 'Not set' : String(value);
+            };
+
+            setText('printSchoolName', school);
+            setText('printAcademicPeriod', `SY ${schoolYear} | ${document.getElementById('activeAcademicPeriod')?.textContent.split('|')[1]?.trim() || 'Trimester 1'}`);
+            setText('printGeneratedDate', new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }));
+            setText('printTeacherName', fullName);
+            setText('printTeacherRole', profile.role || 'Teacher');
+            setText('printPlantillaNumber', profile.plantilla_item_no);
+            setText('printEmployeeId', profile.deped_employee_id || profile.teacher_code);
+            setText('printGradeLevel', profile.grade_level || profile.department);
+            setText('printTeacherSchool', school);
+            setText('printPreparedBy', fullName);
+            setText('printTeachingHours', workload.teachingHours.toFixed(1));
+            setText('printAncillaryHours', workload.ancillaryHours.toFixed(1));
+            setText('printAssignmentHours', workload.assignmentHours.toFixed(1));
+            setText('printTotalHours', workload.totalHours.toFixed(1));
+            setText('printTotalWlu', workload.totalJDS.toFixed(2));
+            setText('printWorkloadStatus', workload.status);
+            setText('printEeScore', assessment ? `${assessment.ee_score}/54 (${Math.round(Number(assessment.ee_score) / 54 * 100)}%)` : 'Not assessed');
+            setText('printDpScore', assessment ? `${assessment.dp_score}/30` : 'Not assessed');
+            setText('printPaScore', assessment ? `${assessment.pa_score}/48` : 'Not assessed');
+            setText('printRiskIndex', assessment ? `${assessment.risk_index}/100` : 'Not assessed');
+            setText('printRiskLevel', riskLevel);
+
+            renderPrintRows('printTeachingLoadRows', teachingLoads.map(load => {
+                const hours = (Number(load.minutes_per_week) || 0) / 60;
+                return [load.subject_category, load.grade_level, load.minutes_per_week, hours.toFixed(1), hours.toFixed(2)];
+            }), 5, 'No teaching-load records for this school year.');
+            renderPrintRows('printAncillaryRows', ancillaryDuties.map(duty => {
+                const title = duty.duty_title || duty.duty_name || duty.name || 'Duty';
+                const hours = Number(duty.hours_per_week || duty.hours) || 0;
+                const assignment = ['coordinator', 'chair', 'paper', 'master teacher', 'sdrrm'].some(term => title.toLowerCase().includes(term));
+                return [title, hours.toFixed(1), (hours * (assignment ? 2 : 1.5)).toFixed(2)];
+            }), 3, 'No administrative or ancillary duty records for this school year.');
+
+            window.print();
+        } catch (error) {
+            console.error('Could not generate workload report:', error);
+            alert(`Could not generate the report: ${error.message || error}`);
         } finally {
-            uploadBtn.innerHTML = `<i class="fas fa-cloud-upload-alt"></i> Upload Program`;
-            uploadBtn.disabled = false;
+            button.disabled = false;
         }
     });
+}
+
+function renderPrintRows(bodyId, rows, columnCount, emptyMessage) {
+    const body = document.getElementById(bodyId);
+    if (!body) return;
+    body.replaceChildren();
+
+    if (!rows.length) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = columnCount;
+        td.textContent = emptyMessage;
+        tr.appendChild(td);
+        body.appendChild(tr);
+        return;
+    }
+
+    rows.forEach(row => {
+        const tr = document.createElement('tr');
+        row.forEach(value => {
+            const td = document.createElement('td');
+            td.textContent = value == null || value === '' ? '—' : String(value);
+            tr.appendChild(td);
+        });
+        body.appendChild(tr);
+    });
+}
+
+async function loadLatestBurnoutAssessment(userId) {
+    try {
+        const { data: assessments, error } = await window.supabaseClient
+            .from('burnout_assessments')
+            .select('ee_score, dp_score, pa_score, risk_index, created_at')
+            .eq('teacher_id', userId)
+            .order('created_at', { ascending: false })
+            .limit(1);
+        if (error) throw error;
+
+        const latest = assessments?.[0];
+        if (!latest) return;
+        const risk = Number(latest.risk_index);
+        const riskLevel = risk > 70 ? 'High' : risk >= 50 ? 'Moderate' : 'Low';
+        const riskIndex = document.getElementById('burnoutRiskIndex');
+        if (riskIndex) riskIndex.innerHTML = `${risk.toFixed(0)}<span class="risk-index-max">/100</span>`;
+        setDashboardText('burnoutEmotionalScore', `${Math.round(Number(latest.ee_score) / 54 * 100)}% (${latest.ee_score}/54)`);
+        setDashboardText('burnoutRiskLevel', `${riskLevel} (${risk.toFixed(1)}/100)`);
+        setDashboardText('burnoutLastAssessment', new Date(latest.created_at).toLocaleDateString());
+    } catch (error) {
+        console.error('Could not load the latest burnout assessment:', error);
+    }
+}
+
+function setDashboardText(id, value) {
+    const element = document.getElementById(id);
+    if (element) element.textContent = value;
 }

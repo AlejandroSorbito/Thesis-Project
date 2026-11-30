@@ -74,6 +74,10 @@
     border-radius: 10px;
 }
 
+.upload-guide { display: flex; flex-direction: column; gap: 0.55rem; }
+.upload-guide p { margin: 0; color: #475569; font-size: 0.82rem; }
+.active-period-badge { width: fit-content; color: #1e40af; background: #dbeafe; border-radius: 999px; padding: 0.35rem 0.7rem; font-size: 0.76rem; font-weight: 700; }
+.active-period-badge i { margin-right: 0.35rem; }
 .banner-icon { margin-right: 8px; }
 
 .upload-controls {
@@ -82,6 +86,13 @@
     gap: 1rem;
     flex-wrap: wrap;
 }
+
+.burnout-breakdown { line-height: 1.5; }
+.risk-calculation-help { margin-top: 1rem; padding: 0.7rem 0.85rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; color: #475569; font-size: 0.8rem; }
+.risk-calculation-help summary { color: #334155; font-weight: 700; cursor: pointer; }
+.risk-calculation-help p { margin: 0.55rem 0 0; line-height: 1.5; }
+
+.print-report { display: none; }
 
 .upload-btn {
     display: inline-flex;
@@ -341,4 +352,50 @@
     justify-content: space-between;
     font-size: 0.85rem;
     color: var(--text-muted);
+}
+
+@media (max-width: 760px) {
+    .upload-banner { align-items: stretch; }
+    .upload-controls { width: 100%; }
+    .upload-controls > * { flex: 1; justify-content: center; }
+}
+
+@media print {
+    @page { size: A4 portrait; margin: 16mm; }
+
+    html, body { width: 100%; min-width: 0; background: #fff !important; }
+    body * { visibility: hidden !important; }
+    #printWorkloadReport,
+    #printWorkloadReport * { visibility: visible !important; }
+    #printWorkloadReport {
+        display: block !important;
+        position: absolute;
+        inset: 0 auto auto 0;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        color: #111827;
+        background: #fff;
+        font-family: Arial, sans-serif;
+        font-size: 9pt;
+    }
+
+    .print-report-header { text-align: center; padding-bottom: 12pt; border-bottom: 2px solid #1e3a8a; }
+    .print-school-name { color: #1e3a8a; font-size: 13pt; font-weight: 700; text-transform: uppercase; }
+    .print-report-header h1 { margin: 7pt 0 4pt; font-size: 15pt; }
+    .print-report-period { font-weight: 700; }
+    .print-generated { margin-top: 4pt; color: #475569; font-size: 8pt; }
+    .print-report-section { margin-top: 13pt; break-inside: avoid; }
+    .print-report-section h2 { margin: 0 0 5pt; padding-bottom: 3pt; color: #1e3a8a; border-bottom: 1px solid #94a3b8; font-size: 10pt; }
+    .print-report table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    .print-report th, .print-report td { border: 1px solid #94a3b8; padding: 4pt 5pt; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+    .print-report th { background: #eff6ff !important; font-weight: 700; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    .print-info-table th { width: 17%; }
+    .print-info-table td { width: 33%; }
+    .print-method-note { margin: 5pt 0 0; color: #475569; font-size: 8pt; line-height: 1.4; }
+    .print-signatories { display: flex; justify-content: space-between; gap: 30pt; margin-top: 42pt; break-inside: avoid; }
+    .print-signatories > div { width: 46%; display: flex; flex-direction: column; text-align: center; }
+    .print-signature-line { border-top: 1px solid #111827; margin-bottom: 4pt; }
+    .print-signatories strong { font-size: 8pt; }
+    .print-signatories span { min-height: 12pt; margin-top: 2pt; font-size: 8pt; }
 }
