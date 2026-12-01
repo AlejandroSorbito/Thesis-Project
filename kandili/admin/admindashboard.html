@@ -92,6 +92,9 @@
                 <!-- HEADER BANNER -->
                 <div class="admin-welcome-card" id="schoolHubSection">
                     <div class="welcome-text">
+                        <p id="adminWelcomeGreeting" style="margin: 0 0 0.3rem 0; font-size: 0.9rem; font-weight: 600; color: #0038A8;">
+                            Welcome back, <span id="adminFullName">Administrator</span>
+                        </p>
                         <h2><i class="fas fa-network-wired text-blue"></i> District School Selector</h2>
                         <p>Select a partner elementary school below to view its demographics, manage its sections, and inspect its faculty directory.</p>
                     </div>
@@ -132,7 +135,9 @@
                                 </tr>
                             </thead>
                             <tbody id="adminSchoolsTableBody">
-                                <!-- Populated from the registered school profiles -->
+                                <tr>
+                                    <td colspan="6" style="text-align:center; color:#64748b; padding:2rem;">No data available.</td>
+                                </tr>
                             </tbody>
                         </table>
                     </div>
@@ -143,12 +148,12 @@
                     <div class="demographics-header">
                         <div>
                             <span class="badge-status-active" id="schoolStatusBadge">Active DepEd Node</span>
-                            <h2 id="currentSchoolTitle">Ramon Ongpin Valderrama Central Memorial School (ROVCMS)</h2>
-                            <p id="currentSchoolLocation"><i class="fas fa-location-dot"></i> District II, Division of Iloilo &bull; School ID: <strong>115204</strong></p>
+                            <h2 id="currentSchoolTitle">Loading school node...</h2>
+                            <p id="currentSchoolLocation"><i class="fas fa-location-dot"></i> Loading school location...</p>
                         </div>
                         <div class="principal-in-charge-box">
                             <span class="pic-label">Assigned School Head (Principal):</span>
-                            <strong id="currentSchoolPrincipal">Mylene Panaguiton</strong>
+                            <strong id="currentSchoolPrincipal">Loading...</strong>
                             <small>Verified Account &bull; Institutional Lead</small>
                         </div>
                     </div>
@@ -156,22 +161,22 @@
                     <div class="demographics-grid">
                         <div class="demo-box">
                             <span class="demo-title">Total Enrolled Learners</span>
-                            <h3 class="demo-val" id="demoLearners">780</h3>
+                            <h3 class="demo-val" id="demoLearners">0</h3>
                             <span class="demo-sub">SY 2026–2027</span>
                         </div>
                         <div class="demo-box">
                             <span class="demo-title">Teaching Faculty</span>
-                            <h3 class="demo-val" id="demoFaculty">24</h3>
+                            <h3 class="demo-val" id="demoFaculty">0</h3>
                             <span class="demo-sub">Verified Teachers</span>
                         </div>
                         <div class="demo-box">
                             <span class="demo-title">Grades 1–3 Sections</span>
-                            <h3 class="demo-val" id="demoPrimarySec">12</h3>
+                            <h3 class="demo-val" id="demoPrimarySec">0</h3>
                             <span class="demo-sub text-blue">Self-Contained Advisory</span>
                         </div>
                         <div class="demo-box">
                             <span class="demo-title">Grades 4–6 Sections</span>
-                            <h3 class="demo-val" id="demoIntermediateSec">12</h3>
+                            <h3 class="demo-val" id="demoIntermediateSec">0</h3>
                             <span class="demo-sub text-green">Departmentalized Delivery</span>
                         </div>
                     </div>
@@ -241,7 +246,9 @@
                                     </tr>
                                 </thead>
                                 <tbody id="sectionsTableBody">
-                                    <!-- Populated dynamically based on chosen school -->
+                                    <tr>
+                                        <td colspan="3" style="text-align:center; color:#64748b; padding:2rem;">No data available.</td>
+                                    </tr>
                                 </tbody>
                             </table>
                         </div>
@@ -273,7 +280,9 @@
                                 </tr>
                             </thead>
                             <tbody id="schoolFacultyTableBody">
-                                <!-- Populated dynamically based on chosen school -->
+                                <tr>
+                                    <td colspan="5" style="text-align:center; color:#64748b; padding:2rem;">No data available.</td>
+                                </tr>
                             </tbody>
                         </table>
                     </div>

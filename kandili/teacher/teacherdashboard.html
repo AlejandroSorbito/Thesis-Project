@@ -163,8 +163,8 @@
             <main class="dashboard">
                 <!-- WELCOME HEADER -->
                 <div class="welcome-header">
-                    <h1>👋 Welcome back, Sarah J. Cruz</h1>
-                    <p>Teacher II &bull; Class Adviser (Grade 2 - A) &bull; ROVCMS</p>
+                    <h1 id="dashboardWelcomeHeading">👋 Welcome back</h1>
+                    <p id="dashboard-user-subtitle">Loading details...</p>
                 </div>
 
                 <!-- CLASS PROGRAM UPLOAD -->
@@ -196,45 +196,45 @@
                     <div class="profile-grid">
                         <div class="info-box">
                             <h4><i class="fas fa-info-circle"></i> Section Information</h4>
-                            <div class="info-row"><span>Section:</span> <span id="dashSectionVal">Grade 2 - A</span></div>
-                            <div class="info-row"><span>Adviser:</span> <span id="dashAdviserVal">Doctor Brown</span></div>
-                            <div class="info-row"><span>SY:</span> <span id="dashSYVal">2026-2027</span></div>
+                            <div class="info-row"><span>Section:</span> <span id="dashSectionVal">Not set</span></div>
+                            <div class="info-row"><span>Adviser:</span> <span id="dashAdviserVal">Not set</span></div>
+                            <div class="info-row"><span>SY:</span> <span id="dashSYVal">Not set</span></div>
                         </div>
 
                         <div class="info-box flex-between">
                             <h4><i class="fas fa-chart-pie"></i> Student Demographics</h4>
                             <div class="demographics-stat-row">
                                 <div class="text-left">
-                                    <div class="stat-large-total" id="dashTotalDemographics">42</div>
+                                    <div class="stat-large-total" id="dashTotalDemographics">0</div>
                                     <div class="stat-sublabel">Total</div>
                                 </div>
                                 <div class="text-center">
-                                    <div class="stat-number-blue" id="dashBoysCount">22</div>
+                                    <div class="stat-number-blue" id="dashBoysCount">0</div>
                                     <div class="stat-sublabel">Boys</div>
                                 </div>
                                 <div class="text-center">
-                                    <div class="stat-number-pink" id="dashGirlsCount">20</div>
+                                    <div class="stat-number-pink" id="dashGirlsCount">0</div>
                                     <div class="stat-sublabel">Girls</div>
                                 </div>
                             </div>
                             <div class="demographics-bar-container">
                                 <div class="demographics-percentages">
-                                    <span id="dashBoysPercent">52%</span>
-                                    <span id="dashGirlsPercent">48%</span>
+                                    <span id="dashBoysPercent">0%</span>
+                                    <span id="dashGirlsPercent">0%</span>
                                 </div>
                                 <div class="demographics-track">
-                                    <div class="track-boys" id="dashBoysBar"></div>
-                                    <div class="track-girls" id="dashGirlsBar"></div>
+                                    <div class="track-boys" id="dashBoysBar" style="width: 0%;"></div>
+                                    <div class="track-girls" id="dashGirlsBar" style="width: 0%;"></div>
                                 </div>
                             </div>
                         </div>
 
                         <div class="info-box">
                             <h4><i class="fas fa-bolt"></i> Quick Stats</h4>
-                            <div class="info-row"><span><i class="fas fa-medal icon-orange"></i> Honor Students:</span> <span>5</span></div>
-                            <div class="info-row"><span><i class="fas fa-star icon-green"></i> Sp. Needs:</span> <span>2</span></div>
-                            <div class="info-row"><span><i class="fas fa-calendar-check icon-blue"></i> Attendance:</span> <span>89%</span></div>
-                            <div class="info-row"><span><i class="fas fa-book icon-purple"></i> Subjects:</span> <span id="dashSubjectsCount">8</span></div>
+                            <div class="info-row"><span><i class="fas fa-medal icon-orange"></i> Honor Students:</span> <span>—</span></div>
+                            <div class="info-row"><span><i class="fas fa-star icon-green"></i> Sp. Needs:</span> <span>—</span></div>
+                            <div class="info-row"><span><i class="fas fa-calendar-check icon-blue"></i> Attendance:</span> <span>—</span></div>
+                            <div class="info-row"><span><i class="fas fa-book icon-purple"></i> Subjects:</span> <span id="dashSubjectsCount">0</span></div>
                         </div>
 
                         <div class="info-box flex-between">
@@ -242,8 +242,8 @@
                             <div class="task-breakdown-container">
                                 <div>
                                     <div class="task-row-label">
-                                        <span id="dashCoreSubjectsTitle"><i class="fas fa-chalkboard icon-blue"></i> Core Teaching (8 Subjects)</span>
-                                        <span class="hours-val" id="dashCoreHoursVal">22 hrs</span>
+                                        <span id="dashCoreSubjectsTitle"><i class="fas fa-chalkboard icon-blue"></i> Core Teaching (0 Subjects)</span>
+                                        <span class="hours-val" id="dashCoreHoursVal">0 hrs</span>
                                     </div>
                                     <div class="progress-track">
                                         <div class="progress-fill fill-blue" id="dashCoreBar"></div>
@@ -252,7 +252,7 @@
                                 <div>
                                     <div class="task-row-label">
                                         <span><i class="fas fa-folder-open icon-orange"></i> Ancillary &amp; Advising</span>
-                                        <span class="hours-val" id="dashAncillaryHoursVal">5 hrs</span>
+                                        <span class="hours-val" id="dashAncillaryHoursVal">0 hrs</span>
                                     </div>
                                     <div class="progress-track">
                                         <div class="progress-fill fill-orange" id="dashAncillaryBar"></div>
@@ -260,7 +260,7 @@
                                 </div>
                                 <div class="task-total-row">
                                     <span class="task-total-label">Total Logged</span>
-                                    <span class="task-total-value" id="dashTotalLoggedHoursVal">27 hrs</span>
+                                    <span class="task-total-value" id="dashTotalLoggedHoursVal">0 hrs</span>
                                 </div>
                             </div>
                         </div>
@@ -271,7 +271,7 @@
                                     <i class="fas fa-calendar-alt"></i> View Class Program
                                 </a>
                                 <span class="workload-pill">
-                                    <i class="fas fa-tasks"></i> Workload: 68 (Mod)
+                                    <i class="fas fa-tasks"></i> Workload: —
                                 </span>
                             </div>
                         </div>
@@ -287,41 +287,12 @@
                 <div class="intel-grid">
                     <div class="content-card intel-card">
                         <h4><i class="fas fa-crosshairs"></i> Workload Status &amp; Trends</h4>
-                        <div class="risk-indicator-box">
-                            <div class="risk-indicator-header">
-                                <span class="risk-score-main">Risk Score: 68</span>
-                                <span class="risk-status-badge"><i class="fas fa-exclamation-triangle"></i> Moderate Overload</span>
-                            </div>
-                            <div class="risk-bar-bg">
-                                <div class="risk-bar-fill risk-fill-68"></div>
-                            </div>
-                        </div>
-                        <div>
-                            <h5 class="contributors-title">Risk Contributors:</h5>
-                            <div class="contributors-list">
-                                <div><i class="fas fa-check-circle icon-green"></i> Teaching load is within limit</div>
-                                <div><i class="fas fa-exclamation-circle icon-orange"></i> Ancillary load exceeds recommended limits</div>
-                                <div><i class="fas fa-exclamation-circle icon-orange"></i> Prep time ratio is insufficient</div>
-                            </div>
-                        </div>
+                        <p style="color: #64748b; padding: 2rem 0; text-align: center; margin: 0;">Workload data not yet calculated.</p>
                     </div>
 
                     <div class="content-card intel-card reco-card">
                         <h4><i class="fas fa-bullseye"></i> Targeted Recommendations</h4>
-                        <div class="reco-list">
-                            <div class="reco-item">
-                                <i class="fas fa-star reco-icon icon-orange"></i>
-                                <div><strong>HIGH PRIORITY:</strong> Reduce ancillary load by 2-3 hrs/week. (Currently 5 hrs above department average).</div>
-                            </div>
-                            <div class="reco-item">
-                                <i class="fas fa-random reco-icon icon-blue"></i>
-                                <div>Transfer <em>SDRRM Coordinator</em> duties to TCH-015 (currently at 32 hrs total workload).</div>
-                            </div>
-                            <div class="reco-item">
-                                <i class="fas fa-chart-line reco-icon icon-green"></i>
-                                <div><strong>Projected Impact:</strong> Risk score would drop to 58 (Low Risk).</div>
-                            </div>
-                        </div>
+                        <p style="color: #64748b; padding: 1.5rem 0; margin: 0;">No recommendations available yet. Upload your workload and take an assessment to receive targeted advice.</p>
                         <div class="action-row">
                             <button class="btn-blue" id="requestAdjustmentBtn" type="button">Request Adjustment</button>
                         </div>
@@ -387,7 +358,7 @@
                     </div>
                     <div class="content-card no-margin">
                         <div class="card-title"><i class="fas fa-balance-scale-right"></i> Workload Comparison</div>
-                        <div class="chart-canvas-container">
+                        <div class="chart-canvas-container" id="teacherWorkloadChartContainer">
                             <canvas id="teacherWorkloadChart"></canvas>
                         </div>
                     </div>
@@ -419,7 +390,7 @@
                             <i class="fas fa-calendar-alt"></i> Weekly Class Schedule (Preview)
                         </h3>
                         <div class="schedule-meta-badge">
-                            Grade 2 - A &nbsp;|&nbsp; Room 204 &nbsp;|&nbsp; Self-Contained Advisory
+                            <span id="dashboard-schedule-meta">No schedule uploaded</span>
                         </div>
                     </div>
                     <div class="schedule-wrapper">
@@ -434,35 +405,8 @@
                                     <th>FRI</th>
                                 </tr>
                             </thead>
-                            <tbody>
-                                <tr>
-                                    <td class="time-col">08:00 - 10:00</td>
-                                    <td>Math<span class="class-tag">G2-A</span></td>
-                                    <td>Science<span class="class-tag">G2-A</span></td>
-                                    <td>Science<span class="class-tag">G2-A</span></td>
-                                    <td>English<span class="class-tag">G2-A</span></td>
-                                    <td>Science<span class="class-tag">G2-A</span></td>
-                                </tr>
-                                <tr>
-                                    <td class="time-col">10:30 - 11:30</td>
-                                    <td>Filipino<span class="class-tag">G2-A</span></td>
-                                    <td>Filipino<span class="class-tag">G2-A</span></td>
-                                    <td>Filipino<span class="class-tag">G2-A</span></td>
-                                    <td>Filipino<span class="class-tag">G2-A</span></td>
-                                    <td>Filipino<span class="class-tag">G2-A</span></td>
-                                </tr>
-                                <tr>
-                                    <td class="time-col">12:30 - 14:30</td>
-                                    <td>ESP/EPP<span class="class-tag">G2-A</span></td>
-                                    <td>MAPEH<span class="class-tag">G2-A</span></td>
-                                    <td>MTB<span class="class-tag">G2-A</span></td>
-                                    <td>Araling Pan.<span class="class-tag">G2-A</span></td>
-                                    <td>ESP/EPP<span class="class-tag">G2-A</span></td>
-                                </tr>
-                                <tr class="homeroom-row">
-                                    <td class="time-col">14:30 - 15:00</td>
-                                    <td colspan="5" class="homeroom-cell">Homeroom / Advisory Period (G2-A)</td>
-                                </tr>
+                            <tbody id="dashboard-timetable-body">
+                                <tr><td colspan="6" style="text-align:center; color:#64748b; padding:2rem;">Upload your class program to generate your schedule.</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -476,7 +420,7 @@
                 <section class="content-card" id="official-workload-section">
                     <div class="card-title">
                         <i class="fas fa-file-signature"></i> Workload from Class Program
-                        <span class="card-title-meta">Total: 27 hrs/week</span>
+                        <span class="card-title-meta"></span>
                     </div>
                     <div class="data-table-wrapper">
                         <table class="data-table">
@@ -493,20 +437,9 @@
                             </thead>
                             <tbody>
                                 <tr>
-                                    <td>Mathematics</td><td>Grade 2 - A</td><td>MON</td><td>08-12</td><td>Teaching</td><td>4 hrs</td>
-                                    <td><span class="status-badge status-confirmed"><i class="fas fa-check"></i> Confirmed</span></td>
-                                </tr>
-                                <tr>
-                                    <td>Science</td><td>Grade 2 - A</td><td>TUE</td><td>08-12</td><td>Teaching</td><td>4 hrs</td>
-                                    <td><span class="status-badge status-confirmed"><i class="fas fa-check"></i> Confirmed</span></td>
-                                </tr>
-                                <tr>
-                                    <td>English</td><td>Grade 2 - A</td><td>THU</td><td>08-12</td><td>Teaching</td><td>4 hrs</td>
-                                    <td><span class="status-badge status-confirmed"><i class="fas fa-check"></i> Confirmed</span></td>
-                                </tr>
-                                <tr>
-                                    <td>SDRRM Coordinator</td><td>Whole School</td><td>-</td><td>-</td><td>Ancillary</td><td class="text-danger font-bold">5 hrs</td>
-                                    <td><span class="status-badge status-pending"><i class="fas fa-clock"></i> Pending</span></td>
+                                    <td colspan="7" style="text-align: center; padding: 1.5rem; color: #64748b;">
+                                        No workload records found. Choose a class program spreadsheet (.xlsx) above and click <strong>Upload Program</strong> to populate your schedule.
+                                    </td>
                                 </tr>
                             </tbody>
                         </table>
@@ -520,7 +453,9 @@
                             <i class="fas fa-graduation-cap text-blue"></i> Learner Assessment &amp; Grades Storage
                             <span class="card-title-meta">Grade 2 - Section A (Advisory)</span>
                         </div>
-                        <div style="display: flex; gap: 0.5rem;">
+                        <div style="display: flex; gap: 0.5rem; align-items: center;">
+                            <input type="file" id="gradeFileInput" accept=".xlsx, .xls, .csv" hidden>
+                            <button id="uploadGradesBtn" class="btn-primary btn-sm" type="button" style="margin-left: auto;"><i class="fas fa-upload"></i> Upload Grades</button>
                             <select id="gradeQuarterFilter" style="padding: 0.35rem 0.65rem; border: 1.5px solid #cbd5e1; border-radius: 6px; font-size: 0.8rem; background: #fff;">
                                 <option value="Q1" selected>Quarter 1 (Trimester 1)</option>
                                 <option value="Q2">Quarter 2 (Trimester 1)</option>
@@ -538,50 +473,20 @@
                                 <tr>
                                     <th>LRN</th>
                                     <th>Learner Full Name</th>
-                                    <th>Mother Tongue (MTB-MLE)</th>
-                                    <th>Mathematics 2</th>
-                                    <th>English &amp; Literacy 2</th>
+                                    <th>Filipino</th>
+                                    <th>English</th>
+                                    <th>Mathematics</th>
+                                    <th>Science</th>
+                                    <th>Araling Panlipunan (AP)</th>
+                                    <th>MAPEH</th>
+                                    <th>GMRC / Values Education</th>
+                                    <th>EPP (Edukasyong Pantahanan at Pangkabuhayan)</th>
                                     <th>General Average</th>
                                     <th>DepEd Status</th>
                                 </tr>
                             </thead>
                             <tbody id="studentGradesTableBody">
-                                <tr>
-                                    <td class="text-muted">115204200001</td>
-                                    <td><strong>Alvarez, Miguel S.</strong></td>
-                                    <td><input type="number" class="grade-input" value="88" style="width: 50px; padding: 2px 4px; border: 1px solid #cbd5e1; border-radius: 4px; text-align: center;"></td>
-                                    <td><input type="number" class="grade-input" value="85" style="width: 50px; padding: 2px 4px; border: 1px solid #cbd5e1; border-radius: 4px; text-align: center;"></td>
-                                    <td><input type="number" class="grade-input" value="90" style="width: 50px; padding: 2px 4px; border: 1px solid #cbd5e1; border-radius: 4px; text-align: center;"></td>
-                                    <td><strong style="color: #16a34a;">87.6</strong></td>
-                                    <td><span class="status-badge status-confirmed">Passed</span></td>
-                                </tr>
-                                <tr>
-                                    <td class="text-muted">115204200002</td>
-                                    <td><strong>Bautista, Chloe M.</strong></td>
-                                    <td><input type="number" class="grade-input" value="92" style="width: 50px; padding: 2px 4px; border: 1px solid #cbd5e1; border-radius: 4px; text-align: center;"></td>
-                                    <td><input type="number" class="grade-input" value="91" style="width: 50px; padding: 2px 4px; border: 1px solid #cbd5e1; border-radius: 4px; text-align: center;"></td>
-                                    <td><input type="number" class="grade-input" value="94" style="width: 50px; padding: 2px 4px; border: 1px solid #cbd5e1; border-radius: 4px; text-align: center;"></td>
-                                    <td><strong style="color: #16a34a;">92.3</strong></td>
-                                    <td><span class="status-badge status-confirmed">With Honors</span></td>
-                                </tr>
-                                <tr>
-                                    <td class="text-muted">115204200003</td>
-                                    <td><strong>Dela Cruz, Juan Carlos</strong></td>
-                                    <td><input type="number" class="grade-input" value="79" style="width: 50px; padding: 2px 4px; border: 1px solid #cbd5e1; border-radius: 4px; text-align: center;"></td>
-                                    <td><input type="number" class="grade-input" value="81" style="width: 50px; padding: 2px 4px; border: 1px solid #cbd5e1; border-radius: 4px; text-align: center;"></td>
-                                    <td><input type="number" class="grade-input" value="80" style="width: 50px; padding: 2px 4px; border: 1px solid #cbd5e1; border-radius: 4px; text-align: center;"></td>
-                                    <td><strong style="color: #d97706;">80.0</strong></td>
-                                    <td><span class="status-badge status-confirmed">Passed</span></td>
-                                </tr>
-                                <tr>
-                                    <td class="text-muted">115204200004</td>
-                                    <td><strong>Flores, Angelica R.</strong></td>
-                                    <td><input type="number" class="grade-input" value="85" style="width: 50px; padding: 2px 4px; border: 1px solid #cbd5e1; border-radius: 4px; text-align: center;"></td>
-                                    <td><input type="number" class="grade-input" value="86" style="width: 50px; padding: 2px 4px; border: 1px solid #cbd5e1; border-radius: 4px; text-align: center;"></td>
-                                    <td><input type="number" class="grade-input" value="88" style="width: 50px; padding: 2px 4px; border: 1px solid #cbd5e1; border-radius: 4px; text-align: center;"></td>
-                                    <td><strong style="color: #16a34a;">86.3</strong></td>
-                                    <td><span class="status-badge status-confirmed">Passed</span></td>
-                                </tr>
+                                <tr><td colspan="12" style="text-align:center; color:#64748b; padding:2rem;">No student grades recorded yet.</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -606,22 +511,7 @@
                                 </tr>
                             </thead>
                             <tbody id="absenceTableBody">
-                                <tr>
-                                    <td>July 25, 2026</td>
-                                    <td>Sick Leave</td>
-                                    <td><span class="clinical-badge-row">High EE (72/100)</span></td>
-                                    <td><span class="status-badge status-pending">Pending</span></td>
-                                    <td>-</td>
-                                    <td class="text-muted">Burnout &amp; fatigue recovery requested</td>
-                                </tr>
-                                <tr>
-                                    <td>July 15, 2026</td>
-                                    <td>Personal</td>
-                                    <td><span style="background: #f1f5f9; color: #475569; padding: 0.15rem 0.5rem; border-radius: 4px; font-weight: 700; font-size: 0.72rem;">Elective</span></td>
-                                    <td><span class="status-badge status-confirmed">Approved</span></td>
-                                    <td>TCH-015</td>
-                                    <td class="text-muted">Covered by Mr. Santos</td>
-                                </tr>
+                                <tr><td colspan="6" style="text-align:center; color:#64748b; padding:2rem;">No absence requests submitted.</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -747,7 +637,7 @@
 
             <div class="modal-body padding-top-sm">
                 <p style="font-size: 0.88rem; color: #475569; line-height: 1.5; margin: 0.75rem 0 1.25rem 0;">
-                    Hello, <strong>Teacher Sarah</strong>! Your <strong>Trimester 1 MBI-ES &amp; Workload Assessment</strong> is currently pending. Completing this ensures your contact hours, ancillary duties, and fatigue indicators are properly recorded in the school system.
+                    Hello, <strong id="assessmentModalTeacherName">Teacher</strong>! Your <strong>Trimester 1 MBI-ES &amp; Workload Assessment</strong> is currently pending. Completing this ensures your contact hours, ancillary duties, and fatigue indicators are properly recorded in the school system.
                 </p>
 
                 <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.75rem 1rem; margin-bottom: 1.25rem; font-size: 0.78rem; color: #64748b;">
@@ -924,21 +814,17 @@
                         <span style="font-size: 0.74rem; font-weight: 800; text-transform: uppercase; color: #0038A8; letter-spacing: 0.04em;">
                             <i class="fas fa-file-medical"></i> Workload &amp; Health Justification
                         </span>
-                        <span style="background: #fee2e2; color: #dc2626; font-size: 0.72rem; font-weight: 800; padding: 0.15rem 0.55rem; border-radius: 999px;">
-                            Elevated Burnout Risk
-                        </span>
+                        <span id="modal-burnout-badge" class="status-badge" style="display:none;"></span>
                     </div>
 
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.65rem;">
                         <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.65rem;">
                             <span style="font-size: 0.72rem; color: #64748b; display: block;">Current Weekly Load:</span>
-                            <strong style="font-size: 0.95rem; color: #0f172a;" id="leaveModalWorkloadHrs">27.0 hrs (68 WLU)</strong>
-                            <small style="font-size: 0.7rem; color: #d97706; display: block; font-weight: 600;">Moderate Overload Tier</small>
+                            <strong id="modal-current-load" style="font-size: 0.95rem; color: #0f172a;">—</strong>
                         </div>
                         <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.65rem;">
                             <span style="font-size: 0.72rem; color: #64748b; display: block;">MBI-ES Exhaustion Index:</span>
-                            <strong style="font-size: 0.95rem; color: #dc2626;" id="leaveModalMbiScore">72 / 100 Index</strong>
-                            <small style="font-size: 0.7rem; color: #dc2626; display: block; font-weight: 600;">High Fatigue Subscale</small>
+                            <strong id="modal-exhaustion-index" style="font-size: 0.95rem; color: #dc2626;">—</strong>
                         </div>
                     </div>
 

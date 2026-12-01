@@ -3,6 +3,7 @@
 let currentMessageTab = 'inbox';
 
 document.addEventListener('DOMContentLoaded', async () => {
+    updateSidebarDashboardLink();
     await populateRecipientDropdown();
     await loadMessages(currentMessageTab);
     await updateUnreadCount();
@@ -13,6 +14,25 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('closeModalIconBtn')?.addEventListener('click', () => window.closeMessageModal());
     document.getElementById('closeModalBtn')?.addEventListener('click', () => window.closeMessageModal());
 });
+
+function updateSidebarDashboardLink() {
+    const dashboardLink = document.getElementById('sidebarDashboardLink') || document.getElementById('navDashboardLink');
+    if (!dashboardLink) return;
+
+    let role = (sessionStorage.getItem('kandili_user_role') || '').trim().toLowerCase();
+    if (!role) {
+        const urlParams = new URLSearchParams(window.location.search);
+        role = (urlParams.get('origin') || '').trim().toLowerCase();
+    }
+
+    if (role === 'principal') {
+        dashboardLink.href = '../principal/principaldashboard.html';
+    } else if (role === 'admin') {
+        dashboardLink.href = '../admin/admindashboard.html';
+    } else if (role === 'teacher') {
+        dashboardLink.href = '../teacher/teacherdashboard.html';
+    }
+}
 
 // Unread Badge Count Update
 async function updateUnreadCount() {
@@ -99,7 +119,7 @@ window.closeMessageModal = function() {
     if (modal) modal.style.display = 'none';
 };
 
-// 1. Populate Recipients Dropdown (Only Registered Users)
+// 1. Populate Recipients Dropdown (Only Registered Users in Same School / Admins see all)
 async function populateRecipientDropdown() {
     try {
         const select = document.getElementById('recipient');
@@ -108,11 +128,28 @@ async function populateRecipientDropdown() {
         const { data: { session } } = await window.supabaseClient.auth.getSession();
         if (!session) return;
 
-        // Fetch all registered user profiles except self
-        const { data: profiles, error } = await window.supabaseClient
+        // Fetch current user profile to check their school and role
+        const { data: currentProfile } = await window.supabaseClient
             .from('profiles')
-            .select('id, first_name, last_name, role, department')
+            .select('role, school, assigned_institution')
+            .eq('id', session.user.id)
+            .single();
+
+        const currentUserSchool = currentProfile?.school || currentProfile?.assigned_institution;
+        const isAdmin = (currentProfile?.role || '').toLowerCase() === 'admin';
+
+        // Query registered user profiles except self
+        let query = window.supabaseClient
+            .from('profiles')
+            .select('id, first_name, last_name, role, department, school, assigned_institution')
             .neq('id', session.user.id);
+
+        // If not admin, restrict to users in the same school
+        if (!isAdmin && currentUserSchool) {
+            query = query.eq('school', currentUserSchool);
+        }
+
+        const { data: profiles, error } = await query;
 
         if (error) {
             console.error("Error loading profiles for recipient dropdown:", error.message);
@@ -127,9 +164,16 @@ async function populateRecipientDropdown() {
             profiles.forEach(p => {
                 window.globalProfilesCache[p.id] = p;
                 const fullName = `${p.first_name || ''} ${p.last_name || ''}`.trim();
+                const schoolName = p.school || p.assigned_institution || '';
                 const roleLower = (p.role || '').toLowerCase();
                 const roleTitle = roleLower === 'principal' ? 'Principal' : (roleLower === 'admin' ? 'Administrator' : 'Teacher');
-                const displayName = fullName ? `${fullName} (${roleTitle})` : `${roleTitle}'s Office`;
+
+                let displayName;
+                if (fullName) {
+                    displayName = schoolName ? `${fullName} (${schoolName})` : `${fullName} (${roleTitle})`;
+                } else {
+                    displayName = schoolName ? `${roleTitle}'s Office (${schoolName})` : `${roleTitle}'s Office`;
+                }
 
                 const opt = document.createElement('option');
                 opt.value = p.id;

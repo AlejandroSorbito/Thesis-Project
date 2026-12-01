@@ -63,7 +63,7 @@
             <!-- TOP NAVBAR -->
             <header class="theme-nav no-print">
                 <div class="theme-nav__brand">
-                    <button class="nav-back-pill" type="button" onclick="window.location.href='principaldashboard.html'" aria-label="Back to Dashboard">
+                    <button class="nav-back-pill" id="navBackBtn" type="button" aria-label="Go Back">
                         <i class="fas fa-arrow-left"></i>
                         <span>Dashboard</span>
                     </button>
@@ -95,7 +95,7 @@
                             </p>
                         </div>
                         <div class="directory-count-badge">
-                            <span id="visibleReportCount">5</span> Records Filtered
+                            <span id="visibleReportCount">0</span> Records Filtered
                         </div>
                     </div>
 
@@ -107,10 +107,10 @@
                         <div class="filter-select-wrapper">
                             <select id="statusFilter" class="filter-select">
                                 <option value="all">All Workload Tiers</option>
-                                <option value="overload">Critical Overload (&gt;40 hrs)</option>
-                                <option value="high">High Load (38–40 hrs)</option>
-                                <option value="optimal">Optimal Load (30–37 hrs)</option>
-                                <option value="underload">Underload (&lt;30 hrs)</option>
+                                <option value="overload">Critical Overload (&gt;75 WLU)</option>
+                                <option value="high">High / Maximized Load (54–75 WLU)</option>
+                                <option value="optimal">Optimal Load (36–54 WLU)</option>
+                                <option value="underload">Underload (&lt;36 WLU)</option>
                             </select>
                         </div>
                     </div>
@@ -131,66 +131,7 @@
                                 </tr>
                             </thead>
                             <tbody id="directoryTableBody">
-                                <tr data-tier="overload">
-                                    <td class="font-bold cell-name">Juan Dela Cruz</td>
-                                    <td><code class="code-tag cell-code">TCH-012</code></td>
-                                    <td class="cell-dept">Araling Panlipunan</td>
-                                    <td class="font-bold text-danger">48.0 hrs/wk</td>
-                                    <td><span class="badge-status badge-overload">Overload</span></td>
-                                    <td class="text-right">
-                                        <a href="workload_report.html?code=TCH-012" class="btn-view-report">
-                                            <span>View Audit</span> <i class="fas fa-arrow-right"></i>
-                                        </a>
-                                    </td>
-                                </tr>
-                                <tr data-tier="high">
-                                    <td class="font-bold cell-name">Maria Santos</td>
-                                    <td><code class="code-tag cell-code">TCH-003</code></td>
-                                    <td class="cell-dept">Science</td>
-                                    <td class="font-bold text-warning">40.0 hrs/wk</td>
-                                    <td><span class="badge-status badge-high">High Load</span></td>
-                                    <td class="text-right">
-                                        <a href="workload_report.html?code=TCH-003" class="btn-view-report">
-                                            <span>View Audit</span> <i class="fas fa-arrow-right"></i>
-                                        </a>
-                                    </td>
-                                </tr>
-                                <tr data-tier="optimal">
-                                    <td class="font-bold cell-name">Ramon Garcia</td>
-                                    <td><code class="code-tag cell-code">TCH-008</code></td>
-                                    <td class="cell-dept">Mathematics</td>
-                                    <td class="font-bold text-success">36.0 hrs/wk</td>
-                                    <td><span class="badge-status badge-optimal">Optimal</span></td>
-                                    <td class="text-right">
-                                        <a href="workload_report.html?code=TCH-008" class="btn-view-report">
-                                            <span>View Audit</span> <i class="fas fa-arrow-right"></i>
-                                        </a>
-                                    </td>
-                                </tr>
-                                <tr data-tier="overload">
-                                    <td class="font-bold cell-name">Ana Reyes</td>
-                                    <td><code class="code-tag cell-code">TCH-018</code></td>
-                                    <td class="cell-dept">English</td>
-                                    <td class="font-bold text-danger">46.5 hrs/wk</td>
-                                    <td><span class="badge-status badge-overload">Overload</span></td>
-                                    <td class="text-right">
-                                        <a href="workload_report.html?code=TCH-018" class="btn-view-report">
-                                            <span>View Audit</span> <i class="fas fa-arrow-right"></i>
-                                        </a>
-                                    </td>
-                                </tr>
-                                <tr data-tier="underload">
-                                    <td class="font-bold cell-name">Leo Bautista</td>
-                                    <td><code class="code-tag cell-code">TCH-004</code></td>
-                                    <td class="cell-dept">MAPEH</td>
-                                    <td class="font-bold text-info">28.0 hrs/wk</td>
-                                    <td><span class="badge-status badge-underload">Underload</span></td>
-                                    <td class="text-right">
-                                        <a href="workload_report.html?code=TCH-004" class="btn-view-report">
-                                            <span>View Audit</span> <i class="fas fa-arrow-right"></i>
-                                        </a>
-                                    </td>
-                                </tr>
+                                <tr><td colspan="6" style="text-align:center; color:#64748b; padding:2rem;">No records found.</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -226,6 +167,48 @@
     <script src="../../static/js/supabaseClient.js"></script>
     <script src="../../static/js/authGuard.js" data-allowed-roles="principal"></script>
     <script src="../../static/js/logout.js"></script>
-    <script src="../../js/reportsDirectory.js"></script>
+    <script src="../../static/js/workloadManager.js"></script>
+    <script src="../../static/js/workloadCategoryList.js"></script>
+    <script>
+        (function() {
+            const backBtn = document.getElementById('navBackBtn') || document.getElementById('btnBackDashboard');
+            if (backBtn) {
+                backBtn.removeAttribute('onclick');
+                backBtn.addEventListener('click', async (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    let role = sessionStorage.getItem('kandili_user_role') || new URLSearchParams(window.location.search).get('origin');
+                    if (!role && window.supabaseClient) {
+                        try {
+                            const { data: { session } } = await window.supabaseClient.auth.getSession();
+                            if (session?.user?.id) {
+                                const { data: profile } = await window.supabaseClient
+                                    .from('profiles')
+                                    .select('role')
+                                    .eq('id', session.user.id)
+                                    .single();
+                                if (profile?.role) {
+                                    role = profile.role;
+                                    sessionStorage.setItem('kandili_user_role', role);
+                                }
+                            }
+                        } catch (err) {
+                            console.warn('Role check error:', err);
+                        }
+                    }
+                    const normalized = (role || '').trim().toLowerCase();
+                    if (normalized === 'teacher') {
+                        window.location.href = '../teacher/teacherdashboard.html';
+                    } else if (normalized === 'principal') {
+                        window.location.href = '../principal/principaldashboard.html';
+                    } else if (normalized === 'admin') {
+                        window.location.href = '../admin/admindashboard.html';
+                    } else {
+                        window.location.href = '../principal/principaldashboard.html';
+                    }
+                });
+            }
+        })();
+    </script>
 </body>
 </html>

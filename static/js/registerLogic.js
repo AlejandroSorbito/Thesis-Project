@@ -50,7 +50,7 @@ registerForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
 
     const firstName = document.getElementById('firstName').value;
-    const middleName = document.getElementById('middleName').value;
+    const middleName = document.getElementById('middleName')?.value || '';
     const lastName = document.getElementById('lastName').value;
     const email = document.getElementById('email').value;
     const password = document.getElementById('password').value;

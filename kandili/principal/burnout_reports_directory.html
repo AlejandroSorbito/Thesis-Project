@@ -93,7 +93,7 @@
                     </button>
 
                     <!-- ROLE-AWARE SAFE BACK BUTTON -->
-                    <button class="nav-back-pill" id="btnBackDashboard" type="button" aria-label="Back to Dashboard" onclick="window.location.href='../principal/principaldashboard.html'">
+                    <button class="nav-back-pill" id="navBackBtn" type="button" aria-label="Go Back">
                         <i class="fas fa-arrow-left"></i>
                         <span>Dashboard</span>
                     </button>
@@ -125,7 +125,7 @@
                             </p>
                         </div>
                         <div class="directory-count-badge">
-                            <span id="visibleBurnoutCount">5</span> Diagnostics Filtered
+                            <span id="visibleBurnoutCount">0</span> Diagnostics Filtered
                         </div>
                     </div>
 
@@ -140,6 +140,7 @@
                                 <option value="high">High Risk (Critical Fatigue)</option>
                                 <option value="moderate">Moderate Risk (Early Strain)</option>
                                 <option value="low">Low Risk (Healthy Balance)</option>
+                                <option value="unassessed">Unassessed (No Submission)</option>
                             </select>
                         </div>
                     </div>
@@ -160,66 +161,7 @@
                                 </tr>
                             </thead>
                             <tbody id="burnoutTableBody">
-                                <tr data-tier="high">
-                                    <td><code class="code-tag-bold cell-code">TCH-012</code></td>
-                                    <td><span class="score-val text-danger">31 / 54 (High)</span></td>
-                                    <td><span class="score-val text-danger">15 / 30 (High)</span></td>
-                                    <td><span class="score-val text-danger">26 / 48 (Low)</span></td>
-                                    <td><span class="badge-risk badge-high-risk">High Risk</span></td>
-                                    <td class="text-right">
-                                        <a href="burnout_report.html?code=TCH-012" class="btn-view-diagnostic">
-                                            <span>View Diagnostic</span> <i class="fas fa-arrow-right"></i>
-                                        </a>
-                                    </td>
-                                </tr>
-                                <tr data-tier="high">
-                                    <td><code class="code-tag-bold cell-code">TCH-018</code></td>
-                                    <td><span class="score-val text-danger">28 / 54 (High)</span></td>
-                                    <td><span class="score-val text-danger">14 / 30 (High)</span></td>
-                                    <td><span class="score-val text-danger">28 / 48 (Low)</span></td>
-                                    <td><span class="badge-risk badge-high-risk">High Risk</span></td>
-                                    <td class="text-right">
-                                        <a href="burnout_report.html?code=TCH-018" class="btn-view-diagnostic">
-                                            <span>View Diagnostic</span> <i class="fas fa-arrow-right"></i>
-                                        </a>
-                                    </td>
-                                </tr>
-                                <tr data-tier="moderate">
-                                    <td><code class="code-tag-bold cell-code">TCH-003</code></td>
-                                    <td><span class="score-val text-warning">22 / 54 (Moderate)</span></td>
-                                    <td><span class="score-val text-warning">9 / 30 (Moderate)</span></td>
-                                    <td><span class="score-val text-warning">33 / 48 (Mod)</span></td>
-                                    <td><span class="badge-risk badge-moderate-risk">Moderate Risk</span></td>
-                                    <td class="text-right">
-                                        <a href="burnout_report.html?code=TCH-003" class="btn-view-diagnostic">
-                                            <span>View Diagnostic</span> <i class="fas fa-arrow-right"></i>
-                                        </a>
-                                    </td>
-                                </tr>
-                                <tr data-tier="low">
-                                    <td><code class="code-tag-bold cell-code">TCH-008</code></td>
-                                    <td><span class="score-val text-success">12 / 54 (Low)</span></td>
-                                    <td><span class="score-val text-success">4 / 30 (Low)</span></td>
-                                    <td><span class="score-val text-success">41 / 48 (High)</span></td>
-                                    <td><span class="badge-risk badge-low-risk">Low Risk</span></td>
-                                    <td class="text-right">
-                                        <a href="burnout_report.html?code=TCH-008" class="btn-view-diagnostic">
-                                            <span>View Diagnostic</span> <i class="fas fa-arrow-right"></i>
-                                        </a>
-                                    </td>
-                                </tr>
-                                <tr data-tier="low">
-                                    <td><code class="code-tag-bold cell-code">TCH-004</code></td>
-                                    <td><span class="score-val text-success">10 / 54 (Low)</span></td>
-                                    <td><span class="score-val text-success">3 / 30 (Low)</span></td>
-                                    <td><span class="score-val text-success">44 / 48 (High)</span></td>
-                                    <td><span class="badge-risk badge-low-risk">Low Risk</span></td>
-                                    <td class="text-right">
-                                        <a href="burnout_report.html?code=TCH-004" class="btn-view-diagnostic">
-                                            <span>View Diagnostic</span> <i class="fas fa-arrow-right"></i>
-                                        </a>
-                                    </td>
-                                </tr>
+                                <tr><td colspan="6" style="text-align:center; color:#64748b; padding:2rem;">No records found.</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -256,6 +198,48 @@
     <script src="../../static/js/authGuard.js" data-allowed-roles="principal"></script>
     <script src="../../static/js/logout.js"></script>
     <script src="../../js/sidebarToggle.js"></script>
+    <script src="../../static/js/workloadManager.js"></script>
     <script src="../../static/js/burnoutDirectory.js"></script>
+    <script>
+        (function() {
+            const backBtn = document.getElementById('navBackBtn') || document.getElementById('btnBackDashboard');
+            if (backBtn) {
+                backBtn.removeAttribute('onclick');
+                backBtn.addEventListener('click', async (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    let role = sessionStorage.getItem('kandili_user_role') || new URLSearchParams(window.location.search).get('origin');
+                    if (!role && window.supabaseClient) {
+                        try {
+                            const { data: { session } } = await window.supabaseClient.auth.getSession();
+                            if (session?.user?.id) {
+                                const { data: profile } = await window.supabaseClient
+                                    .from('profiles')
+                                    .select('role')
+                                    .eq('id', session.user.id)
+                                    .single();
+                                if (profile?.role) {
+                                    role = profile.role;
+                                    sessionStorage.setItem('kandili_user_role', role);
+                                }
+                            }
+                        } catch (err) {
+                            console.warn('Role check error:', err);
+                        }
+                    }
+                    const normalized = (role || '').trim().toLowerCase();
+                    if (normalized === 'teacher') {
+                        window.location.href = '../teacher/teacherdashboard.html';
+                    } else if (normalized === 'principal') {
+                        window.location.href = '../principal/principaldashboard.html';
+                    } else if (normalized === 'admin') {
+                        window.location.href = '../admin/admindashboard.html';
+                    } else {
+                        window.location.href = '../principal/principaldashboard.html';
+                    }
+                });
+            }
+        })();
+    </script>
 </body>
 </html>
