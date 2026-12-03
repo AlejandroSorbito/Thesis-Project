@@ -1,18 +1,10 @@
-// static/principalDashboard.js - Powered by DepEd WLU/JDS Model (DO 5, s. 2024)
+// Principal dashboard: workload (WLU) and burnout overview, computed per DepEd DO 5, s. 2024.
 
 let workloadChartInstance = null;
 let distributionChartInstance = null;
 
 document.addEventListener('DOMContentLoaded', async () => {
-    // 1. Authorization
-    if (typeof checkAuthAndRole === 'function') {
-        checkAuthAndRole('principal');
-    }
-
-    // 2. Fetch & Render Data
     await loadPrincipalDashboardData();
-
-    // 3. UI Event Listeners
     setupNavigationEvents();
     setupDirectorySearch();
 });
@@ -28,42 +20,13 @@ function setupNavigationEvents() {
         });
     }
 
-    // Burger Menu
-    const burgerMenuBtn = document.getElementById('burgerMenuBtn');
-    const themeNavMenu = document.getElementById('themeNavMenu');
-
-    if (burgerMenuBtn && themeNavMenu) {
-        burgerMenuBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const isOpen = themeNavMenu.classList.toggle('active');
-            burgerMenuBtn.setAttribute('aria-expanded', String(isOpen));
-        });
-
-        document.addEventListener('click', (event) => {
-            if (!themeNavMenu.contains(event.target) && !burgerMenuBtn.contains(event.target)) {
-                themeNavMenu.classList.remove('active');
-                burgerMenuBtn.setAttribute('aria-expanded', 'false');
-            }
-        });
-    }
-
-    // Logout
-    const logoutBtn = document.getElementById('logoutBtn');
-    if (logoutBtn) {
-        logoutBtn.addEventListener('click', (e) => {
-            e.preventDefault();
-            if (typeof kandiliLogout === 'function') kandiliLogout();
-        });
-    }
-
-    // Risk Filter Buttons
-    const riskButtons = document.querySelectorAll('.risk-card-btn');
-    riskButtons.forEach((btn) => {
-        btn.addEventListener('click', () => {
-            const filter = btn.getAttribute('data-filter');
-            if (typeof showTeacherList === 'function') {
-                showTeacherList(filter);
-            }
+    // Keep the sidebar highlight in sync with in-page section links
+    const sidebarLinks = document.querySelectorAll('.app-sidebar-link');
+    sidebarLinks.forEach((link) => {
+        link.addEventListener('click', () => {
+            if (!link.getAttribute('href')?.startsWith('#')) return;
+            sidebarLinks.forEach((l) => l.classList.remove('active'));
+            link.classList.add('active');
         });
     });
 }
@@ -724,87 +687,6 @@ function viewTeacherDetail(teacherId) {
     alert("Opening eSF7 Workload Breakdown for Teacher ID: " + teacherId);
 }
 
-if (typeof window.showTeacherList !== 'function') {
-    window.showTeacherList = function (status) {
-        console.log(`[Teacher List Handler] Filter applied: ${status}`);
-    };
-}
-
-// Simulator State
-let totalDeduction = 0;
-const baseHours = 48;
-
-function toggleRowSimulation(rowId, hours) {
-    const row = document.getElementById(rowId);
-    if (!row) return;
-    const btn = row.querySelector('.action-btn--simulate');
-    
-    if (row.classList.contains('simulated-active')) {
-        row.classList.remove('simulated-active');
-        row.style.background = 'transparent';
-        if (btn) {
-            btn.textContent = 'Simulate';
-            btn.style.background = '#e2e8f0';
-            btn.style.color = '#334155';
-        }
-        totalDeduction -= hours;
-    } else {
-        row.classList.add('simulated-active');
-        row.style.background = '#f0fdf4';
-        if (btn) {
-            btn.textContent = 'Simulated ✓';
-            btn.style.background = '#16a34a';
-            btn.style.color = '#ffffff';
-        }
-        totalDeduction += hours;
-    }
-
-    updateSimulatorDisplay();
-}
-
-function applyAllSimulations() {
-    ['row-sim-1', 'row-sim-2', 'row-sim-3'].forEach(id => {
-        const row = document.getElementById(id);
-        if (row && !row.classList.contains('simulated-active')) {
-            row.click();
-        }
-    });
-}
-
-function updateSimulatorDisplay() {
-    const newHours = Math.max(35, baseHours - totalDeduction);
-    const currentHoursElem = document.getElementById('jdc-current-hours');
-    
-    if (currentHoursElem) {
-        if (totalDeduction > 0) {
-            currentHoursElem.innerHTML = `<s style="color:#dc2626;">48 hrs</s> → <strong style="color:#16a34a;">${newHours} hrs/wk</strong>`;
-        } else {
-            currentHoursElem.textContent = '48 hrs/wk';
-        }
-    }
-
-    const apBar = document.getElementById('ap-dept-bar');
-    const apScore = document.getElementById('ap-dept-score');
-    
-    if (apBar && apScore) {
-        if (totalDeduction >= 13) {
-            apBar.style.width = '55%';
-            apBar.style.background = '#16a34a';
-            apScore.textContent = 'Avg: 42 WLU (Optimal)';
-            apScore.style.color = '#16a34a';
-        } else {
-            apBar.style.width = '85%';
-            apBar.style.background = '#dc2626';
-            apScore.textContent = 'Avg: 78 WLU (Overloaded)';
-            apScore.style.color = '#dc2626';
-        }
-    }
-}
-
-function exportSimulationReport() {
-    alert("Reallocation Summary Report generated successfully!\n\nProposed Reassignments:\n• Grade 9 Advisory -> M. Santos (-8 hrs)\n• SDRRM Coordinator -> R. Garcia (-5 hrs)\n• Grade 7 Homeroom -> L. Bautista (-6 hrs)\n\nNew Target Workload: 42 WLU (Optimal)");
-}
-
 document.addEventListener('DOMContentLoaded', () => {
     const workloadBtn = document.getElementById('openWorkloadReportBtn');
     if (workloadBtn) {
@@ -819,93 +701,4 @@ document.addEventListener('DOMContentLoaded', () => {
             window.location.href = 'burnout_reports_directory.html';
         });
     }
-
-    const urlParams = new URLSearchParams(window.location.search);
-    const teacherCode = urlParams.get('code');
-    if (teacherCode) {
-        const codeElem = document.getElementById('diagnosticTeacherCode');
-        if (codeElem) codeElem.textContent = teacherCode;
-    }
-});
-
-document.addEventListener('DOMContentLoaded', () => {
-    const burnoutDatabase = {
-        'TCH-012': {
-            eeScore: 31, eeTier: 'High',
-            dpScore: 15, dpTier: 'High',
-            paScore: 26, paTier: 'Low (Reduced Efficacy)',
-            overallRisk: 'HIGH BURNOUT RISK',
-            workload: '48.0 hrs/week (Overloaded)',
-            department: 'Araling Panlipunan',
-            riskClass: 'text-danger'
-        },
-        'TCH-018': {
-            eeScore: 28, eeTier: 'High',
-            dpScore: 14, dpTier: 'High',
-            paScore: 28, paTier: 'Low (Reduced Efficacy)',
-            overallRisk: 'HIGH BURNOUT RISK',
-            workload: '46.5 hrs/week (Overloaded)',
-            department: 'English',
-            riskClass: 'text-danger'
-        },
-        'TCH-003': {
-            eeScore: 22, eeTier: 'Moderate',
-            dpScore: 9,  dpTier: 'Moderate',
-            paScore: 33, paTier: 'Moderate Efficacy',
-            overallRisk: 'MODERATE BURNOUT RISK',
-            workload: '40.0 hrs/week (High Load)',
-            department: 'Science',
-            riskClass: 'text-warning'
-        },
-        'TCH-008': {
-            eeScore: 12, eeTier: 'Low',
-            dpScore: 4,  dpTier: 'Low',
-            paScore: 41, paTier: 'High Efficacy',
-            overallRisk: 'LOW BURNOUT RISK',
-            workload: '36.0 hrs/week (Optimal)',
-            department: 'Mathematics',
-            riskClass: 'text-success'
-        },
-        'TCH-004': {
-            eeScore: 10, eeTier: 'Low',
-            dpScore: 3,  dpTier: 'Low',
-            paScore: 44, paTier: 'High Efficacy',
-            overallRisk: 'LOW BURNOUT RISK',
-            workload: '28.0 hrs/week (Underload)',
-            department: 'MAPEH',
-            riskClass: 'text-success'
-        }
-    };
-
-    const urlParams = new URLSearchParams(window.location.search);
-    const teacherCode = urlParams.get('code');
-    if (!teacherCode) return;
-
-    const teacherData = burnoutDatabase[teacherCode] || burnoutDatabase['TCH-012'];
-
-    const codeElem = document.getElementById('diagnosticTeacherCode');
-    if (codeElem) codeElem.textContent = teacherCode;
-
-    const tierElem = document.querySelector('.overall-tier-box .tier-val');
-    if (tierElem) {
-        tierElem.textContent = teacherData.overallRisk;
-        tierElem.className = `tier-val ${teacherData.riskClass}`;
-    }
-
-    const infoRows = document.querySelectorAll('.profile-info-table tr');
-    if (infoRows.length >= 4) {
-        infoRows[2].querySelectorAll('td')[1].textContent = teacherData.department;
-        const workloadTd = infoRows[3].querySelectorAll('td')[1];
-        workloadTd.textContent = teacherData.workload;
-        workloadTd.className = `info-val ${teacherData.riskClass}`;
-    }
-
-    const eeScoreElem = document.querySelector('.subscales-grid .subscale-card:nth-child(1) .subscale-score');
-    if (eeScoreElem) eeScoreElem.innerHTML = `${teacherData.eeScore} <span class="subscale-max">/ 54</span>`;
-
-    const dpScoreElem = document.querySelector('.subscales-grid .subscale-card:nth-child(2) .subscale-score');
-    if (dpScoreElem) dpScoreElem.innerHTML = `${teacherData.dpScore} <span class="subscale-max">/ 30</span>`;
-
-    const paScoreElem = document.querySelector('.subscales-grid .subscale-card:nth-child(3) .subscale-score');
-    if (paScoreElem) paScoreElem.innerHTML = `${teacherData.paScore} <span class="subscale-max">/ 48</span>`;
 });
