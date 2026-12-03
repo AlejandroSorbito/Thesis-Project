@@ -1,7 +1,4 @@
-/**
- * Faculty Workload Quantification Report Controller
- * Kandili Workspace - DepEd Magna Carta Compliance Engine
- */
+// Faculty workload report.
 
 document.addEventListener('DOMContentLoaded', () => {
     initNavigation();
@@ -9,9 +6,7 @@ document.addEventListener('DOMContentLoaded', () => {
     loadReportData();
 });
 
-/* ==========================================================================
-   1. Navigation
-   ========================================================================== */
+// Navigation
 function initNavigation() {
     // Back to Directory
     document.getElementById('btnBackDirectory')?.addEventListener('click', () => {
@@ -24,9 +19,7 @@ function initNavigation() {
     });
 }
 
-/* ==========================================================================
-   2. Print & PDF Export Engine
-   ========================================================================== */
+// Print & PDF Export Engine
 function initReportExport() {
     // Print Button
     document.getElementById('btnPrintReport')?.addEventListener('click', () => {
@@ -57,9 +50,7 @@ function initReportExport() {
     });
 }
 
-/* ==========================================================================
-   3. Dynamic Report Data Parser
-   ========================================================================== */
+// Dynamic Report Data Parser
 function loadReportData() {
     const urlParams = new URLSearchParams(window.location.search);
     const teacherCode = urlParams.get('code');

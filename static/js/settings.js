@@ -1,4 +1,4 @@
-// static/settings.js — Kandili Settings Page Logic
+// Settings page: password change and notification preferences.
 
 document.addEventListener('DOMContentLoaded', () => {
     initSettingsPage();
@@ -13,9 +13,7 @@ async function initSettingsPage() {
     initDashboardNavigationLinks();
 }
 
-// ==========================================================
 // DASHBOARD NAVIGATION LINKS
-// ==========================================================
 async function initDashboardNavigationLinks() {
     try {
         const { data: { session } } = await window.supabaseClient.auth.getSession();
@@ -49,9 +47,7 @@ async function initDashboardNavigationLinks() {
     }
 }
 
-// ==========================================================
 // ACCOUNT INFORMATION
-// ==========================================================
 async function loadAccountInfo() {
     try {
         const { data: { session }, error: sessionError } = await window.supabaseClient.auth.getSession();
@@ -113,9 +109,7 @@ async function loadAccountInfo() {
     }
 }
 
-// ==========================================================
 // PASSWORD STRENGTH METER
-// ==========================================================
 function initPasswordStrengthMeter() {
     const passwordInput = document.getElementById('newPassword');
     if (!passwordInput) return;
@@ -161,9 +155,7 @@ function initPasswordStrengthMeter() {
     });
 }
 
-// ==========================================================
 // PASSWORD MATCH CHECKER
-// ==========================================================
 function initPasswordMatchChecker() {
     const newPass = document.getElementById('newPassword');
     const confirmPass = document.getElementById('confirmPassword');
@@ -189,9 +181,7 @@ function initPasswordMatchChecker() {
     confirmPass.addEventListener('input', checkMatch);
 }
 
-// ==========================================================
 // CHANGE PASSWORD FORM
-// ==========================================================
 function initPasswordChangeForm() {
     const form = document.getElementById('passwordChangeForm');
     if (!form) return;
@@ -305,9 +295,7 @@ function initPasswordChangeForm() {
     }
 }
 
-// ==========================================================
 // NOTIFICATION PREFERENCES (localStorage)
-// ==========================================================
 function loadNotificationPreferences() {
     const prefs = [
         'notifPulse',
@@ -356,9 +344,7 @@ function saveNotificationPreferences() {
     }, 3000);
 }
 
-// ==========================================================
 // LOG OUT ALL DEVICES
-// ==========================================================
 async function logoutAllDevices() {
     const confirmed = confirm(
         'This will sign you out from all active sessions across all devices. You will need to log in again. Continue?'
@@ -380,9 +366,7 @@ async function logoutAllDevices() {
     }
 }
 
-// ==========================================================
 // HELPER FUNCTIONS
-// ==========================================================
 function showFeedback(element, message, type) {
     if (!element) return;
     element.textContent = message;

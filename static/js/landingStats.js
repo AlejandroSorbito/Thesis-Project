@@ -1,4 +1,4 @@
-// static/js/landingStats.js — Dynamic Metrics for Landing Page via RPC
+// Landing page stats, loaded through a public RPC.
 document.addEventListener('DOMContentLoaded', async () => {
     if (!window.supabaseClient) {
         console.warn('Supabase client not available on landing page.');
@@ -22,17 +22,17 @@ document.addEventListener('DOMContentLoaded', async () => {
         const completedPulse = Number(data.completed_pulse) || 0;
         const criticalAlerts = Number(data.critical_alerts) || 0;
 
-        // 1. Teachers Tracked
+        // Teachers Tracked
         if (elTeachers) {
             elTeachers.textContent = String(teachersTracked);
         }
 
-        // 2. Critical Alerts
+        // Critical Alerts
         if (elCritical) {
             elCritical.textContent = String(criticalAlerts);
         }
 
-        // 3. Pulse Completion (%)
+        // Pulse Completion (%)
         if (elPulse) {
             const completionRate = teachersTracked > 0 
                 ? Math.round((completedPulse / teachersTracked) * 100) 
@@ -40,7 +40,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             elPulse.textContent = `${completionRate}%`;
         }
 
-        // 4. Pending Reminders
+        // Pending Reminders
         if (elReminders) {
             const pendingReminders = Math.max(0, teachersTracked - completedPulse);
             elReminders.textContent = String(pendingReminders);

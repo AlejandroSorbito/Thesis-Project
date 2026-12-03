@@ -1,5 +1,3 @@
-// static/calendarLogic.js
-
 (function() {
     let eventsList = [];
     let currentDate = new Date();
@@ -17,17 +15,17 @@
     }
 
     async function initCalendar() {
-        // 0. Resolve role immediately from sessionStorage or query param fallback
+        // Resolve role immediately from sessionStorage or query param fallback
         let sessionRole = sessionStorage.getItem('kandili_user_role') || new URLSearchParams(window.location.search).get('role') || 'Teacher';
         userRole = sessionRole.toLowerCase();
         updateUserRoleBadge(userRole);
         updateCategoryDropdown();
 
-        // 1. Render calendar grid & live header clock immediately with current date
+        // Render calendar grid & live header clock immediately with current date
         updateHeaderClock();
         renderCalendar();
 
-        // 2. Safely check auth & fetch events in background
+        // Check auth and fetch events in the background
         try {
             if (window.supabaseClient && window.supabaseClient.auth) {
                 const { data } = await window.supabaseClient.auth.getSession();
@@ -427,8 +425,6 @@
 
                         if (insertErr) {
                             console.warn("Supabase event insert notice:", insertErr.message);
-                        } else {
-                            console.log("Successfully inserted event into Supabase!");
                         }
                     } catch (err) {
                         console.warn("Background event sync notice:", err.message);
@@ -441,10 +437,10 @@
     async function deleteCalendarEvent(eventId) {
         if (!confirm("Are you sure you want to delete this event?")) return;
 
-        // 1. Remove locally immediately & update UI
+        // Remove locally immediately & update UI
         eventsList = eventsList.filter(e => String(e.id) !== String(eventId));
 
-        // 2. Persist deletion in localStorage so custom & sample events don't return on refresh
+        // Persist deletion in localStorage so custom & sample events don't return on refresh
         try {
             let customEvents = JSON.parse(localStorage.getItem('kandili_custom_events') || '[]');
             customEvents = customEvents.filter(e => String(e.id) !== String(eventId));
@@ -459,7 +455,7 @@
 
         renderCalendar();
 
-        // 3. Background Supabase delete if applicable
+        // Background Supabase delete if applicable
         if (window.supabaseClient && userId && !String(eventId).startsWith('evt-') && !String(eventId).startsWith('sample-')) {
             try {
                 await window.supabaseClient

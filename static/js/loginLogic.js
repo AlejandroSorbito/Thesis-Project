@@ -1,5 +1,3 @@
-// static/loginLogic.js
-
 const loginForm = document.getElementById('loginForm');
 
 loginForm.addEventListener('submit', async (e) => {
@@ -64,6 +62,5 @@ loginForm.addEventListener('submit', async (e) => {
         return;
     }
 
-    console.log("Login verified successfully! Redirecting to authorized domain.");
     window.location.href = targetDashboard;
 });

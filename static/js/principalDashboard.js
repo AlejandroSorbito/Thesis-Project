@@ -38,7 +38,7 @@ async function loadPrincipalDashboardData() {
             return;
         }
 
-        // 1. Fetch Principal's Session & Profile
+        // Fetch Principal's Session & Profile
         const { data: { session }, error: sessionError } = await window.supabaseClient.auth.getSession();
         if (sessionError || !session || !session.user) {
             console.warn("No active session found.");
@@ -57,7 +57,7 @@ async function loadPrincipalDashboardData() {
 
         const principalSchool = principalProfile?.school || principalProfile?.assigned_institution;
 
-        // 2. Handle Missing School Guard
+        // Handle Missing School Guard
         if (!principalSchool) {
             console.warn("No school assigned to your profile.");
             const errorMessage = "No school assigned to your profile. Please contact Admin.";
@@ -97,7 +97,7 @@ async function loadPrincipalDashboardData() {
             return;
         }
 
-        // 3. Filter Teachers by Role and Principal's School
+        // Filter Teachers by Role and Principal's School
         const { data: teachers, error } = await window.supabaseClient
             .from('profiles')
             .select(`
@@ -184,10 +184,10 @@ async function loadPrincipalDashboardData() {
             };
         });
 
-        // 1. Render Top Banner Stats
+        // Render Top Banner Stats
         renderDynamicBannerStats(processedTeachers.length, completedPulseCount, totalRiskScoreSum);
 
-        // 2. Update Workload Summary Metric Cards
+        // Update Workload Summary Metric Cards
         updatePrincipalSummaryCards({
             totalTeachers: teachers.length,
             totalTeachingHrs: totalSchoolTeachingHrs.toFixed(1),
@@ -199,10 +199,10 @@ async function loadPrincipalDashboardData() {
             overloadedCount: overloadedCount
         });
 
-        // 3. Update Burnout Assessment Summary Cards (NEW)
+        // Burnout assessment summary cards
         renderBurnoutSummaryCards(processedTeachers);
 
-        // 4. Render Table & Charts
+        // Render Table & Charts
         renderPrincipalFacultyTable(processedTeachers);
         await renderPrincipalCharts(processedTeachers, {
             underloadedCount,
@@ -212,7 +212,7 @@ async function loadPrincipalDashboardData() {
             overloadedCount
         });
 
-        // 5. Render Side Analytics Modules
+        // Render Side Analytics Modules
         renderDepartmentTracker(deptMap);
         renderHighRiskHotlist(processedTeachers);
         renderPulseCompliancePanel(processedTeachers.length, completedPulseCount, totalRiskScoreSum);
@@ -258,14 +258,12 @@ function computeFallbackWLU(teacher) {
 }
 
 function updatePrincipalSummaryCards(metrics) {
-    console.log("[Dashboard Cards Metrics Received]:", metrics);
-
     const underloaded = metrics.underloadedCount || 0;
     const optimal = metrics.optimalCount || 0;
     const highAndMax = (metrics.maximizedCount || 0) + (metrics.highCount || 0);
     const overloaded = metrics.overloadedCount || 0;
 
-    // 1. Direct Target by Element IDs
+    // Direct Target by Element IDs
     const underloadEl = document.getElementById('count-underload');
     const optimalEl = document.getElementById('count-optimal');
     const maximizedEl = document.getElementById('count-maximized');
@@ -276,7 +274,7 @@ function updatePrincipalSummaryCards(metrics) {
     if (maximizedEl) maximizedEl.innerText = highAndMax;
     if (overloadedEl) overloadedEl.innerText = overloaded;
 
-    // 2. Fallback Target by CSS Card Classes
+    // Fallback Target by CSS Card Classes
     const cardInfoNum = document.querySelector('.risk-card--info .risk-card-number');
     const cardLowNum = document.querySelector('.risk-card--low .risk-card-number');
     const cardModNum = document.querySelector('.risk-card--moderate .risk-card-number');
@@ -498,7 +496,7 @@ async function renderPrincipalCharts(teachers, metrics) {
     Chart.defaults.font.family = "'Inter', sans-serif";
     Chart.defaults.color = '#64748b';
 
-    // 1. Doughnut: Faculty Burnout Risk Distribution (Latest assessment per teacher + Unassessed)
+    // Doughnut: Faculty Burnout Risk Distribution (Latest assessment per teacher + Unassessed)
     const distCanvas = document.getElementById('distributionChart');
     if (distCanvas) {
         if (distributionChartInstance) distributionChartInstance.destroy();
@@ -543,7 +541,7 @@ async function renderPrincipalCharts(teachers, metrics) {
         }
     }
 
-    // 2. Scatter: Workload vs. Exhaustion
+    // Scatter: Workload vs. Exhaustion
     const scatterCanvas = document.getElementById('workloadChart');
     if (scatterCanvas) {
         if (workloadChartInstance) workloadChartInstance.destroy();

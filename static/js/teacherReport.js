@@ -1,4 +1,4 @@
-// static/js/teacherReport.js - Dynamic Institutional Assessment Report Controller
+// Teacher workload and wellness report.
 
 // TODO(post-demo): consolidate into static/js/workloadManager.js to remove
 // duplication with teacherDashboard.js. Copied verbatim — do not edit here
@@ -121,7 +121,7 @@ function calculateWSI(data) {
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
-    // 1. Setup print handler
+    // Setup print handler
     const printBtn = document.getElementById('printReportBtn');
     if (printBtn) {
         printBtn.addEventListener('click', () => {
@@ -129,7 +129,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     }
 
-    // 2. Mobile sidebar drawer handler
+    // Mobile sidebar drawer handler
     const burgerBtn = document.getElementById('burgerMenuBtn');
     const appShell = document.getElementById('appShell');
     const backdrop = document.getElementById('sidebarBackdrop');
@@ -147,7 +147,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     }
 
-    // 3. Authenticate & fetch user session
+    // Authenticate & fetch user session
     if (!window.supabaseClient) {
         console.error('[TeacherReport] Supabase client not initialized.');
         return;
@@ -188,7 +188,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     try {
-        // 4. Fetch User Profile
+        // Fetch User Profile
         const { data: profile, error: profileError } = await window.supabaseClient
             .from('profiles')
             .select('*')
@@ -199,7 +199,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             console.error('[TeacherReport] Profile fetch error:', profileError.message);
         }
 
-        // 5. Fetch Teaching Loads & Ancillary Duties
+        // Fetch Teaching Loads & Ancillary Duties
         const [{ data: teachingLoads }, { data: ancillaryDuties }] = await Promise.all([
             window.supabaseClient
                 .from('teaching_loads')
@@ -227,7 +227,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const wsiValue = wsiResult && wsiResult.weeklyWSI != null
             ? Math.round(Number(wsiResult.weeklyWSI)) : null;
 
-        // 6. Compute Workload Hours & WLU using unified window.calculateWLUDetails(profile)
+        // Compute Workload Hours & WLU using unified window.calculateWLUDetails(profile)
         const enrichedProfile = {
             ...(profile || {}),
             class_program: resolvedClassProgram,
@@ -251,7 +251,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const totalWorkloadHours = Number(wlu.totalHours || 0);
         const totalWlu = Number(wlu.totalJDS || 0);
 
-        // 7. Fetch Burnout Assessments (order by created_at desc)
+        // Fetch Burnout Assessments (order by created_at desc)
         let assessmentQuery = window.supabaseClient
             .from('burnout_assessments')
             .select('id, risk_index, ee_score, dp_score, pa_score, created_at')
@@ -268,7 +268,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             console.error('[TeacherReport] Assessment fetch error:', assessError.message);
         }
 
-        // 8. Classify overall burnout status using unified window.classifyBurnoutStatus(teacher)
+        // Classify overall burnout status using unified window.classifyBurnoutStatus(teacher)
         enrichedProfile.burnout_assessments = assessments || [];
         const burnout = (typeof window.classifyBurnoutStatus === 'function')
             ? window.classifyBurnoutStatus(enrichedProfile)
@@ -291,7 +291,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (el) el.textContent = val;
         };
 
-        // 9. Populate Profile, Workload, & Metadata Fields
+        // Populate Profile, Workload, & Metadata Fields
         const teacherCode = profile?.teacher_code || '—';
         const firstName = profile?.first_name || '';
         const lastName = profile?.last_name || '';
@@ -329,7 +329,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         setTxt('assessmentDate', assessmentDateStr);
         setTxt('assessmentCycle', assessmentCycle);
 
-        // 10. Tier Badge Styling Convention (matching Principal KPI & Burnout Directory)
+        // Tier Badge Styling Convention (matching Principal KPI & Burnout Directory)
         const getTierBadgeInfo = (tier) => {
             switch ((tier || '').toLowerCase()) {
                 case 'high':

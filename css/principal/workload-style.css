@@ -1,6 +1,4 @@
-/* ==========================================================================
-   PRINCIPAL WORKLOAD & BURNOUT DASHBOARD STYLES
-   ========================================================================== */
+/* PRINCIPAL WORKLOAD & BURNOUT DASHBOARD STYLES */
 
 .principal-dashboard-canvas {
     padding: 1.5rem 2rem 3rem;
@@ -9,7 +7,7 @@
     width: 100%;
 }
 
-/* 1. Welcome Header Banner */
+/* Welcome Header Banner */
 .welcome-banner--blue {
     position: relative;
     padding: 2.25rem 2.5rem;
@@ -143,7 +141,7 @@
     background: rgba(255, 255, 255, 0.15);
 }
 
-/* 2. 4-Tier Workload Summary Cards */
+/* 4-Tier Workload Summary Cards */
 .risk-cards {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -246,7 +244,7 @@
     color: #002266;
 }
 
-/* 3. Burnout Cards Grid (3 MBI Tiers) */
+/* Burnout Cards Grid (3 MBI Tiers) */
 .badge-subscale-pill {
     background: #e0e7ff;
     color: #3730a3;
@@ -357,7 +355,7 @@
 .burnout-card--high .burnout-card-btn { background: #fef2f2; color: #b91c1c; }
 .burnout-card--high .burnout-card-btn:hover { background: #fee2e2; }
 
-/* 4. Charts Row */
+/* Charts Row */
 .charts-row {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -411,7 +409,7 @@
     border-top: 1px solid #f1f5f9;
 }
 
-/* 5. Faculty Reports Management */
+/* Faculty Reports Management */
 .principal-reports-card {
     background: #ffffff;
     border: 1px solid #e2e8f0;
@@ -516,7 +514,7 @@
     margin: 0 0 1.25rem 0;
 }
 
-/* 6. 3-Card System Navigation Grid */
+/* 3-Card System Navigation Grid */
 .dashboard-grid-4 {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -610,7 +608,7 @@
     color: #002266;
 }
 
-/* 7. Action Button Overrides */
+/* Action Button Overrides */
 .action-btn--simulate {
     background: #eff6ff;
     color: var(--deped-blue, #0038A8);
@@ -644,7 +642,7 @@
     cursor: pointer;
 }
 
-/* 8. Responsive Rules */
+/* Responsive Rules */
 @media (max-width: 1200px) {
     .risk-cards {
         grid-template-columns: repeat(2, 1fr);
@@ -672,7 +670,7 @@
     }
 }
 
-/* 9. Dual Role Switcher Pill */
+/* Dual Role Switcher Pill */
 .role-switch-pill {
     display: inline-flex;
     align-items: center;

@@ -1,5 +1,3 @@
-// static/logout.js
-
 async function handleLogout(event) {
     if (event) event.preventDefault();
     
@@ -11,8 +9,6 @@ async function handleLogout(event) {
         if (error) {
             console.error("Logout error:", error.message);
             alert("Error signing out: " + error.message);
-        } else {
-            console.log("User successfully logged out.");
         }
     } catch (err) {
         console.error("Unexpected logout failure:", err);

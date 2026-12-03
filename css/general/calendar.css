@@ -1,6 +1,4 @@
-/* ==========================================================================
-   MASTER CALENDAR STYLES
-   ========================================================================== */
+/* MASTER CALENDAR STYLES */
 
 .calendar-page-body {
     background-color: #f1f5f9;
@@ -13,9 +11,7 @@
     width: 100%;
 }
 
-/* ==========================================================================
-   1. PAGE INTRODUCTION
-   ========================================================================== */
+/* PAGE INTRODUCTION */
 .calendar-welcome-card {
     position: relative;
     overflow: hidden;
@@ -88,7 +84,7 @@
     gap: 0.45rem;
 }
 
-/* 2. Calendar workspace */
+/* Calendar workspace */
 .calendar-workspace {
     background: #ffffff;
     border: 1px solid #e2e8f0;
@@ -189,9 +185,7 @@
     gap: 0.65rem;
 }
 
-/* ==========================================================================
-   4. CALENDAR WORKSPACE (GRID + SIDEBAR)
-   ========================================================================== */
+/* CALENDAR WORKSPACE (GRID + SIDEBAR) */
 .calendar-layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(250px, 290px);
@@ -320,7 +314,7 @@
 .chip-evaluation { background: #fffbeb; color: #d97706; border-left: 2px solid #d97706; }
 .chip-appointment { background: #f0fdf4; color: #15803d; border-left: 2px solid #15803d; }
 
-/* 4. Sidebar Panels */
+/* Sidebar Panels */
 .details-section {
     display: flex;
     flex-direction: column;
@@ -452,7 +446,7 @@
     border-bottom: none;
 }
 
-/* 5. Event Form Modal/Expansion */
+/* Event Form Modal/Expansion */
 .event-form {
     scroll-margin-top: 5.5rem;
     margin-top: 1.25rem;

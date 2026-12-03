@@ -1,6 +1,4 @@
-/* ==========================================================================
-   TEACHER PROFILE PAGE STYLING
-   ========================================================================== */
+/* TEACHER PROFILE PAGE STYLING */
 
 .profile-canvas {
     padding-top: 1.5rem;
@@ -16,9 +14,7 @@
     gap: 1.75rem;
 }
 
-/* ==========================================================================
-   1. HERO HEADER PROFILE CARD
-   ========================================================================== */
+/* HERO HEADER PROFILE CARD */
 .profile-header-card {
     position: relative;
     display: flex;
@@ -225,9 +221,7 @@
     transform: translateY(-2px);
 }
 
-/* ==========================================================================
-   2. TWO-COLUMN PROFILE CONTENT GRID
-   ========================================================================== */
+/* TWO-COLUMN PROFILE CONTENT GRID */
 .profile-grid {
     display: grid !important;
     grid-template-columns: 340px 1fr !important;
@@ -278,9 +272,7 @@
     border-radius: 6px;
 }
 
-/* ==========================================================================
-   3. LEFT SIDEBAR: EMPLOYMENT STATS
-   ========================================================================== */
+/* LEFT SIDEBAR: EMPLOYMENT STATS */
 .stat-list {
     display: flex;
     flex-direction: column;
@@ -317,9 +309,7 @@
     font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
 }
 
-/* ==========================================================================
-   4. RIGHT MAIN: TEACHING INFO & QUALIFICATIONS
-   ========================================================================== */
+/* RIGHT MAIN: TEACHING INFO & QUALIFICATIONS */
 .info-group-card {
     padding: 1.25rem 1.5rem;
     border-radius: 14px;
@@ -413,9 +403,7 @@
     font-weight: 600;
 }
 
-/* ==========================================================================
-   5. EXPANDABLE EDIT PROFILE SECTION
-   ========================================================================== */
+/* EXPANDABLE EDIT PROFILE SECTION */
 #edit-profile-section {
     background: #ffffff;
     border: 1.5px solid #bfdbfe;
@@ -451,9 +439,7 @@
     border-top: 1px solid #e2e8f0;
 }
 
-/* ==========================================================================
-   6. RESPONSIVE MEDIA QUERIES
-   ========================================================================== */
+/* RESPONSIVE MEDIA QUERIES */
 @media (max-width: 960px) {
     .profile-grid {
         grid-template-columns: 1fr !important;
@@ -485,11 +471,9 @@
     }
 }
 
-/* ==========================================================================
-   FIX NUMBER INPUT (YEARS IN SERVICE) & HIDE DEFAULT SPINNERS
-   ========================================================================== */
+/* Years-in-service number input: hide default spinners */
 
-/* 1. Ensure number inputs match all text fields */
+/* Ensure number inputs match all text fields */
 .form-row-grid input[type="number"],
 input[type="number"] {
     width: 100%;
@@ -504,7 +488,7 @@ input[type="number"] {
     height: 44px; /* Standardizes height with text inputs */
 }
 
-/* 2. Focus state matching the theme */
+/* Focus state matching the theme */
 .form-row-grid input[type="number"]:focus,
 input[type="number"]:focus {
     outline: none;
@@ -512,7 +496,7 @@ input[type="number"]:focus {
     box-shadow: 0 0 0 3px rgba(0, 56, 168, 0.12);
 }
 
-/* 3. Hide the ugly default browser spin buttons */
+/* Hide the ugly default browser spin buttons */
 /* Chrome, Safari, Edge, Opera */
 input[type="number"]::-webkit-outer-spin-button,
 input[type="number"]::-webkit-inner-spin-button {

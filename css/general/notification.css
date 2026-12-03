@@ -1,6 +1,4 @@
-/* ==========================================================================
-   NOTIFICATIONS CENTER STYLES
-   ========================================================================== */
+/* NOTIFICATIONS CENTER STYLES */
 
 .notification-canvas {
     padding: 2rem;
@@ -9,7 +7,7 @@
     width: 100%;
 }
 
-/* 1. Welcome Card */
+/* Welcome Card */
 .notification-welcome-card {
     background: #ffffff;
     border: 1px solid var(--border-subtle, #e2e8f0);
@@ -61,7 +59,7 @@
     border-color: #bfdbfe;
 }
 
-/* 2. Notification List Card */
+/* Notification List Card */
 .notification-card {
     background: #ffffff;
     border: 1px solid var(--border-subtle, #e2e8f0);
@@ -113,7 +111,7 @@
     50% { opacity: 0.4; transform: scale(0.8); }
 }
 
-/* 3. Notification Items */
+/* Notification Items */
 .notification-item {
     display: flex;
     align-items: flex-start;

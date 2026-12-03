@@ -892,7 +892,7 @@
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             
-            // 1. AUTOMATIC ASSESSMENT POP-UP REMINDER TRIGGER
+            // AUTOMATIC ASSESSMENT POP-UP REMINDER TRIGGER
             (function initAssessmentPopup() {
                 const reminderModal = document.getElementById('assessmentReminderModal');
                 if (!reminderModal) return;
@@ -929,14 +929,14 @@
                 }
             })();
 
-            // 2. SAVE GRADES INTERACTION
+            // SAVE GRADES INTERACTION
             document.getElementById('saveGradesBtn')?.addEventListener('click', () => {
                 alert("Learner quarterly grades saved successfully in local storage!");
             });
 
         });
 
-        // 3. ROLE-SWITCH RETENTION FOR PRINCIPAL TESTING
+        // ROLE-SWITCH RETENTION FOR PRINCIPAL TESTING
         (function initAdminSwitchButton() {
             const adminBtn = document.getElementById('adminSwitchBtn');
             if (!adminBtn) return;

@@ -6,10 +6,10 @@
 let currentTagFilter = 'all';
 
 document.addEventListener('DOMContentLoaded', async () => {
-    // 1. Fetch & Render Live Faculty Records from Supabase
+    // Fetch & Render Live Faculty Records from Supabase
     await loadFacultyDirectory();
 
-    // 2. Initialize Real-Time Search & Category Filters
+    // Initialize Real-Time Search & Category Filters
     initDirectorySearch();
     initFilterPills();
     initLogoutHandler();

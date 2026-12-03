@@ -1,7 +1,5 @@
-// static/teacherAssessment.js
-
 document.addEventListener('DOMContentLoaded', () => {
-    // 1. Auth Guard Verification
+    // Auth Guard Verification
     if (typeof checkAuthAndRole === 'function') {
         checkAuthAndRole('teacher');
     }

@@ -1,4 +1,4 @@
-// static/js/workloadCategoryList.js - Unified Workload Directory & Category List
+// Workload roster tables for the underload/optimal/high-load/overload pages.
 
 document.addEventListener('DOMContentLoaded', () => {
     loadCategoryTable();

@@ -1,7 +1,4 @@
-/**
- * Superadmin School Hub Logic v4.2
- * Dynamic school switcher & live Supabase demographic/faculty rendering
- */
+// Admin dashboard: school switcher, demographics and faculty list.
 
 // School Node Profiles (metadata & sections; stats, principal, & faculty loaded live from Supabase)
 const schoolData = {
@@ -85,22 +82,22 @@ function matchesSchoolNode(profile, schoolObj) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    // 1. Lock active user role to admin
+    // Lock active user role to admin
     sessionStorage.setItem('kandili_user_role', 'admin');
 
-    // 2. Setup Topbar & Actions
+    // Setup Topbar & Actions
     initAdminHeader();
 
-    // 3. Initialize the school node filter and registry
+    // Initialize the school node filter and registry
     initSchoolFilter();
     renderManagedSchools();
 
-    // 4. Initialize Forms & Search
+    // Initialize Forms & Search
     initModelAutoSelector();
     initSectionCreation();
     initFacultySearch();
 
-    // 5. Initial Render
+    // Initial Render
     loadSchoolData(currentSelectedSchool);
 });
 
@@ -127,7 +124,7 @@ function initAdminHeader() {
     });
 }
 
-// 1. School node filter and registry
+// School node filter and registry
 function initSchoolFilter() {
     const schoolFilter = document.getElementById('adminSchoolFilter');
     schoolFilter?.addEventListener('change', () => {
@@ -162,7 +159,7 @@ function renderManagedSchools() {
     `).join('');
 }
 
-// 2. Load School Profile, Demographics, Sections & Live Supabase Faculty
+// Load School Profile, Demographics, Sections & Live Supabase Faculty
 async function loadSchoolData(schoolKey) {
     const data = schoolData[schoolKey];
     if (!data) return;
@@ -342,7 +339,7 @@ function renderFacultyTable(facultyList) {
     `).join('');
 }
 
-// 3. Auto-Select Model (Grades 1-3 vs 4-6)
+// Auto-Select Model (Grades 1-3 vs 4-6)
 function initModelAutoSelector() {
     const gradeSelect = document.getElementById('secGrade');
     const modelInput = document.getElementById('secModel');
@@ -357,7 +354,7 @@ function initModelAutoSelector() {
     });
 }
 
-// 4. Add Section to Current School
+// Add Section to Current School
 function initSectionCreation() {
     const form = document.getElementById('createSectionForm');
     form?.addEventListener('submit', (e) => {
@@ -381,7 +378,7 @@ function initSectionCreation() {
     });
 }
 
-// 5. Faculty Filter Search
+// Faculty Filter Search
 function initFacultySearch() {
     const input = document.getElementById('facultySearchInput');
     input?.addEventListener('input', () => {

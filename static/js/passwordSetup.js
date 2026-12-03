@@ -1,5 +1,3 @@
-// static/passwordSetup.js
-
 document.addEventListener('DOMContentLoaded', () => {
     const passwordForm = document.querySelector('form');
 

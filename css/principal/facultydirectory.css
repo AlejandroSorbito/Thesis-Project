@@ -1,6 +1,4 @@
-/* ==========================================================================
-   FACULTY DIRECTORY STYLES
-   ========================================================================== */
+/* FACULTY DIRECTORY STYLES */
 
 .directory-canvas {
     padding: 2rem;
@@ -9,7 +7,7 @@
     width: 100%;
 }
 
-/* 1. Directory Header Toolbar Card */
+/* Directory Header Toolbar Card */
 .directory-header-card {
     background: #ffffff;
     border: 1px solid var(--border-subtle, #e2e8f0);
@@ -129,7 +127,7 @@
     border-color: var(--deped-blue, #0038A8);
 }
 
-/* 2. Directory Cards Grid */
+/* Directory Cards Grid */
 .directory-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -255,7 +253,7 @@
     transform: translateX(3px);
 }
 
-/* 3. Empty State */
+/* Empty State */
 .empty-state {
     background: #ffffff;
     border: 1px dashed var(--border-color, #cbd5e1);
@@ -283,7 +281,7 @@
     margin: 0;
 }
 
-/* 4. Responsive Rules */
+/* Responsive Rules */
 @media (max-width: 768px) {
     .directory-canvas {
         padding: 1rem;

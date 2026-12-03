@@ -1,6 +1,4 @@
-/* ==========================================================================
-   INSTITUTIONAL ASSESSMENT REPORT STYLES
-   ========================================================================== */
+/* INSTITUTIONAL ASSESSMENT REPORT STYLES */
 
 .report-dashboard-canvas {
     padding: 1.5rem 2rem 3rem;
@@ -378,9 +376,7 @@
 .text-blue { color: var(--deped-blue, #0038A8); }
 .font-bold { font-weight: 700; }
 
-/* ==========================================================================
-   PRINT ENGINE MEDIA QUERY
-   ========================================================================== */
+/* PRINT ENGINE MEDIA QUERY */
 @media print {
     body, html {
         background: #ffffff !important;

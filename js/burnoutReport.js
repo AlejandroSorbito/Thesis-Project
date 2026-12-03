@@ -1,7 +1,4 @@
-/**
- * Anonymized Burnout Diagnostic Report Logic
- * Dynamically loads MBI-ES subscales and relief strategies based on the teacher code query parameter.
- */
+// Burnout diagnostic report: loads MBI-ES subscales and relief strategies for the teacher code in the URL.
 
 document.addEventListener('DOMContentLoaded', () => {
     initBurnoutDiagnostic();
@@ -81,12 +78,12 @@ function initBurnoutDiagnostic() {
         }
     };
 
-    // 1. Parse URL Parameter
+    // Parse URL Parameter
     const urlParams = new URLSearchParams(window.location.search);
     const teacherCode = urlParams.get('code') || 'TCH-012';
     const reportData = diagnosticDatabase[teacherCode] || diagnosticDatabase['TCH-012'];
 
-    // 2. Render Text Metadata
+    // Render Text Metadata
     const codeElem = document.getElementById('diagnosticTeacherCode');
     const deptElem = document.getElementById('diagnosticDept');
     const hoursElem = document.getElementById('diagnosticHours');
@@ -112,12 +109,12 @@ function initBurnoutDiagnostic() {
         tierBox.className = `overall-tier-box ${reportData.riskTheme === 'danger' ? '' : 'tier-' + reportData.riskTheme}`;
     }
 
-    // 3. Render Subscales
+    // Render Subscales
     renderSubscale('EE', reportData.ee, 54);
     renderSubscale('DP', reportData.dp, 30);
     renderSubscale('PA', reportData.pa, 48);
 
-    // 4. Render Relief Strategies
+    // Render Relief Strategies
     const listElem = document.getElementById('reliefStrategiesList');
     if (listElem && reportData.strategies) {
         listElem.innerHTML = reportData.strategies

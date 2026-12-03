@@ -1,6 +1,4 @@
-/* ==========================================================================
-   TEACHER BURNOUT ANALYTICS DASHBOARD STYLES
-   ========================================================================== */
+/* TEACHER BURNOUT ANALYTICS DASHBOARD STYLES */
 
 /* Main Canvas Wrapper */
 .analytics-dashboard-canvas {
@@ -17,9 +15,7 @@
     gap: 1.75rem;
 }
 
-/* ==========================================================================
-   1. HERO BANNER
-   ========================================================================== */
+/* HERO BANNER */
 .analytics-welcome-card {
     position: relative;
     padding: 2rem 2.25rem;
@@ -73,9 +69,7 @@
     max-width: 900px;
 }
 
-/* ==========================================================================
-   2. 4-COLUMN METRIC CARDS
-   ========================================================================== */
+/* 4-COLUMN METRIC CARDS */
 .analytics-metrics-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -208,9 +202,7 @@
     margin-top: auto;
 }
 
-/* ==========================================================================
-   3. CHART SECTION
-   ========================================================================== */
+/* CHART SECTION */
 .content-card {
     background: #ffffff;
     border: 1px solid var(--border-subtle, #e2e8f0);
@@ -248,9 +240,7 @@
     width: 100%;
 }
 
-/* ==========================================================================
-   4. DATA TABLE & STATUS BADGES
-   ========================================================================== */
+/* DATA TABLE & STATUS BADGES */
 .data-table-wrapper {
     overflow-x: auto;
     border: 1px solid var(--border-subtle, #e2e8f0);
@@ -325,9 +315,7 @@
 .text-blue    { color: var(--deped-blue, #0038A8); }
 .font-bold    { font-weight: 700; }
 
-/* ==========================================================================
-   5. RESPONSIVE
-   ========================================================================== */
+/* RESPONSIVE */
 @media (max-width: 1100px) {
     .analytics-metrics-grid {
         grid-template-columns: repeat(2, 1fr);

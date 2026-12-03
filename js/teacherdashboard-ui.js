@@ -1,7 +1,4 @@
-/**
- * Teacher Dashboard UI Logic
- * Handles sidebar syncing, modals, role-switching, and file uploads
- */
+// Teacher dashboard UI: sidebar syncing, modals, role switching and file uploads.
 
 document.addEventListener('DOMContentLoaded', () => {
     initFileUpload();
@@ -12,9 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initAdminConsoleSwitch();
 });
 
-/* ==========================================================================
-   1. File Upload Indicator
-   ========================================================================== */
+// File Upload Indicator
 function initFileUpload() {
     const fileInput = document.getElementById('classProgramFile');
     const fileDisplay = document.getElementById('fileDisplay');
@@ -28,9 +23,7 @@ function initFileUpload() {
     }
 }
 
-/* ==========================================================================
-   2. Sidebar Smooth Scroll & Active Link Sync
-   ========================================================================== */
+// Sidebar Smooth Scroll & Active Link Sync
 function initSidebarActiveSync() {
     const sidebarLinks = document.querySelectorAll('.app-sidebar-link');
     
@@ -45,9 +38,7 @@ function initSidebarActiveSync() {
     });
 }
 
-/* ==========================================================================
-   3. Modal Visibility Helper
-   ========================================================================== */
+// Modal Visibility Helper
 function toggleModal(modal, show = true) {
     if (!modal) return;
     if (show) {
@@ -59,9 +50,7 @@ function toggleModal(modal, show = true) {
     }
 }
 
-/* ==========================================================================
-   4. Pulse Check-in Modal
-   ========================================================================== */
+// Pulse Check-in Modal
 function initPulseCheckinModal() {
     const modal = document.getElementById('wellnessCheckinModal');
     const openBtn = document.getElementById('openPulseModalBtn');
@@ -96,9 +85,7 @@ function initPulseCheckinModal() {
     }
 }
 
-/* ==========================================================================
-   5. Workload Adjustment Modal & Searchable Select
-   ========================================================================== */
+// Workload Adjustment Modal & Searchable Select
 function initAdjustmentModal() {
     const modal = document.getElementById('requestAdjustmentModal');
     const openBtn = document.getElementById('requestAdjustmentBtn');
@@ -159,9 +146,7 @@ function initAdjustmentModal() {
     }
 }
 
-/* ==========================================================================
-   6. Navigation & Logout Handlers
-   ========================================================================== */
+// Navigation & Logout Handlers
 function initNavigationAndLogout() {
     document.getElementById('sidebarLogoutBtn')?.addEventListener('click', (e) => {
     e.preventDefault();
@@ -185,9 +170,7 @@ function initNavigationAndLogout() {
     });
 }
 
-/* ==========================================================================
-   8. Principal-to-Teacher Switcher Verification
-   ========================================================================== */
+// Principal-to-Teacher Switcher Verification
 function initAdminConsoleSwitch() {
     const adminBtn = document.getElementById('adminSwitchBtn');
     if (!adminBtn) return;

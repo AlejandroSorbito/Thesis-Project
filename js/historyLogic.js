@@ -1,7 +1,4 @@
-/**
- * Activity History Controller
- * Kandili Workspace - DepEd Immutable Audit Ledger
- */
+// Activity history page.
 
 document.addEventListener('DOMContentLoaded', () => {
     initRoleRouting();
@@ -9,14 +6,12 @@ document.addEventListener('DOMContentLoaded', () => {
     initHistoryFilters();
 });
 
-/* ==========================================================================
-   1. Role-Aware Dynamic Navigation Routing (Bulletproof Back Button)
-   ========================================================================== */
+// Role-aware navigation
 function initRoleRouting() {
     const params = new URLSearchParams(window.location.search);
     let origin = params.get('origin');
 
-    // 1. Check URL param first, then sessionStorage, then referrer
+    // Check URL param first, then sessionStorage, then referrer
     if (!origin) {
         origin = sessionStorage.getItem('kandili_user_role');
     }
@@ -34,7 +29,7 @@ function initRoleRouting() {
     // Lock in the active role
     sessionStorage.setItem('kandili_user_role', origin);
 
-    // 2. Adjust Dashboard Destination Link
+    // Adjust Dashboard Destination Link
     const dashboardLink = document.getElementById('navDashboardLink');
     if (dashboardLink) {
         if (origin === 'admin') {
@@ -49,7 +44,7 @@ function initRoleRouting() {
         }
     }
 
-    // 3. Preserve ?origin= on ALL sidebar links so clicking them doesn't drop role
+    // Preserve ?origin= on ALL sidebar links so clicking them doesn't drop role
     const linksToPreserve = [
         { id: 'navNotificationsLink', file: 'notification.html' },
         { id: 'navMessagesLink', file: 'message.html' },
@@ -65,7 +60,7 @@ function initRoleRouting() {
         }
     });
 
-    // 4. Safe Back Button Handler
+    // Safe Back Button Handler
     const backBtn = document.getElementById('navBackBtn');
     if (backBtn) {
         backBtn.removeAttribute('onclick');
@@ -81,9 +76,7 @@ function initRoleRouting() {
     }
 }
 
-/* ==========================================================================
-   2. Authentication & Logout
-   ========================================================================== */
+// Authentication & Logout
 function initLogoutHandler() {
     document.getElementById('sidebarLogoutBtn')?.addEventListener('click', (e) => {
         e.preventDefault();
@@ -95,9 +88,7 @@ function initLogoutHandler() {
     });
 }
 
-/* ==========================================================================
-   3. Search & Activity Ledger Filters
-   ========================================================================== */
+// Search & Activity Ledger Filters
 function initHistoryFilters() {
     const searchInput = document.getElementById('searchInput');
     const filterSelect = document.getElementById('filterType');

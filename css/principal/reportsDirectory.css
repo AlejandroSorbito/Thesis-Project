@@ -1,6 +1,4 @@
-/* ==========================================================================
-   WORKLOAD REPORTS DIRECTORY STYLES
-   ========================================================================== */
+/* WORKLOAD REPORTS DIRECTORY STYLES */
 
 .directory-canvas {
     padding: 2rem;
@@ -9,7 +7,7 @@
     width: 100%;
 }
 
-/* 1. Header Toolbar Card */
+/* Header Toolbar Card */
 .directory-header-card {
     background: #ffffff;
     border: 1px solid var(--border-subtle, #e2e8f0);
@@ -121,7 +119,7 @@
     box-shadow: 0 0 0 3px rgba(0, 56, 168, 0.1);
 }
 
-/* 2. Directory Table Card */
+/* Directory Table Card */
 .directory-table-card {
     background: #ffffff;
     border: 1px solid var(--border-subtle, #e2e8f0);
@@ -244,7 +242,7 @@
     font-size: 0.88rem;
 }
 
-/* 3. Responsive Adjustments */
+/* Responsive Adjustments */
 @media (max-width: 768px) {
     .directory-canvas {
         padding: 1rem;

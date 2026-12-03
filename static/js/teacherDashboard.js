@@ -1,15 +1,13 @@
-// static/teacherDashboard.js
-
 let teacherWellnessChartInstance = null;
 let teacherWorkloadChartInstance = null;
 
 document.addEventListener('DOMContentLoaded', async () => {
-    // 1. Authenticate user
+    // Authenticate user
     const { data: { session } } = await window.supabaseClient.auth.getSession();
     if (!session) return;
     const userId = session.user.id;
 
-    // 2. Load Workload & Render Visualizations
+    // Load Workload & Render Visualizations
     async function loadWorkload() {
         try {
             // Fetch User Profile
@@ -333,25 +331,25 @@ async function processExcelClassProgram(file) {
                 jsonRows.forEach(row => {
                     const rowStr = Array.isArray(row) ? row.join(' ') : String(row);
 
-                    // 1. Section matching
+                    // Section matching
                     if (!extracted.section) {
                         const secMatch = rowStr.match(/(?:Section|Grade)[:\s]+([A-Za-z0-9\s\-]+)/i) || rowStr.match(/(Grade\s+[0-9]+\s*-\s*[A-Za-z0-9]+)/i);
                         if (secMatch) extracted.section = secMatch[1].trim();
                     }
 
-                    // 2. Room matching
+                    // Room matching
                     if (!extracted.room) {
                         const roomMatch = rowStr.match(/(?:Room|Rm\.?)[:\s]+([A-Za-z0-9\s]+)/i);
                         if (roomMatch) extracted.room = roomMatch[1].trim();
                     }
 
-                    // 3. School Year matching
+                    // School Year matching
                     if (!extracted.schoolYear) {
                         const syMatch = rowStr.match(/(?:School\s+Year|S\.?Y\.?)[:\s]+([0-9]{4}\s*-\s*[0-9]{4})/i);
                         if (syMatch) extracted.schoolYear = syMatch[1].trim();
                     }
 
-                    // 4. Demographics matching
+                    // Demographics matching
                     if (!extracted.male) {
                         const maleMatch = rowStr.match(/(?:Male|Boys)[:\s]+([0-9]+)/i);
                         if (maleMatch) extracted.male = parseInt(maleMatch[1], 10);
@@ -367,7 +365,7 @@ async function processExcelClassProgram(file) {
                         if (totalMatch) extracted.total = parseInt(totalMatch[1], 10);
                     }
 
-                    // 5. Principal Name extraction
+                    // Principal Name extraction
                     if (!extracted.principalName) {
                         const prMatch = rowStr.match(/(?:Approved\s+by|Approved|Principal)[:\s]+([A-Za-z\.\s\-]+)/i);
                         if (prMatch) {
@@ -378,7 +376,7 @@ async function processExcelClassProgram(file) {
                         }
                     }
 
-                    // 5. Schedule Table Parsing
+                    // Schedule Table Parsing
                     if (Array.isArray(row) && row.length >= 3) {
                         const rowText = row.join(' ').toLowerCase();
                         if (rowText.includes('time') && (rowText.includes('monday') || rowText.includes('mon'))) {
@@ -457,7 +455,7 @@ async function applyExtractedProgramToDashboard(data) {
     if (roomEl) roomEl.textContent = data.room || 'Room 204';
     if (syEl) syEl.textContent = data.schoolYear || '2026 - 2027';
 
-    // 1. Update Weekly Task Breakdown Hours
+    // Update Weekly Task Breakdown Hours
     const coreHoursEl = document.getElementById('dashCoreHoursVal');
     if (coreHoursEl) coreHoursEl.textContent = (data.coreHours || 0) + ' hrs';
     const ancHoursEl = document.getElementById('dashAncillaryHoursVal');
@@ -465,13 +463,13 @@ async function applyExtractedProgramToDashboard(data) {
     const totLoggedEl = document.getElementById('dashTotalLoggedHoursVal');
     if (totLoggedEl) totLoggedEl.textContent = (data.totalLogged || 0) + ' hrs';
 
-    // 2. Update Schedule Preview Header Badge
+    // Update Schedule Preview Header Badge
     const schedMetaEl = document.getElementById('dashboard-schedule-meta');
     if (schedMetaEl && (data.section || data.room)) {
         schedMetaEl.textContent = `${data.section || 'Grade 2 - A'} | ${data.room || 'Room 204'} | Self-Contained Advisory`;
     }
 
-    // 3. Render Schedule Matrix Preview
+    // Render Schedule Matrix Preview
     const timetableBody = document.getElementById('dashboard-timetable-body');
     if (timetableBody) {
         if (data.scheduleMatrix && data.scheduleMatrix.length > 0) {
@@ -994,7 +992,7 @@ function renderTeacherCharts(userTotal, teachingHrs, ancillaryHrs, latestAssessm
     Chart.defaults.font.family = "'Inter', sans-serif";
     Chart.defaults.color = '#64748b';
 
-    // 1. Calculate real percentages (fallback to 0 if no assessment)
+    // Calculate real percentages (fallback to 0 if no assessment)
     let eePct = 0, dpPct = 0, paPct = 0;
     if (latestAssessment) {
         eePct = Math.round((latestAssessment.ee_score / 54) * 100);
@@ -1002,7 +1000,7 @@ function renderTeacherCharts(userTotal, teachingHrs, ancillaryHrs, latestAssessm
         paPct = Math.round((latestAssessment.pa_score / 48) * 100);
     }
 
-    // 2. Wellness Baseline Chart (Bar / Radar)
+    // Wellness Baseline Chart (Bar / Radar)
     const wellnessCanvas = document.getElementById('teacherWellnessChart');
     if (wellnessCanvas) {
         if (teacherWellnessChartInstance) teacherWellnessChartInstance.destroy();
@@ -1033,7 +1031,7 @@ function renderTeacherCharts(userTotal, teachingHrs, ancillaryHrs, latestAssessm
         });
     }
 
-    // 3. Workload Comparison Chart (WSI Scale)
+    // Workload Comparison Chart (WSI Scale)
     if (!teacherWorkloadChartInstance) {
         const prog = window.currentExtractedProgram;
         const wsi = (prog && typeof calculateWSI === 'function') ? calculateWSI(prog) : null;
@@ -1045,9 +1043,7 @@ function renderTeacherCharts(userTotal, teachingHrs, ancillaryHrs, latestAssessm
     }
 }
 
-// ============================================================
 // PULSE CHECK-IN & SNOOZE REMINDER SYSTEM
-// ============================================================
 document.addEventListener('DOMContentLoaded', () => {
     const wellnessModal     = document.getElementById('wellnessCheckinModal');
     const wellnessCloseBtn  = document.getElementById('wellnessCloseBtn');
@@ -1157,9 +1153,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
-// ============================================================
 // REQUEST LEAVE MODAL HANDLER
-// ============================================================
 async function populateLeaveModalJustification() {
     const loadEl = document.getElementById('modal-current-load');
     const exhaustionEl = document.getElementById('modal-exhaustion-index');
@@ -1370,7 +1364,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     await initTeacherDashboard();
 });
 
-// 1. Initialize Dashboard & Populate Live Workload Tables
+// Initialize Dashboard & Populate Live Workload Tables
 async function initTeacherDashboard() {
     try {
         const { data: { session } } = await window.supabaseClient.auth.getSession();
@@ -1418,7 +1412,7 @@ async function initTeacherDashboard() {
     }
 }
 
-// 2. Render Live Data into Team's Official Workload (From Class Program) Table
+// Render Live Data into Team's Official Workload (From Class Program) Table
 function renderOfficialWorkloadTable(teachingLoads, ancillaryDuties) {
     const tableBody = document.querySelector('#official-workload-section .data-table tbody') || document.querySelector('.data-table tbody');
     if (!tableBody) return;
@@ -1641,7 +1635,7 @@ function setupGradeUpload() {
             const workbook = XLSX.read(data, { type: 'array' });
             const firstSheetName = workbook.SheetNames[0];
             const worksheet = workbook.Sheets[firstSheetName];
-            // 1. Read sheet as 2D array to locate headers dynamically
+            // Read sheet as 2D array to locate headers dynamically
             const rawData = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
 
             if (!rawData || rawData.length === 0) {
@@ -1649,7 +1643,7 @@ function setupGradeUpload() {
                 return;
             }
 
-            // 2. Find the Header Row dynamically by matching "LRN"
+            // Find the Header Row dynamically by matching "LRN"
             let headerRowIndex = -1;
             for (let i = 0; i < rawData.length; i++) {
                 const row = rawData[i];
@@ -1664,7 +1658,7 @@ function setupGradeUpload() {
                 return;
             }
 
-            // 3. Map Header Row
+            // Map Header Row
             const headers = rawData[headerRowIndex].map(h => String(h).trim());
 
             // Case-insensitive column matcher
@@ -1681,7 +1675,7 @@ function setupGradeUpload() {
 
             const parsedStudents = [];
 
-            // 4. Loop through data rows starting after headerRowIndex
+            // Loop through data rows starting after headerRowIndex
             for (let i = headerRowIndex + 1; i < rawData.length; i++) {
                 const rowArr = rawData[i];
                 if (!rowArr || !Array.isArray(rowArr) || rowArr.length === 0) continue;

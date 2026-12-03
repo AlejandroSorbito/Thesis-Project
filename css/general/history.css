@@ -1,6 +1,4 @@
-/* ==========================================================================
-   ACTIVITY HISTORY STYLES
-   ========================================================================== */
+/* ACTIVITY HISTORY STYLES */
 
 .history-canvas {
     padding: 2rem;
@@ -9,7 +7,7 @@
     width: 100%;
 }
 
-/* 1. Welcome Header Card */
+/* Welcome Header Card */
 .history-welcome-card {
     background: #ffffff;
     border: 1px solid var(--border-subtle, #e2e8f0);
@@ -53,7 +51,7 @@
     font-weight: 700;
 }
 
-/* 2. Search Toolbar */
+/* Search Toolbar */
 .history-search-card {
     background: #ffffff;
     border: 1px solid var(--border-subtle, #e2e8f0);
@@ -165,7 +163,7 @@
     cursor: pointer;
 }
 
-/* 3. History Ledger Items */
+/* History Ledger Items */
 .history-list {
     display: flex;
     flex-direction: column;
@@ -267,7 +265,7 @@
     font-size: 0.88rem;
 }
 
-/* 4. Responsive Rules */
+/* Responsive Rules */
 @media (max-width: 768px) {
     .history-canvas {
         padding: 1rem;

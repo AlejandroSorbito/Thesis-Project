@@ -1,5 +1,3 @@
-// static/registerLogic.js
-
 function renderRegisteredSchoolOptions() {
     const schoolSelect = document.getElementById('school');
     const stored = localStorage.getItem('kandili_master_schools');
@@ -114,7 +112,6 @@ registerForm?.addEventListener('submit', async (e) => {
         return;
     }
 
-    console.log("Registration successful! Backend trigger handling profile creation.", data);
     if (data.user?.id && normalizedRole !== 'admin') {
         localStorage.setItem('kandili_profile_completion_pending', data.user.id);
     } else if (!data.user?.id) {

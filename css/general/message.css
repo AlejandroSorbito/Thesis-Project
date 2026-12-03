@@ -1,6 +1,4 @@
-/* ==========================================================================
-   GENERAL MESSAGING CENTER STYLES
-   ========================================================================== */
+/* GENERAL MESSAGING CENTER STYLES */
 
 .message-canvas {
     padding: 2rem;
@@ -9,7 +7,7 @@
     width: 100%;
 }
 
-/* 1. Welcome Card */
+/* Welcome Card */
 .message-welcome-card {
     background: #ffffff;
     border: 1px solid var(--border-subtle, #e2e8f0);
@@ -53,7 +51,7 @@
     font-weight: 700;
 }
 
-/* 2. Grid Layout */
+/* Grid Layout */
 .message-grid {
     display: grid;
     grid-template-columns: 1.15fr 1fr;
@@ -69,7 +67,7 @@
     box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.03);
 }
 
-/* 3. Message Tabs */
+/* Message Tabs */
 .message-tabs-header {
     display: flex;
     justify-content: space-between;
@@ -146,7 +144,7 @@
     color: #0f172a;
 }
 
-/* 4. Message List Items */
+/* Message List Items */
 .message-list-scroll {
     max-height: 520px;
     overflow-y: auto;
@@ -213,7 +211,7 @@
     color: #94a3b8;
 }
 
-/* 5. Compose Form */
+/* Compose Form */
 .compose-header {
     display: flex;
     justify-content: space-between;
@@ -286,7 +284,7 @@
     margin-top: 1.5rem;
 }
 
-/* 6. Message Reader Modal */
+/* Message Reader Modal */
 .modal-overlay {
     display: none;
     position: fixed;
@@ -407,7 +405,7 @@
     margin-left: 0.4rem;
 }
 
-/* 7. Responsive Rules */
+/* Responsive Rules */
 @media (max-width: 900px) {
     .message-grid {
         grid-template-columns: 1fr;

@@ -1,4 +1,4 @@
-// static/js/burnoutDirectory.js - Unified Anonymized MBI-ES Diagnostic Directory
+// Anonymized MBI-ES burnout directory for principals.
 
 document.addEventListener('DOMContentLoaded', async () => {
     if (typeof checkAuthAndRole === 'function') {

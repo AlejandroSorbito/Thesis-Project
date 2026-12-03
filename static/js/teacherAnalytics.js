@@ -1,14 +1,12 @@
-// static/teacherAnalytics.js
-
 let trendChartInstance = null;
 
 document.addEventListener('DOMContentLoaded', async () => {
-    // 1. Auth Check
+    // Auth Check
     if (typeof checkAuthAndRole === 'function') {
         checkAuthAndRole('teacher');
     }
 
-    // 2. Fetch real assessment data
+    // Fetch real assessment data
     await loadTeacherAnalytics();
 });
 
@@ -29,21 +27,18 @@ async function loadTeacherAnalytics() {
             return;
         }
 
-        if (!logs || logs.length === 0) {
-            console.log("No burnout assessments found for teacher.");
-            return;
-        }
+        if (!logs || logs.length === 0) return;
 
         // Most recent assessment
         const latest = logs[0];
 
-        // 1. Update Metric Cards
+        // Update Metric Cards
         updateMetricCards(latest, logs);
 
-        // 2. Populate History Log Table
+        // Populate History Log Table
         renderHistoryTable(logs);
 
-        // 3. Render Longitudinal Chart.js
+        // Render Longitudinal Chart.js
         renderTrajectoryChart(logs.slice().reverse());
 
     } catch (err) {

@@ -1,6 +1,4 @@
-/* ==========================================================================
-   ACCOUNT SETTINGS STYLES
-   ========================================================================== */
+/* ACCOUNT SETTINGS STYLES */
 
 .settings-canvas {
     padding: 2rem;
@@ -9,7 +7,7 @@
     width: 100%;
 }
 
-/* 1. Header Banner */
+/* Header Banner */
 .settings-welcome-card {
     background: #ffffff;
     border: 1px solid var(--border-subtle, #e2e8f0);
@@ -53,7 +51,7 @@
     font-weight: 700;
 }
 
-/* 2. Grid Layout */
+/* Grid Layout */
 .settings-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -104,7 +102,7 @@
 .badge-neutral  { background: #f8fafc; color: #475569; border: 1px solid #e2e8f0; }
 .badge-danger   { background: #fef2f2; color: #dc2626; border: 1px solid #fecdd3; }
 
-/* 3. Inputs & Eye Toggle */
+/* Inputs & Eye Toggle */
 .form-group {
     display: flex;
     flex-direction: column;
@@ -189,7 +187,7 @@
     margin-top: 0.2rem;
 }
 
-/* 4. Notification Toggles */
+/* Notification Toggles */
 .settings-notif-list {
     display: flex;
     flex-direction: column;
@@ -259,7 +257,7 @@ input:checked + .toggle-slider:before {
     transform: translateX(20px);
 }
 
-/* 5. Account Info Grid */
+/* Account Info Grid */
 .settings-info-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -288,7 +286,7 @@ input:checked + .toggle-slider:before {
     color: #0f172a;
 }
 
-/* 6. Session Controls */
+/* Session Controls */
 .settings-session-list {
     display: flex;
     flex-direction: column;

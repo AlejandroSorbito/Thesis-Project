@@ -1,6 +1,4 @@
-/* ==========================================================================
-   SUPERADMIN SCHOOL HUB STYLES
-   ========================================================================== */
+/* SUPERADMIN SCHOOL HUB STYLES */
 
 .admin-page-body {
     background-color: #f8fafc;
@@ -15,7 +13,7 @@
     width: 100%;
 }
 
-/* 1. HERO CARD */
+/* HERO CARD */
 .admin-welcome-card {
     background: linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%);
     border: 1px solid #e2e8f0;
@@ -59,7 +57,7 @@
     gap: 0.5rem;
 }
 
-/* 2. SCHOOL SELECTOR BUTTONS */
+/* SCHOOL SELECTOR BUTTONS */
 .school-selector-container {
     background: #ffffff;
     border: 1px solid #e2e8f0;
@@ -291,7 +289,7 @@
     color: #0038A8;
 }
 
-/* 3. DEMOGRAPHICS CARD */
+/* DEMOGRAPHICS CARD */
 .school-demographics-card {
     background: #ffffff;
     border: 1px solid #e2e8f0;
@@ -389,7 +387,7 @@
     display: block;
 }
 
-/* 4. TWO-COL GRID & CARDS */
+/* TWO-COL GRID & CARDS */
 .admin-two-col-grid {
     display: grid;
     grid-template-columns: 1.1fr 0.9fr;
@@ -427,7 +425,7 @@
     margin: 0;
 }
 
-/* 5. FORMS */
+/* FORMS */
 .admin-pure-form .form-group {
     margin-bottom: 1.15rem;
     display: flex;
@@ -498,7 +496,7 @@
     background: #002b80;
 }
 
-/* 6. TABLES */
+/* TABLES */
 .table-container {
     width: 100%;
     overflow-x: auto;

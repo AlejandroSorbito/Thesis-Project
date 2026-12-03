@@ -1,6 +1,4 @@
-/* ==========================================================================
-   PRINCIPAL PROFILE PAGE STYLES
-   ========================================================================== */
+/* PRINCIPAL PROFILE PAGE STYLES */
 
 .profile-canvas {
     padding: 2rem;
@@ -15,7 +13,7 @@
     gap: 1.75rem;
 }
 
-/* 1. Header Identity Banner */
+/* Header Identity Banner */
 .profile-header-card {
     background: #ffffff;
     border: 1px solid var(--border-subtle, #e2e8f0);
@@ -187,7 +185,7 @@
     border-radius: 8px;
 }
 
-/* 2. Dual Column Layout Grid */
+/* Dual Column Layout Grid */
 .profile-grid {
     display: grid;
     grid-template-columns: 320px 1fr;
@@ -233,7 +231,7 @@
     border-radius: 6px;
 }
 
-/* 3. Employment Stats List */
+/* Employment Stats List */
 .stat-list {
     display: flex;
     flex-direction: column;
@@ -257,7 +255,7 @@
     margin: 0;
 }
 
-/* 4. Administrative Records Blocks */
+/* Administrative Records Blocks */
 .info-group-card {
     background: #f8fafc;
     border: 1px solid #e2e8f0;
@@ -313,7 +311,7 @@
     margin: 1.75rem 0;
 }
 
-/* 5. Access & Security Box */
+/* Access & Security Box */
 .access-box {
     background: #eff6ff;
     border: 1px solid #bfdbfe;
@@ -350,7 +348,7 @@
     justify-content: flex-end;
 }
 
-/* 6. Modal Specific Overrides */
+/* Modal Specific Overrides */
 .profile-edit-modal-box {
     max-width: 540px !important;
     width: 95% !important;
@@ -461,7 +459,7 @@
     border-top: 1px solid #f1f5f9;
 }
 
-/* 7. Responsive Breakpoints */
+/* Responsive Breakpoints */
 @media (max-width: 992px) {
     .profile-grid {
         grid-template-columns: 1fr;

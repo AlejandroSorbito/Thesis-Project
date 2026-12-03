@@ -1,6 +1,4 @@
-/* =========================================
-   BASE STYLES & VARIABLES
-========================================= */
+/* BASE STYLES & VARIABLES */
 :root {
     --deped-blue: #0038A8;
     --deped-red: #C8102E;
@@ -29,10 +27,8 @@ body {
     display: block; /* Fixes the sideways layout globally */
 }
 
-/* =========================================
-   AUTHENTICATION (LOG IN / REGISTER)
-========================================= */
-/* Apply this class ONLY to your login/register HTML body tag */
+/* AUTHENTICATION (LOG IN / REGISTER) */
+/* Body class for the login and register pages */
 .auth-body {
     background-color: #eff7ff;
     display: flex;
@@ -115,18 +111,14 @@ input:focus, select:focus {
 .register-card .btn-primary { background-color: var(--deped-blue); }
 .register-card .btn-primary:hover { background-color: #002266; }
 
-/* =========================================
-   ASSESSMENT & SURVEY
-========================================= */
+/* ASSESSMENT & SURVEY */
 .assessment-card { border-top: 6px solid var(--safe-green); }
 .section-header { color: var(--deped-blue); font-size: 1.1rem; margin-bottom: 1rem; border-bottom: 2px solid #e1effe; padding-bottom: 0.5rem; }
 .slider-container { display: flex; align-items: center; gap: 15px; background-color: var(--bg-light); padding: 1rem; border: 1px solid #cbd5e1; border-radius: 8px; margin-top: 0.5rem; }
 .slider-label { font-size: 0.75rem; color: var(--text-muted); font-weight: 700; }
 input[type=range] { flex: 1; cursor: pointer; accent-color: var(--deped-blue); }
 
-/* =========================================
-   DASHBOARD NAVIGATIONS
-========================================= */
+/* DASHBOARD NAVIGATIONS */
 /* Teacher Navbar */
 .navbar {
     background-color: var(--deped-blue); color: white; padding: 0.9rem 2rem;
@@ -318,9 +310,7 @@ input[type=range] { flex: 1; cursor: pointer; accent-color: var(--deped-blue); }
     background-color: rgba(255,255,255,0.16); text-decoration: none;
 }
 
-/* =========================================
-   TEACHER DASHBOARD
-========================================= */
+/* TEACHER DASHBOARD */
 /* Welcome Header */
 .welcome-header { margin-bottom: 1.5rem; }
 .welcome-header h1 { font-size: 1.5rem; color: #1e293b; margin-bottom: 0.25rem; }
@@ -436,9 +426,7 @@ input[type=range] { flex: 1; cursor: pointer; accent-color: var(--deped-blue); }
 }
 
 
-/* ==========================================================================
-   WORKLOAD & RISK INTELLIGENCE + CLASS PROGRAM STYLES
-   ========================================================================== */
+/* WORKLOAD & RISK INTELLIGENCE + CLASS PROGRAM STYLES */
 
 
 /* Section Headers */
@@ -504,9 +492,7 @@ input[type=range] { flex: 1; cursor: pointer; accent-color: var(--deped-blue); }
 .homeroom-cell { font-weight: 600; color: #b45309; }
 
 
-/* ==========================================================================
-   BUTTON STYLES & HOVER EFFECTS
-   ========================================================================== */
+/* BUTTON STYLES & HOVER EFFECTS */
 .action-row { display: flex; gap: 1rem; margin-top: auto; border-top: 1px solid #e2e8f0; padding-top: 1rem; }
 
 
@@ -572,9 +558,7 @@ input[type=range] { flex: 1; cursor: pointer; accent-color: var(--deped-blue); }
 }
 
 
-/* ==========================================================================
-   BURNOUT ANALYTICS STYLES
-   ========================================================================== */
+/* BURNOUT ANALYTICS STYLES */
 
 
 .burnout-card {
@@ -697,9 +681,9 @@ input[type=range] { flex: 1; cursor: pointer; accent-color: var(--deped-blue); }
     border-top: none;
 }
 
-/* ============================================================ */
+/*  */
 /* REQUEST LEAVE MODAL STYLING                                 */
-/* ============================================================ */
+/*  */
 
 /* Modal Container Specific Max-Width for Leave Form */
 #requestLeaveModal .modal-container {
@@ -750,7 +734,7 @@ input[type=range] { flex: 1; cursor: pointer; accent-color: var(--deped-blue); }
     min-height: 80px;
 }
 
-/* Date Range Two-Column Grid Fix */
+/* Date range: two-column grid */
 .leave-date-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -895,9 +879,7 @@ input[type=range] { flex: 1; cursor: pointer; accent-color: var(--deped-blue); }
     border-color: #94a3b8;
 }
 
-/* ==========================================================================
-   TEACHER ASSESSMENT (MBI-ES) STYLES
-   ========================================================================== */
+/* TEACHER ASSESSMENT (MBI-ES) STYLES */
 
 .assessment-container {
     max-width: 1000px;
@@ -1096,9 +1078,7 @@ input[type=range] { flex: 1; cursor: pointer; accent-color: var(--deped-blue); }
     .btn-submit, .btn-reset { width: 100%; justify-content: center; }
 }
 
-/* ==========================================================================
-   ASSESSMENT PAGE CONTAINER & CARD FIXES
-   ========================================================================== */
+/* ASSESSMENT PAGE CONTAINER & CARDS */
 
 /* Main Container Adjustment */
 .assessment-container {
@@ -1198,9 +1178,7 @@ input[type=range] { flex: 1; cursor: pointer; accent-color: var(--deped-blue); }
     box-shadow: 0 4px 10px rgba(0, 56, 168, 0.2);
 }
 
-/* ==========================================================================
-   TEACHER ANALYTICS DASHBOARD STYLES
-   ========================================================================== */
+/* TEACHER ANALYTICS DASHBOARD STYLES */
 
 .analytics-container {
     max-width: 1100px;
@@ -1298,9 +1276,7 @@ input[type=range] { flex: 1; cursor: pointer; accent-color: var(--deped-blue); }
     border-radius: 6px;
 }
 
-/* ==========================================================================
-   INSTITUTIONAL REPORT STYLES & PRINT MEDIA ENGINE
-   ========================================================================== */
+/* INSTITUTIONAL REPORT STYLES & PRINT MEDIA ENGINE */
 
 .report-container {
     max-width: 950px;
@@ -1578,9 +1554,7 @@ input[type=range] { flex: 1; cursor: pointer; accent-color: var(--deped-blue); }
     color: #64748b;
 }
 
-/* ==========================================================================
-   PRINT MEDIA QUERY STYLING
-   ========================================================================== */
+/* PRINT MEDIA QUERY STYLING */
 @media print {
     body { background: #ffffff !important; }
     .no-print { display: none !important; }
@@ -1629,9 +1603,7 @@ input[type=range] { flex: 1; cursor: pointer; accent-color: var(--deped-blue); }
     border-radius: 4px;
 }
 
-/* =========================================
-       MESSAGES AND NOTIFICATIONS
-========================================= */
+/* MESSAGES AND NOTIFICATIONS */
 
 .banner-top {
     display: flex; justify-content: space-between; align-items: center;
@@ -1734,9 +1706,7 @@ input[type=range] { flex: 1; cursor: pointer; accent-color: var(--deped-blue); }
     transform: translateY(-1px); box-shadow: 0 7px 14px rgba(0, 56, 168, 0.14);
 }
 
-/* ==========================================================================
-   STANDALONE OFFICIAL REPORT CARD
-   ========================================================================== */
+/* STANDALONE OFFICIAL REPORT CARD */
 
 .official-report-card {
     background: #ffffff;
@@ -1797,9 +1767,7 @@ input[type=range] { flex: 1; cursor: pointer; accent-color: var(--deped-blue); }
     }
 }
 
-/* ==========================================================================
-   STANDALONE OFFICIAL REPORT CARD
-   ========================================================================== */
+/* STANDALONE OFFICIAL REPORT CARD */
 
 .official-report-card {
     background: #ffffff;
@@ -1860,9 +1828,7 @@ input[type=range] { flex: 1; cursor: pointer; accent-color: var(--deped-blue); }
     }
 }
 
-/* =========================================
-     MESSAGES LAYOUT FOR PRINCIPAL
-========================================= */
+/* MESSAGES LAYOUT FOR PRINCIPAL */
 
 /* Navbar with Back Button */
 .workspace-nav {
@@ -2077,9 +2043,7 @@ input[type=range] { flex: 1; cursor: pointer; accent-color: var(--deped-blue); }
     .detail-row strong, .detail-row span { min-width: 0; text-align: left; }
     .access-item { align-items: flex-start; }
 }
-/* =========================================
-   PRINCIPAL DASHBOARD - KANDILI WORKSPACE
-========================================= */
+/* PRINCIPAL DASHBOARD - KANDILI WORKSPACE */
 * {
     box-sizing: border-box;
     margin: 0;
@@ -2327,7 +2291,7 @@ body { margin: 0; font-family: 'Inter', 'Segoe UI', sans-serif; background: #f8f
 .theme-nav__menu a.logout-link { color: #C8102E; }
 .theme-nav__menu a.logout-link:hover { background: #fef2f2; color: #b91c1c; }
 
-/* Hover polish for cards and buttons */
+/* Card and button hover states */
 .risk-card, .module-card, .chart-card, .teacher-card, .info-box, .graph-box, .kpi-card {
     transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
@@ -2350,9 +2314,9 @@ body { margin: 0; font-family: 'Inter', 'Segoe UI', sans-serif; background: #f8f
     .theme-nav__menu { right: 0.85rem; left: 0.85rem; min-width: auto; }
 }
 
-/* ========================================================== */
+/*  */
 /* TOP NAVIGATION BAR                                         */
-/* ========================================================== */
+/*  */
 .navbar {
     display: flex;
     justify-content: space-between;
@@ -2441,9 +2405,9 @@ body { margin: 0; font-family: 'Inter', 'Segoe UI', sans-serif; background: #f8f
     transform: scale(1.1);
 }
 
-/* ========================================================== */
+/*  */
 /* MAIN DASHBOARD LAYOUT & SHARED CARD STYLES                 */
-/* ========================================================== */
+/*  */
 .dashboard {
     max-width: 1400px;
     margin: 2rem auto 3rem;
@@ -2453,7 +2417,7 @@ body { margin: 0; font-family: 'Inter', 'Segoe UI', sans-serif; background: #f8f
     gap: 2rem; 
 }
 
-/* SHARED Premium Card Look - Removed unnecessary hover effects! */
+/* Shared card style */
 .risk-card, .chart-card, .hotlist-card, .side-card, .reallocation-card, .module-card {
     background: #ffffff;
     border-radius: 8px;
@@ -2463,9 +2427,9 @@ body { margin: 0; font-family: 'Inter', 'Segoe UI', sans-serif; background: #f8f
     border: 1px solid #cbd5e1;
 }
 
-/* ========================================================== */
+/*  */
 /* SECTION 1: RISK CARDS                                      */
-/* ========================================================== */
+/*  */
 .risk-cards {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -2535,7 +2499,7 @@ body { margin: 0; font-family: 'Inter', 'Segoe UI', sans-serif; background: #f8f
 
 .risk-cards {
     display: grid;
-    grid-template-columns: repeat(4, 1fr); /* Forces 4 columns in 1 row */
+    grid-template-columns: repeat(4, 1fr);
     gap: 1.25rem;
     width: 100%;
     margin-bottom: 2rem;
@@ -2578,9 +2542,9 @@ body { margin: 0; font-family: 'Inter', 'Segoe UI', sans-serif; background: #f8f
     color: #ffffff;
 }
 
-/* ============================================================ */
+/*  */
 /* UNDERLOAD FACULTY ROSTER STYLES                             */
-/* ============================================================ */
+/*  */
 
 /* Main Container Layout */
 .underload-container {
@@ -2762,9 +2726,9 @@ body { margin: 0; font-family: 'Inter', 'Segoe UI', sans-serif; background: #f8f
     background: #bae6fd;
 }
 
-/* ============================================================ */
+/*  */
 /* RECOMMENDATION POP-UP MODAL STYLES                           */
-/* ============================================================ */
+/*  */
 
 .modal-overlay {
     position: fixed;
@@ -2899,9 +2863,9 @@ body { margin: 0; font-family: 'Inter', 'Segoe UI', sans-serif; background: #f8f
     cursor: pointer;
 }
 
-/* ============================================================ */
+/*  */
 /* OPTIMAL FACULTY ROSTER STYLES (ENHANCED GREEN THEME)        */
-/* ============================================================ */
+/*  */
 
 /* Main Container Layout */
 .optimal-container {
@@ -3118,9 +3082,9 @@ body { margin: 0; font-family: 'Inter', 'Segoe UI', sans-serif; background: #f8f
     box-shadow: 0 4px 12px rgba(22, 163, 74, 0.2);
 }
 
-/* ============================================================ */
+/*  */
 /* RECOMMENDATION POP-UP MODAL STYLES                           */
-/* ============================================================ */
+/*  */
 
 .modal-overlay {
     position: fixed;
@@ -3272,9 +3236,9 @@ body { margin: 0; font-family: 'Inter', 'Segoe UI', sans-serif; background: #f8f
     box-shadow: 0 4px 12px rgba(0, 56, 168, 0.25);
 }
 
-/* ============================================================ */
+/*  */
 /* HIGH LOAD FACULTY ROSTER STYLES (AMBER/YELLOW THEME)        */
-/* ============================================================ */
+/*  */
 
 /* Main Container Layout */
 .highload-container {
@@ -3491,9 +3455,9 @@ body { margin: 0; font-family: 'Inter', 'Segoe UI', sans-serif; background: #f8f
     box-shadow: 0 4px 12px rgba(217, 119, 6, 0.2);
 }
 
-/* ============================================================ */
+/*  */
 /* RECOMMENDATION POP-UP MODAL STYLES                           */
-/* ============================================================ */
+/*  */
 
 .modal-overlay {
     position: fixed;
@@ -3645,9 +3609,9 @@ body { margin: 0; font-family: 'Inter', 'Segoe UI', sans-serif; background: #f8f
     box-shadow: 0 4px 12px rgba(0, 56, 168, 0.25);
 }
 
-/* ============================================================ */
+/*  */
 /* OVERLOAD FACULTY ROSTER STYLES (RED/ROSE THEME)             */
-/* ============================================================ */
+/*  */
 
 /* Main Container Layout */
 .overload-container {
@@ -3864,9 +3828,9 @@ body { margin: 0; font-family: 'Inter', 'Segoe UI', sans-serif; background: #f8f
     box-shadow: 0 4px 12px rgba(220, 38, 38, 0.2);
 }
 
-/* ============================================================ */
+/*  */
 /* RECOMMENDATION POP-UP MODAL STYLES                           */
-/* ============================================================ */
+/*  */
 
 .modal-overlay {
     position: fixed;
@@ -4054,9 +4018,9 @@ body { margin: 0; font-family: 'Inter', 'Segoe UI', sans-serif; background: #f8f
     line-height: 1.4;
 }
 
-/* ============================================================ */
+/*  */
 /* PRIMARY BLUE WELCOME BANNER                                 */
-/* ============================================================ */
+/*  */
 
 .welcome-banner--blue {
     background: #0038A8; /* DepEd / Primary Blue */
@@ -4165,9 +4129,9 @@ body { margin: 0; font-family: 'Inter', 'Segoe UI', sans-serif; background: #f8f
     background: rgba(255, 255, 255, 0.25);
 }
 
-/* ============================================================ */
+/*  */
 /* BURNOUT RISK ASSESSMENT (3-TIER GRID)                       */
-/* ============================================================ */
+/*  */
 
 .burnout-cards-grid {
     display: grid;
@@ -4262,21 +4226,21 @@ body { margin: 0; font-family: 'Inter', 'Segoe UI', sans-serif; background: #f8f
 
 /* --- Color Variations --- */
 
-/* 1. Low Risk (Green) */
+/* Low Risk (Green) */
 .burnout-card--low .burnout-card-icon { background: #dcfce7; color: #16a34a; }
 .burnout-card--low .burnout-card-badge { background: #dcfce7; color: #15803d; }
 .burnout-card--low .burnout-card-count { color: #16a34a; }
 .burnout-card--low .burnout-card-btn { color: #16a34a; }
 .burnout-card--low .burnout-card-btn:hover { color: #15803d; }
 
-/* 2. Moderate Risk (Amber/Yellow) */
+/* Moderate Risk (Amber/Yellow) */
 .burnout-card--moderate .burnout-card-icon { background: #fef3c7; color: #d97706; }
 .burnout-card--moderate .burnout-card-badge { background: #fef3c7; color: #78350f; }
 .burnout-card--moderate .burnout-card-count { color: #d97706; }
 .burnout-card--moderate .burnout-card-btn { color: #b45309; }
 .burnout-card--moderate .burnout-card-btn:hover { color: #78350f; }
 
-/* 3. High Risk (Red) */
+/* High Risk (Red) */
 .burnout-card--high .burnout-card-icon { background: #ffe4e6; color: #dc2626; }
 .burnout-card--high .burnout-card-badge { background: #ffe4e6; color: #881337; }
 .burnout-card--high .burnout-card-count { color: #dc2626; }
@@ -4460,9 +4424,9 @@ body { margin: 0; font-family: 'Inter', 'Segoe UI', sans-serif; background: #f8f
 
 .modal-header-green h3 { margin: 0; color: #14532d; font-size: 1.15rem; font-weight: 700; }
 
-/* ============================================================ */
+/*  */
 /* LOW BURNOUT RISK ROSTER STYLES (GREEN THEME)                */
-/* ============================================================ */
+/*  */
 
 .low-burnout-container {
     max-width: 1200px;
@@ -4654,9 +4618,9 @@ body { margin: 0; font-family: 'Inter', 'Segoe UI', sans-serif; background: #f8f
     cursor: pointer;
 }
 
-/* ============================================================ */
+/*  */
 /* MODERATE BURNOUT RISK ROSTER STYLES (AMBER THEME)           */
-/* ============================================================ */
+/*  */
 
 .moderate-burnout-container {
     max-width: 1200px;
@@ -4831,9 +4795,9 @@ body { margin: 0; font-family: 'Inter', 'Segoe UI', sans-serif; background: #f8f
     cursor: pointer;
 }
 
-/* ============================================================ */
+/*  */
 /* HIGH BURNOUT RISK ROSTER STYLES (ROSE/RED THEME)            */
-/* ============================================================ */
+/*  */
 
 .high-burnout-container {
     max-width: 1200px;
@@ -5008,9 +4972,9 @@ body { margin: 0; font-family: 'Inter', 'Segoe UI', sans-serif; background: #f8f
     cursor: pointer;
 }
 
-/* ============================================================ */
+/*  */
 /* FACULTY WORKLOAD REPORT STYLESHEET                          */
-/* ============================================================ */
+/*  */
 
 /* Main Container */
 .report-container {
@@ -5308,9 +5272,9 @@ body { margin: 0; font-family: 'Inter', 'Segoe UI', sans-serif; background: #f8f
     }
 }
 
-/* ========================================================== */
+/*  */
 /* SECTION 2: CHARTS ROW                                      */
-/* ========================================================== */
+/*  */
 .charts-row {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -5340,9 +5304,9 @@ body { margin: 0; font-family: 'Inter', 'Segoe UI', sans-serif; background: #f8f
 }
 .chart-export-btn:hover { background: #f1f5f9; color: #0f172a; }
 
-/* ========================================================== */
+/*  */
 /* SECTION 3: RECOMMENDATIONS TABLE & BUTTONS                 */
-/* ========================================================== */
+/*  */
 .recommendations-header { margin-bottom: 1.5rem; }
 
 .table-wrapper { overflow-x: auto; margin-top: 1.5rem; border-radius: 8px; border: 1px solid #e2e8f0; }
@@ -5495,14 +5459,14 @@ body { margin: 0; font-family: 'Inter', 'Segoe UI', sans-serif; background: #f8f
     text-align: center;
 }
 
-/* ========================================================== */
+/*  */
 /* SECTION 4: HOTLIST & SIDE CARDS                            */
-/* ========================================================== */
+/*  */
 .hotlist-row {
     display: grid;
     grid-template-columns: 2fr 1fr;
     gap: 1.5rem;
-    width: 100%; /* Forces the row to take full horizontal space */
+    width: 100%;
     grid-column: 1 / -1; /* Breaks out of any parent grid restrictions */
     margin-bottom: 2rem; /* Adds breathing room before the footer */
 }
@@ -5589,9 +5553,9 @@ body { margin: 0; font-family: 'Inter', 'Segoe UI', sans-serif; background: #f8f
 .pulse-detail { font-size: 0.75rem; color: #94a3b8; margin-top: 0.25rem; }
 .pulse-exhaustion { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #f1f5f9; }
 
-/* ============================================================ */
+/*  */
 /* FACULTY REPORTS DIRECTORY STYLESHEET                         */
-/* ============================================================ */
+/*  */
 
 .directory-container {
     max-width: 1100px;
@@ -5719,9 +5683,9 @@ body { margin: 0; font-family: 'Inter', 'Segoe UI', sans-serif; background: #f8f
     background: #002b80;
 }
 
-/* ============================================================ */
+/*  */
 /* ANONYMIZED BURNOUT DIRECTORY (GRID COLUMNS & ROWS)          */
-/* ============================================================ */
+/*  */
 
 .directory-container {
     max-width: 1100px;
@@ -5875,9 +5839,9 @@ body { margin: 0; font-family: 'Inter', 'Segoe UI', sans-serif; background: #f8f
     background: #6d28d9;
 }
 
-/* ============================================================ */
+/*  */
 /* INDIVIDUAL WORKLOAD QUANTIFICATION REPORT STYLESHEET          */
-/* ============================================================ */
+/*  */
 
 .report-container {
     max-width: 1000px;
@@ -6116,9 +6080,9 @@ body { margin: 0; font-family: 'Inter', 'Segoe UI', sans-serif; background: #f8f
     }
 }
 
-/* ============================================================ */
+/*  */
 /* ANONYMIZED BURNOUT REPORT STYLESHEET                         */
-/* ============================================================ */
+/*  */
 
 .report-container {
     max-width: 1000px;
@@ -6536,9 +6500,9 @@ body { margin: 0; font-family: 'Inter', 'Segoe UI', sans-serif; background: #f8f
     }
 }
 
-/* ============================================================ */
+/*  */
 /* FACULTY DIRECTORY MODULE STYLESHEET                          */
-/* ============================================================ */
+/*  */
 
 /* Base Layout Extensions */
 body.dashboard-body {
@@ -6734,9 +6698,9 @@ body.dashboard-body {
     }
 }
 
-/* ========================================================== */
+/*  */
 /* DASHBOARD FOOTER (BULLETPROOF FULL WIDTH)                  */
-/* ========================================================== */
+/*  */
 
 .dashboard-footer {
     width: 100%;
@@ -6763,9 +6727,7 @@ body.dashboard-body {
     font-weight: 600;
 }
 
-/* ==========================================================================
-   FORCE SIDE-BY-SIDE CARDS
-   ========================================================================== */
+/* FORCE SIDE-BY-SIDE CARDS */
 
 /* Main Section Wrapper */
 .principal-reports-card {
@@ -6786,7 +6748,7 @@ body.dashboard-body {
     margin-bottom: 2rem;
 }
 
-/* Grid Wrapper: Forces 2 Equal Columns Side-by-Side */
+/* Two equal columns */
 .report-type-grid {
     display: grid !important;
     grid-template-columns: 1fr 1fr !important; /* 2 equal columns */
@@ -6844,9 +6806,9 @@ body.dashboard-body {
     padding: 0.75rem 1rem;
 }
 
-/* ========================================================== */
+/*  */
 /* SECTION 5: SYSTEM MODULES (4 COLUMNS)                      */
-/* ========================================================== */
+/*  */
 .module-card {
     background: #ffffff;
     border: 1px solid #e2e8f0;
@@ -6859,14 +6821,13 @@ body.dashboard-body {
     /* Subtle baseline shadow */
     box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03); 
     
-    /* Buttery smooth transition for all interactive properties */
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     text-align: center;
     position: relative;
     overflow: hidden; /* Keeps the hover effects clean inside the border */
 }
 
-/* 🌟 THE BEAUTIFUL HOVER 🌟 */
+/* Hover */
 .module-card:hover {
     transform: translateY(-6px);
     border-color: #94a3b8; /* Darkens border slightly to frame the card */
@@ -6923,13 +6884,13 @@ body.dashboard-body {
     font-weight: 600;
 }
 
-/* ========================================================== */
+/*  */
 /* BUTTON HOVER UPGRADES                                      */
-/* ========================================================== */
+/*  */
 
 .modules-row {
     display: grid;
-    grid-template-columns: repeat(4, 1fr); /* This is the magic line that makes them sit side-by-side */
+    grid-template-columns: repeat(4, 1fr);
     gap: 1.5rem;
     width: 100%;
     grid-column: 1 / -1;
@@ -6981,9 +6942,7 @@ body.dashboard-body {
     gap: 1.75rem;
 }
 
-/* =========================================
-   SYSTEM ADMINISTRATION COMPONENTS
-========================================= */
+/* SYSTEM ADMINISTRATION COMPONENTS */
 .admin-dashboard-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -7166,9 +7125,7 @@ body.dashboard-body {
     .admin-nav-links { width: 100%; justify-content: flex-start; }
 }
 
-/* =========================================
-      HISTORY PAGE LAYOUT AND STYLING
-========================================= */
+/* HISTORY PAGE LAYOUT AND STYLING */
 
 .history-wrapper {
     width: min(1080px, 95%);
@@ -7298,9 +7255,7 @@ body.dashboard-body {
     }
 }
 
-/* =========================================
-   PROFILE PAGE SPECIFIC STYLES
-   ========================================= */
+/* PROFILE PAGE SPECIFIC STYLES */
 
 /* Main Header Banner */
 .profile-header-card {
@@ -7327,7 +7282,7 @@ body.dashboard-body {
     border-radius: 12px; 
     font-size: 2.5rem; 
     font-weight: bold;
-    flex-shrink: 0; /* Forces the box to stay its exact size */
+    flex-shrink: 0;
     overflow: hidden; /* Ensures the image doesn't spill out of the rounded corners */
 }
 
@@ -7342,7 +7297,7 @@ body.dashboard-body {
 /* Two-Column Layout */
 .profile-grid {
     display: grid; 
-    grid-template-columns: 320px 1fr; /* Slightly wider sidebar to accommodate new data */
+    grid-template-columns: 320px 1fr;
     gap: 1.5rem;
     align-items: start; /* Prevents the sidebar from stretching vertically if the main content is long */
 }
@@ -7470,9 +7425,7 @@ body.dashboard-body {
     }
 }
 
-/* =========================================
-   MASTER CALENDAR STYLES
-   ========================================= */
+/* MASTER CALENDAR STYLES */
 
 .calendar-shell {
     width: min(1320px, 96%);
@@ -7807,9 +7760,7 @@ body.dashboard-body {
     }
 }
 
-/* =========================================
-   DEPED CLASS PROGRAM / DOCUMENT STYLES
-   ========================================= */
+/* DEPED CLASS PROGRAM / DOCUMENT STYLES */
 
 .deped-document {
     background-color: #ffffff;
@@ -7899,9 +7850,7 @@ body.dashboard-body {
     display: inline-block;
 }
 
-/* =========================================
-            SETTING UP PASSWORD
-   ========================================= */
+/* SETTING UP PASSWORD */
 
 body.auth-body {
     background-color: var(--bg-light, #f8fafc);
@@ -8234,9 +8183,7 @@ body.auth-body {
     }
 }
 
-/* =========================================
-            ADMIN DASHBOARD STYLES
-   ========================================= */
+/* ADMIN DASHBOARD STYLES */
 
 body.dashboard-body .welcome-banner {
     background: linear-gradient(90deg, #103c8b 0%, #2062f0 100%);
@@ -8266,13 +8213,11 @@ body.dashboard-body .welcome-subtitle {
     color: #ffffff;
 }
 
-/* ==========================================================================
-   FACULTY DIRECTORY & TABLE (SCOPED REFINEMENTS)
-   ========================================================================== */
+/* FACULTY DIRECTORY & TABLE (SCOPED REFINEMENTS) */
 body.dashboard-body .welcome-banner {
     background: linear-gradient(90deg, #103c8b 0%, #2062f0 100%);
-    border-radius: 12px; /* Changed from 1px to match your modern cards */
-    padding: 1.5rem 2.5rem; /* Fixed the missing number before 'rem' */
+    border-radius: 12px;
+    padding: 1.5rem 2.5rem;
     color: #ffffff;
     margin-bottom: 2rem;
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.08);
@@ -8407,7 +8352,7 @@ body.dashboard-body .btn-manage:hover {
     align-items: stretch;
 }
 
-/* Force grid items to stay inside their boundaries */
+/* Keep grid items inside their boundaries */
 .admin-details-row > * {
     min-width: 0; 
 }
@@ -8746,9 +8691,7 @@ body.dashboard-body .btn-manage:hover {
     }
 }
 
-/* =========================================
-            ACTIVATION PROCESS
-   ========================================= */
+/* ACTIVATION PROCESS */
 
    .task-item {
     display: flex;
@@ -8774,9 +8717,7 @@ body.dashboard-body .btn-manage:hover {
 }
 
 
-/* ==========================================================================
-   ADMIN LIST VIEWS (OVERLOADED TEACHERS)
-   ========================================================================== */
+/* ADMIN LIST VIEWS (OVERLOADED TEACHERS) */
 
 /* Page Header */
 .page-header {
@@ -8788,7 +8729,7 @@ body.dashboard-body .btn-manage:hover {
     padding: 1.5rem 2rem;
     border-radius: 12px;
     border: 1px solid #e2e8f0;
-    border-left: 5px solid #e11d48; /* Red accent matching your critical theme */
+    border-left: 5px solid #e11d48;
     box-shadow: 0 4px 10px -2px rgba(0, 0, 0, 0.05);
     margin-bottom: 2rem;
 }
@@ -9104,9 +9045,7 @@ body.dashboard-body .btn-manage:hover {
     background: #f1f5f9;
 }
 
-/* ==========================================================================
-   RECOMMENDATION MODAL (POP-UP)
-   ========================================================================== */
+/* RECOMMENDATION MODAL (POP-UP) */
 
 .modal-overlay {
     position: fixed;
@@ -9370,9 +9309,7 @@ body.dashboard-body .btn-manage:hover {
     margin-top: 0.25rem;
 }
 
-/* ==========================================================================
-   TEACHER DIRECTORY NAVIGATION CARD
-   ========================================================================== */
+/* TEACHER DIRECTORY NAVIGATION CARD */
 
 .directory-navigation-card {
     background: #ffffff;
@@ -9460,9 +9397,7 @@ body.dashboard-body .btn-manage:hover {
     }
 }
 
-/* ==========================================================================
-   ADMIN FACULTY DIRECTORY SPECIFIC STYLES
-   ========================================================================== */
+/* ADMIN FACULTY DIRECTORY SPECIFIC STYLES */
 
 .admin-directory-container {
     padding: 2rem;
@@ -9575,9 +9510,7 @@ body.dashboard-body .btn-manage:hover {
     cursor: not-allowed;
 }
 
-/* ==========================================================================
-   THREE-DOTS TABLE ACTION MENU
-   ========================================================================== */
+/* THREE-DOTS TABLE ACTION MENU */
 
 .action-cell {
     position: relative;
@@ -9674,9 +9607,7 @@ body.dashboard-body .btn-manage:hover {
     margin: 0.25rem 0;
 }
 
-/* ==========================================================================
-   SEARCHABLE DROPDOWN (Enhanced & Polished)
-   ========================================================================== */
+/* SEARCHABLE DROPDOWN (Enhanced & Polished) */
 
 .searchable-select-wrapper {
     position: relative;
@@ -9882,7 +9813,7 @@ body.dashboard-body .btn-manage:hover {
     overflow: hidden; /* Keeps scroll inside modal-body */
 }
 
-/* Fixed Header */
+/* Header */
 .modal-header {
     padding: 1.25rem 1.5rem;
     border-bottom: 1px solid #e2e8f0;
@@ -10291,7 +10222,7 @@ hr.modal-divider {
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* Shadow gets slightly larger on hover */
 }
 
-/* Force all three main containers to have the exact same width and flush edges */
+/* Main containers share the same width */
 .overloaded-page .beautified-header,
 .overloaded-page .table-toolbar,
 .overloaded-page .content-card {
@@ -10308,11 +10239,9 @@ hr.modal-divider {
     width: 100%;
 }
 
-/* ==========================================================================
-   ADMIN DASHBOARD: ANALYTICS ROW & CHART CARDS ENHANCEMENT
-   ========================================================================== */
+/* ADMIN DASHBOARD: ANALYTICS ROW & CHART CARDS ENHANCEMENT */
 
-/* 1. Force a 2-Column Grid Layout */
+/* Two-column grid */
 .admin-details-row {
     display: grid !important;
     grid-template-columns: 1fr 1fr !important;
@@ -10322,7 +10251,7 @@ hr.modal-divider {
     box-sizing: border-box;
 }
 
-/* 2. Unified Card Container for BOTH Charts */
+/* Unified Card Container for BOTH Charts */
 .admin-details-row .card {
     background: #ffffff !important;
     border: 1px solid #e2e8f0 !important;
@@ -10333,10 +10262,10 @@ hr.modal-divider {
     flex-direction: column !important;
     justify-content: space-between !important;
     box-sizing: border-box !important;
-    min-height: 420px; /* Forces equal card heights */
+    min-height: 420px;
 }
 
-/* 3. Subtle Color Top Borders */
+/* Subtle Color Top Borders */
 .admin-details-row .card-accent-red {
     border-top: 4px solid #b91c1c !important;
 }
@@ -10345,7 +10274,7 @@ hr.modal-divider {
     border-top: 4px solid #0038A8 !important;
 }
 
-/* 4. Standardized Card Headers */
+/* Standardized Card Headers */
 .admin-details-row .card-header {
     border-bottom: 1px solid #f1f5f9 !important;
     padding-bottom: 1rem !important;
@@ -10376,7 +10305,7 @@ hr.modal-divider {
     line-height: 1.4 !important;
 }
 
-/* 5. Chart Canvas Body Wrapper */
+/* Chart Canvas Body Wrapper */
 .admin-details-row .card-body {
     position: relative !important;
     flex: 1 !important;
@@ -10401,9 +10330,7 @@ hr.modal-divider {
     }
 }
 
-/* ==========================================================================
-   FACULTY WORKLOAD OVERVIEW CARDS (RENAMED & UPDATED TO 4 COLUMNS)
-   ========================================================================== */
+/* FACULTY WORKLOAD OVERVIEW CARDS (RENAMED & UPDATED TO 4 COLUMNS) */
 
 /* Main Grid Container */
 .workload-cards--4col {
@@ -10509,28 +10436,28 @@ hr.modal-divider {
 
 /* --- CATEGORY COLOR ACCENTS --- */
 
-/* 1. Underload (Blue) */
+/* Underload (Blue) */
 .workload-card--underload { border-top-color: #0284c7 !important; }
 .workload-card--underload .workload-card-badge { background: rgba(2, 132, 199, 0.12); color: #0369a1; }
 .workload-card--underload .workload-card-action { color: #0369a1; }
 .workload-card--underload .workload-card-btn { border-color: #0284c7; color: #0284c7; }
 .workload-card--underload .workload-card-btn:hover { background: #f0f9ff; }
 
-/* 2. Optimal (Green) */
+/* Optimal (Green) */
 .workload-card--optimal { border-top-color: #059669 !important; }
 .workload-card--optimal .workload-card-badge { background: rgba(5, 150, 105, 0.12); color: #047857; }
 .workload-card--optimal .workload-card-action { color: #047857; }
 .workload-card--optimal .workload-card-btn { border-color: #059669; color: #059669; }
 .workload-card--optimal .workload-card-btn:hover { background: #f0fdf4; }
 
-/* 3. High (Amber/Orange) */
+/* High (Amber/Orange) */
 .workload-card--high { border-top-color: #f59e0b !important; }
 .workload-card--high .workload-card-badge { background: rgba(245, 158, 11, 0.12); color: #c2410b; }
 .workload-card--high .workload-card-action { color: #c2410b; }
 .workload-card--high .workload-card-btn { border-color: #f59e0b; color: #f59e0b; }
 .workload-card--high .workload-card-btn:hover { background: #fffbeb; }
 
-/* 4. Overload (Red) */
+/* Overload (Red) */
 .workload-card--overload { border-top-color: #C8102E !important; }
 .workload-card--overload .workload-card-badge { background: rgba(200, 16, 46, 0.12); color: #C8102E; }
 .workload-card--overload .workload-card-action { color: #C8102E; }
@@ -10550,9 +10477,7 @@ hr.modal-divider {
     }
 }
 
-/* ==========================================================================
-   UNDERLOADED LIST VIEW SPECIFIC STYLES
-   ========================================================================== */
+/* UNDERLOADED LIST VIEW SPECIFIC STYLES */
 
 /* Sky Blue Header Border & Accent */
 .beautified-header--blue {
@@ -10616,9 +10541,7 @@ hr.modal-divider {
     border: 1px solid #bae6fd;
 }
 
-/* ==========================================================================
-   NAV BACK BUTTON & HEADER BANNER REFINEMENT
-   ========================================================================== */
+/* NAV BACK BUTTON & HEADER BANNER REFINEMENT */
 
 /* Circular Back Button on Far Left of Top Nav */
 .nav-back-circle-btn {
@@ -10670,15 +10593,13 @@ hr.modal-divider {
     font-weight: 700;
 }
 
-/* ==========================================================================
-   HEADER BANNER SPACING & ALIGNMENT FIX
-   ========================================================================== */
+/* Header banner spacing */
 
 /* Tighten flex container layout */
 .beautified-header .header-main {
     display: flex !important;
     align-items: center !important;
-    justify-content: flex-start !important; /* Forces items to stay together on the left */
+    justify-content: flex-start !important;
     gap: 1.25rem !important; /* Controls exact distance between icon box & text */
     width: 100% !important;
 }
@@ -10692,7 +10613,7 @@ hr.modal-divider {
     width: auto !important;
 }
 
-/* Fixed size for the icon box so it stays crisp */
+/* Fixed-size icon box */
 .beautified-header .header-icon-box {
     width: 52px !important;
     height: 52px !important;
@@ -10717,9 +10638,7 @@ hr.modal-divider {
     margin: 0 !important;
 }
 
-/* ==========================================================================
-   TEACHER DIRECTORY NAVIGATION CARD
-   ========================================================================== */
+/* TEACHER DIRECTORY NAVIGATION CARD */
 
 .directory-navigation-card {
     background: #ffffff;
@@ -10831,9 +10750,7 @@ hr.modal-divider {
     border-color: #10b981;
 }
 
-/* =========================================
-   SETTINGS PAGE STYLES
-   ========================================= */
+/* SETTINGS PAGE STYLES */
 
 /* Settings Card */
 .settings-card {
@@ -11279,9 +11196,7 @@ hr.modal-divider {
     }
 }
 
-/* ==========================================================================
-   MAXIMIZED PAGE STYLING (SCOPED TO .maximized-page)
-   ========================================================================== */
+/* MAXIMIZED PAGE STYLING (SCOPED TO .maximized-page) */
 
 /* --- 1. Page Layout & Headers --- */
 .maximized-page .action-btn {
@@ -11570,9 +11485,7 @@ hr.modal-divider {
     color: #0f172a;
 }
 
-/* ==========================================================================
-   OPTIMAL PAGE STYLING (SCOPED TO .optimal-page)
-   ========================================================================== */
+/* OPTIMAL PAGE STYLING (SCOPED TO .optimal-page) */
 
 /* --- 1. Page Layout & Headers --- */
 .optimal-page {
@@ -11924,9 +11837,7 @@ hr.modal-divider {
 }
 
 
-/* =========================================
-   ALERT BANNER ROW & CLASS PROGRAM UPLOAD
-   ========================================= */
+/* ALERT BANNER ROW & CLASS PROGRAM UPLOAD */
 
 /* Two-column grid for alert banners */
 .alert-banner-row {
@@ -12007,9 +11918,7 @@ hr.modal-divider {
     }
 }
 
-/* =========================================
-   LANDING PAGE STYLES (index.html)
-========================================= */
+/* LANDING PAGE STYLES (index.html) */
 
 /* Hero Section */
 .hero {
@@ -12388,9 +12297,7 @@ footer {
         justify-content: flex-start;
     }
 }
-/* ==========================================
-   MODAL CONTAINER & NOTICE
-   ========================================== */
+/* MODAL CONTAINER & NOTICE */
 .modal-body {
     padding: 1.5rem;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -12411,9 +12318,7 @@ footer {
     gap: 0.5rem;
 }
 
-/* ==========================================
-   SECTION HEADERS
-   ========================================== */
+/* SECTION HEADERS */
 .section-title {
     font-size: 0.95rem;
     font-weight: 600;
@@ -12430,9 +12335,7 @@ footer {
     margin-top: 0;
 }
 
-/* ==========================================
-   FORM LAYOUT & INPUT GROUPS
-   ========================================== */
+/* FORM LAYOUT & INPUT GROUPS */
 .form-row {
     display: flex;
     gap: 1rem;
@@ -12462,9 +12365,7 @@ footer {
     margin-left: 0.15rem;
 }
 
-/* ==========================================
-   INPUTS, SELECTS, & CONTROLS
-   ========================================== */
+/* INPUTS, SELECTS, & CONTROLS */
 .form-group input[type="text"],
 .form-group input[type="email"],
 .form-group input[type="number"],
@@ -12515,9 +12416,7 @@ footer {
     padding-right: 2.25rem;
 }
 
-/* ==========================================
-   MODAL ACTIONS (BUTTONS)
-   ========================================== */
+/* MODAL ACTIONS (BUTTONS) */
 .modal-actions {
     display: flex;
     justify-content: flex-end;
@@ -12563,9 +12462,7 @@ footer {
     color: #0f172a;
 }
 
-/* ==========================================
-   RESPONSIVE LAYOUT (Mobile View)
-   ========================================== */
+/* RESPONSIVE LAYOUT (Mobile View) */
 @media (max-width: 640px) {
     .form-row {
         flex-direction: column;

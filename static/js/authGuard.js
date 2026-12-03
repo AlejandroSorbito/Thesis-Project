@@ -1,5 +1,3 @@
-// static/authGuard.js
-
 // Helper to resolve relative path from current page's subfolder to target relative path in kandili
 function getKandiliPath(targetSubfolder, targetPage) {
     const path = window.location.pathname.replace(/\\/g, '/');
@@ -18,7 +16,7 @@ function getKandiliPath(targetSubfolder, targetPage) {
 async function checkAuthAndRole(requiredRole) {
     if (!window.supabaseClient) return;
 
-    // 1. Check active session
+    // Check active session
     const { data: { session }, error: sessionError } = await window.supabaseClient.auth.getSession();
 
     if (sessionError || !session) {
@@ -29,7 +27,7 @@ async function checkAuthAndRole(requiredRole) {
 
     const userId = session.user.id;
 
-    // 2. Fetch role from profiles
+    // Fetch role from profiles
     const { data: profile, error: profileError } = await window.supabaseClient
         .from('profiles')
         .select('role')
@@ -48,7 +46,7 @@ async function checkAuthAndRole(requiredRole) {
         sessionStorage.setItem('kandili_user_role', userRole);
     }
 
-    // 3. Role enforcement check
+    // Role enforcement check
     const allowedRoles = requiredRole ? requiredRole.split(',').map(r => r.trim().toLowerCase()).filter(Boolean) : [];
     const isAuthorized = requiredRole === 'any' || allowedRoles.includes(userRole);
 
@@ -66,7 +64,7 @@ async function checkAuthAndRole(requiredRole) {
         return;
     }
 
-    // 4. Adapt Burger Menu links dynamically based on user role
+    // Adapt Burger Menu links dynamically based on user role
     adaptNavMenuForRole(userRole);
 
     // Verification PASSED! Safe to reveal the page

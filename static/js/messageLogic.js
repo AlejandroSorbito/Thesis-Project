@@ -1,5 +1,3 @@
-// static/messageLogic.js
-
 let currentMessageTab = 'inbox';
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -119,7 +117,7 @@ window.closeMessageModal = function() {
     if (modal) modal.style.display = 'none';
 };
 
-// 1. Populate Recipients Dropdown (Only Registered Users in Same School / Admins see all)
+// Populate Recipients Dropdown (Only Registered Users in Same School / Admins see all)
 async function populateRecipientDropdown() {
     try {
         const select = document.getElementById('recipient');
@@ -192,7 +190,7 @@ async function populateRecipientDropdown() {
     }
 }
 
-// 2. Load Messages (Inbox vs Sent)
+// Load Messages (Inbox vs Sent)
 async function loadMessages(tab = 'inbox') {
     try {
         const { data: { session } } = await window.supabaseClient.auth.getSession();
@@ -307,7 +305,7 @@ async function loadMessages(tab = 'inbox') {
     }
 }
 
-// 3. Setup Compose Form
+// Setup Compose Form
 function setupComposeForm() {
     const form = document.querySelector('.message-form');
     if (!form) return;

@@ -1,5 +1,3 @@
-// static/js/forgotPasswordLogic.js
-
 document.addEventListener('DOMContentLoaded', () => {
     const forgotPasswordForm = document.getElementById('forgotPasswordForm');
     if (!forgotPasswordForm) return;

@@ -1,5 +1,3 @@
-// static/workloadManager.js
-
 /**
  * Kandili Workload Analytics Engine
  * Calculates teaching loads, ancillary duties, total weekly hours, and risk classification.
@@ -191,7 +189,7 @@ window.fetchScopedTeachersForPrincipal = async function() {
     return { school, teachers: teachers || [], error: null };
 };
 
-// 1. Calculate workload summary for a single teacher
+// Calculate workload summary for a single teacher
 async function getTeacherWorkloadSummary(teacherId, schoolYear = '2025-2026') {
     if (!teacherId || !window.supabaseClient) return null;
 
@@ -255,7 +253,7 @@ async function getTeacherWorkloadSummary(teacherId, schoolYear = '2025-2026') {
     }
 }
 
-// 2. Aggregate workloads for ALL teachers (Used by Principal/Admin Dashboards)
+// Aggregate workloads for ALL teachers (Used by Principal/Admin Dashboards)
 async function getFacultyWorkloadOverview(schoolYear = '2025-2026') {
     if (!window.supabaseClient) return null;
 
@@ -326,7 +324,7 @@ async function loadOfficialClassProgramView() {
 
     if (!matrixBodyEl) return;
 
-    // 1. Fetch Session & User Details (Safely)
+    // Session and user details
     let session = null;
     try {
         if (window.supabaseClient && window.supabaseClient.auth) {
@@ -375,7 +373,7 @@ async function loadOfficialClassProgramView() {
         }
     }
 
-    // 2. Read Extracted Class Program Data
+    // Read Extracted Class Program Data
     let data = null;
     try {
         if (session) {
@@ -466,83 +464,3 @@ async function loadOfficialClassProgramView() {
         matrixBodyEl.appendChild(tr);
     });
 }
-
-/**
- * Calculates Job Demand Score (JDS) in Workload Units (WLU)
- * Based on DO 5, s. 2024 & DM 291, s. 2008
- 
-function calculateWLUDetails(teacherProfile) {
-    // 1. Tier 1: Teaching Load (Baseline Weight: 1.0)
-    const totalTeachingMins = teacherProfile.teaching_loads?.reduce((sum, item) => {
-        return sum + (item.minutes_per_week || 0);
-    }, 0) || 0;
-    
-    const teachingHours = totalTeachingMins / 60;
-    const teachingWLU = teachingHours * 1.0;
-
-    // 2. Tier 2 & Tier 3: Ancillary & High-Weight Assignments
-    let ancillaryHours = 0;
-    let assignmentHours = 0;
-    let ancillaryWLU = 0;
-    let assignmentWLU = 0;
-
-    teacherProfile.ancillary_duties?.forEach(duty => {
-        const hrs = parseFloat(duty.hours_per_week || 0);
-        const name = (duty.duty_name || '').toLowerCase();
-
-        // Tier 3: Teaching-Related Assignments (Weight: 2.0)
-        if (
-            name.includes('coordinator') || 
-            name.includes('chair') || 
-            name.includes('paper') || 
-            name.includes('master teacher') ||
-            name.includes('sdrrm')
-        ) {
-            assignmentHours += hrs;
-            assignmentWLU += hrs * 2.0;
-        } 
-        // Tier 2: Standard Ancillary Duties (Weight: 1.5)
-        else {
-            ancillaryHours += hrs;
-            ancillaryWLU += hrs * 1.5;
-        }
-    });
-
-    // 3. Compute Composite JDS Total
-    const totalHours = parseFloat((teachingHours + ancillaryHours + assignmentHours).toFixed(1));
-    const totalJDS = parseFloat((teachingWLU + ancillaryWLU + assignmentWLU).toFixed(2));
-
-    // 4. WLU Classification Thresholds
-    let status = 'OPTIMAL';
-    let statusClass = 'text-success';
-
-    if (totalJDS > 75) {
-        status = 'OVERLOAD';
-        statusClass = 'text-danger';
-    } else if (totalJDS >= 66) {
-        status = 'MAXIMIZED';
-        statusClass = 'text-warning';
-    } else if (totalJDS >= 54) {
-        status = 'HIGH';
-        statusClass = 'text-warning';
-    } else if (totalJDS >= 36) {
-        status = 'OPTIMAL';
-        statusClass = 'text-success';
-    } else {
-        status = 'UNDERLOAD';
-        statusClass = 'text-info';
-    }
-
-    return {
-        teachingHours,
-        ancillaryHours,
-        assignmentHours,
-        totalHours,
-        teachingWLU,
-        ancillaryWLU,
-        assignmentWLU,
-        totalJDS,
-        status,
-        statusClass
-    };
-}*/

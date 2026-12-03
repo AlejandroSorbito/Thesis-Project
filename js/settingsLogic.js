@@ -1,11 +1,9 @@
-/* ==========================================================================
-   1. Role-Aware Dynamic Navigation Routing (Bulletproof Back Button)
-   ========================================================================== */
+// Role-aware navigation
 function initRoleRouting() {
     const params = new URLSearchParams(window.location.search);
     let origin = params.get('origin');
 
-    // 1. Resolve role from query param, sessionStorage, or referrer
+    // Resolve role from query param, sessionStorage, or referrer
     if (!origin) {
         origin = sessionStorage.getItem('kandili_user_role');
     }
@@ -22,7 +20,7 @@ function initRoleRouting() {
 
     sessionStorage.setItem('kandili_user_role', origin);
 
-    // 2. Adjust dashboard destination
+    // Adjust dashboard destination
     const dashboardLink = document.getElementById('navDashboardLink');
     if (dashboardLink) {
         if (origin === 'admin') {
@@ -68,7 +66,7 @@ function initRoleRouting() {
         }
     });
 
-    // 3. Fail-safe Back Button click handler
+    // Back button click handler
     const backBtn = document.getElementById('navBackBtn');
     if (backBtn) {
         backBtn.removeAttribute('onclick');
@@ -87,7 +85,7 @@ function initRoleRouting() {
         });
     }
 
-    // 4. Refresh button handler
+    // Refresh button handler
     const refreshBtn = document.getElementById('navRefreshBtn');
     if (refreshBtn) {
         refreshBtn.removeAttribute('onclick');
@@ -98,9 +96,7 @@ function initRoleRouting() {
     }
 }
 
-/* ==========================================================================
-   6. Account Profile Details (Added Admin Scope)
-   ========================================================================== */
+// Account Profile Details (Added Admin Scope)
 function loadProfileIdent() {
     const origin = sessionStorage.getItem('kandili_user_role') || 'teacher';
     const emailElem = document.getElementById('accountEmail');

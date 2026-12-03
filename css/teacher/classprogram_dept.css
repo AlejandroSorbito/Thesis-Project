@@ -1,7 +1,4 @@
-/* ==========================================================================
-   Kandili Workspace • Class Program & Timetable Stylesheet
-   Compatible with eSF7 Self-Contained and Departmental Models
-   ========================================================================== */
+/* Kandili Workspace • Class Program & Timetable Stylesheet Compatible with eSF7 Self-Contained and Departmental Models */
 
 /* Main Layout Wrapper */
 .program-container {
@@ -147,9 +144,7 @@
     margin-top: 0.25rem;
 }
 
-/* ==========================================================================
-   Official Print Mode Styles (A4 Landscape Form)
-   ========================================================================== */
+/* Official Print Mode Styles (A4 Landscape Form) */
 @media print {
     @page {
         size: A4 landscape;

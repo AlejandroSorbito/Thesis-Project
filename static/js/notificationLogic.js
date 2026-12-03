@@ -1,5 +1,3 @@
-// static/notificationLogic.js
-
 document.addEventListener('DOMContentLoaded', async () => {
     updateSidebarDashboardLink();
     await loadNotifications();

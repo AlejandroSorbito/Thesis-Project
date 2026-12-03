@@ -1,4 +1,4 @@
-// static/burnoutCategoryList.js - Renders Dynamic Burnout Roster Tables
+// Burnout roster tables for the low/moderate/high burnout pages.
 
 document.addEventListener('DOMContentLoaded', () => {
     loadBurnoutCategoryTable();

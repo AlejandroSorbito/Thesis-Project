@@ -1,16 +1,14 @@
-// static/adminDashboard.js
-
 document.addEventListener('DOMContentLoaded', async () => {
-    // 0. Load Logged-In Admin Name into Welcome Banner
+    // Load Logged-In Admin Name into Welcome Banner
     await loadAdminWelcomeProfile();
 
-    // 1. Initial Load: Faculty Directory
+    // Initial Load: Faculty Directory
     await loadFacultyDirectory();
     
-    // 2. Initial Load: Phase 4 Admin Dynamic Charts
+    // Initial Load: Phase 4 Admin Dynamic Charts
     await loadAdminCharts();
     
-    // 3. Setup Refresh Button
+    // Setup Refresh Button
     const refreshBtn = document.querySelector('.theme-nav__refresh');
     if (refreshBtn) {
         refreshBtn.addEventListener('click', async () => {
@@ -21,16 +19,16 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     }
 
-    // 4. Setup Drawer Open/Close via body listener
+    // Setup Drawer Open/Close via body listener
     setupDrawerToggle();
 
-    // 5. Auto-generate teacher code when drawer opens
+    // Auto-generate teacher code when drawer opens
     setupTeacherCodeGeneration();
 
-    // 6. Setup Password Generate button
+    // Setup Password Generate button
     setupPasswordGenerator();
 
-    // 7. Setup Add Teacher Drawer Form Submission
+    // Setup Add Teacher Drawer Form Submission
     setupAddTeacherForm();
 });
 
@@ -59,9 +57,7 @@ async function loadAdminWelcomeProfile() {
     }
 }
 
-/* ============================================================
-   DRAWER TOGGLE (Open / Close)
-   ============================================================ */
+// DRAWER TOGGLE (Open / Close)
 function setupDrawerToggle() {
     const teacherDrawer = document.getElementById('teacherDrawer');
     const openTeacherButtons = document.querySelectorAll('.open-teacher-drawer, .btn-add-teacher');
@@ -97,9 +93,7 @@ function setupDrawerToggle() {
     });
 }
 
-/* ============================================================
-   TEACHER CODE AUTO-GENERATION
-   ============================================================ */
+// TEACHER CODE AUTO-GENERATION
 function setupTeacherCodeGeneration() {
     const generateCodeBtn = document.getElementById('generateTeacherCodeBtn');
     if (generateCodeBtn) {
@@ -162,9 +156,7 @@ async function generateTeacherCode() {
     }
 }
 
-/* ============================================================
-   PASSWORD GENERATOR
-   ============================================================ */
+// PASSWORD GENERATOR
 function setupPasswordGenerator() {
     const generateBtn = document.getElementById('generatePasswordBtn');
     if (!generateBtn) return;
@@ -209,9 +201,7 @@ function generateSecurePassword() {
     return combined.join('');
 }
 
-/* ============================================================
-   FACULTY DIRECTORY & WORKLOAD LOADING
-   ============================================================ */
+// FACULTY DIRECTORY & WORKLOAD LOADING
 async function loadFacultyDirectory() {
     try {
         const { data: profiles, error: profileError } = await window.supabaseClient
@@ -332,9 +322,7 @@ function updateRiskCards(underload, optimal, maximized, overload) {
     if (overloadEl) overloadEl.innerText = overload;
 }
 
-/* ============================================================
-   PHASE 4: LIVE CHART.JS DATA BINDING
-   ============================================================ */
+// PHASE 4: LIVE CHART.JS DATA BINDING
 let adminTrendChartInstance = null;
 let adminDistChartInstance = null;
 
@@ -378,7 +366,7 @@ async function renderAdminBurnoutTrendChart() {
         const labels = Object.keys(monthlyGroups);
         const dataValues = labels.map(m => Math.round(monthlyGroups[m].sum / monthlyGroups[m].count));
 
-        // 💡 SAFELY DESTROY ANY EXISTING CHART INSTANCE ON THIS CANVAS
+        // Chart.js throws if a canvas is reused without destroying the old chart
         const existingChart = Chart.getChart(trendCtx);
         if (existingChart) {
             existingChart.destroy();
@@ -417,7 +405,7 @@ async function renderAdminBurnoutTrendChart() {
     }
 }
 
-// 2. Doughnut Chart: Live Workload Ratios
+// Doughnut Chart: Live Workload Ratios
 async function renderAdminLoadDistributionChart() {
     const distCtx = document.getElementById('loadDistributionChart');
     if (!distCtx) return;
@@ -437,7 +425,7 @@ async function renderAdminLoadDistributionChart() {
         const ancillaryPercent = Math.round((totalAncillaryHrs / calculatedTotal) * 100) || 25;
         const advisingPercent = Math.max(0, 100 - teachingPercent - ancillaryPercent);
 
-        // 💡 SAFELY DESTROY ANY EXISTING CHART INSTANCE ON THIS CANVAS
+        // Chart.js throws if a canvas is reused without destroying the old chart
         const existingChart = Chart.getChart(distCtx);
         if (existingChart) {
             existingChart.destroy();
@@ -475,9 +463,7 @@ async function renderAdminLoadDistributionChart() {
         console.error("Failed to render load distribution chart:", err);
     }
 }
-/* ============================================================
-   ADD TEACHER FORM SUBMISSION
-   ============================================================ */
+// ADD TEACHER FORM SUBMISSION
 function setupAddTeacherForm() {
     const createAccountBtn = document.getElementById('createTeacherAccountBtn');
     if (!createAccountBtn) return;

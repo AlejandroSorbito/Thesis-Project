@@ -1,6 +1,4 @@
-/* ==========================================================================
-   WORKLOAD QUANTIFICATION REPORT STYLES
-   ========================================================================== */
+/* WORKLOAD QUANTIFICATION REPORT STYLES */
 
 /* Enable global scrolling on standalone report pages */
 html,
@@ -321,9 +319,7 @@ body.report-view-body {
     margin: 0.2rem 0 0 0;
 }
 
-/* ==========================================================================
-   PRINT STYLESHEET
-   ========================================================================== */
+/* PRINT STYLESHEET */
 @media print {
     body {
         background: #ffffff !important;

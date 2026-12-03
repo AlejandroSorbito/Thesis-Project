@@ -1,6 +1,4 @@
-/* ==========================================================================
-   GLOBAL DESIGN TOKENS & RESET
-   ========================================================================== */
+/* GLOBAL DESIGN TOKENS & RESET */
 :root {
     --deped-blue: #0038A8;
     --deped-blue-hover: #002266;
@@ -43,9 +41,7 @@ button:active {
     transform: scale(0.98);
 }
 
-/* ==========================================================================
-   APP SHELL & OFF-CANVAS COLLAPSIBLE SIDEBAR
-   ========================================================================== */
+/* APP SHELL & OFF-CANVAS COLLAPSIBLE SIDEBAR */
 .app-shell {
     display: flex;
     width: 100vw;
@@ -69,7 +65,7 @@ button:active {
     z-index: 2000;
     border-right: 1px solid rgba(255, 255, 255, 0.1);
     box-shadow: 4px 0 25px rgba(0, 0, 0, 0.35);
-    transform: translateX(-100%); /* HIDDEN BY DEFAULT */
+    transform: translateX(-100%); /* hidden until opened */
     transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
     box-sizing: border-box;
     flex-shrink: 0;
@@ -206,9 +202,7 @@ button:active {
     opacity: 1 !important;
 }
 
-/* ==========================================================================
-   TOP NAVIGATION HEADER
-   ========================================================================== */
+/* TOP NAVIGATION HEADER */
 .theme-nav {
     position: sticky;
     top: 0;
@@ -283,9 +277,7 @@ button:active {
     background: rgba(255, 255, 255, 0.28);
 }
 
-/* ==========================================================================
-   GLASSMORPHIC BACK BUTTON & ROLE SWITCHER
-   ========================================================================== */
+/* GLASSMORPHIC BACK BUTTON & ROLE SWITCHER */
 .nav-back-pill {
     display: inline-flex;
     align-items: center;
@@ -386,9 +378,7 @@ button:active {
     transform: translateY(0);
 }
 
-/* ==========================================================================
-   BUTTONS
-   ========================================================================== */
+/* BUTTONS */
 .btn-primary {
     background: var(--deped-blue);
     color: #ffffff;
@@ -446,9 +436,7 @@ button:active {
     background: var(--deped-blue-hover);
 }
 
-/* ==========================================================================
-   GLOBAL MODALS
-   ========================================================================== */
+/* GLOBAL MODALS */
 .modal-overlay {
     position: fixed;
     top: 0;
@@ -536,9 +524,7 @@ button:active {
     background: #f8fafc;
 }
 
-/* ==========================================================================
-   GLOBAL FORMS & SEARCHABLE SELECT
-   ========================================================================== */
+/* GLOBAL FORMS & SEARCHABLE SELECT */
 .form-group {
     margin-bottom: 1.15rem;
     display: flex;
@@ -637,9 +623,7 @@ input:focus, select:focus, textarea:focus {
     font-weight: 600;
 }
 
-/* ==========================================================================
-   UNIFIED SLEEK FOOTER
-   ========================================================================== */
+/* UNIFIED SLEEK FOOTER */
 .app-dashboard-footer {
     display: flex;
     justify-content: space-between;
@@ -692,9 +676,7 @@ input:focus, select:focus, textarea:focus {
     }
 }
 
-/* ==========================================================================
-   SIDEBAR TOGGLE FORCED OVERRIDE
-   ========================================================================== */
+/* SIDEBAR TOGGLE FORCED OVERRIDE */
 .app-shell .app-sidebar {
     position: fixed !important;
     top: 0 !important;

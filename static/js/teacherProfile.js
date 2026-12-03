@@ -1,8 +1,6 @@
-// static/teacherProfile.js
-
 document.addEventListener('DOMContentLoaded', async () => {
     
-    // 1. Authenticate and get User Info
+    // Authenticate and get User Info
     const { data: { session }, error: sessionError } = await window.supabaseClient.auth.getSession();
     if (sessionError) {
         console.error('Unable to verify the profile session:', sessionError);
@@ -14,7 +12,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const userEmail = session.user.email;
 
     document.getElementById('display-email').innerText = userEmail || 'Not set';
-    // 2. Fetch Profile Data from Database
+    // Fetch Profile Data from Database
     async function loadProfile() {
         const { data: profile, error } = await window.supabaseClient
             .from('profiles')
@@ -108,7 +106,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Run immediately on page load
     await loadProfile();
 
-    // 3. Toggle the Edit Form
+    // Toggle the Edit Form
     const editBtn = document.getElementById('edit-profile-btn');
     const cancelBtn = document.getElementById('cancel-edit-btn');
     const editSection = document.getElementById('edit-profile-section');
@@ -129,7 +127,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         openEditSection();
     }
 
-    // 4. Handle Form Submission
+    // Handle Form Submission
     const editForm = document.getElementById('editProfileForm');
     
     editForm.addEventListener('submit', async (e) => {
@@ -179,7 +177,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     });
 
-    // 5. Photo Picker & Upload Operations
+    // Photo Picker & Upload Operations
     const photoInput = document.getElementById('avatarFileInput');
     const updatePhotoBtn = document.getElementById('updatePhotoBtn');
     const imageDisplay = document.getElementById('profileImageDisplay');

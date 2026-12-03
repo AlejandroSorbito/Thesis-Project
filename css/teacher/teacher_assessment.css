@@ -1,6 +1,4 @@
-/* ==========================================================================
-   TEACHER BURNOUT ASSESSMENT (MBI-ES) STYLES
-   ========================================================================== */
+/* TEACHER BURNOUT ASSESSMENT (MBI-ES) STYLES */
 
 .assessment-dashboard-canvas {
     padding-top: 1.5rem;
@@ -16,7 +14,7 @@
     gap: 1.75rem;
 }
 
-/* 1. Header Banner */
+/* Header Banner */
 .assessment-header-card {
     position: relative;
     padding: 2.25rem 2.5rem;
@@ -67,7 +65,7 @@
     margin: 0;
 }
 
-/* 2. Instructions Card */
+/* Instructions Card */
 .instructions-card {
     background: #ffffff;
     border: 1px solid #bae6fd;
@@ -197,7 +195,7 @@
     color: var(--deped-blue, #0038A8);
 }
 
-/* 3. Question Section Cards */
+/* Question Section Cards */
 .mbi-survey-form {
     display: flex;
     flex-direction: column;
@@ -262,7 +260,7 @@
     line-height: 1.5;
 }
 
-/* 4. Custom Responsive Option Pills */
+/* Custom Responsive Option Pills */
 .options-grid {
     display: flex;
     flex-wrap: wrap;
@@ -319,7 +317,7 @@
     outline-offset: 2px;
 }
 
-/* 5. Form Actions */
+/* Form Actions */
 .assessment-form-actions {
     display: flex;
     gap: 1rem;
@@ -350,7 +348,7 @@
 .text-amber { color: var(--warning-amber, #f59e0b); }
 .text-green { color: var(--safe-green, #059669); }
 
-/* 6. Responsive */
+/* Responsive */
 @media (max-width: 768px) {
     .assessment-header-card {
         padding: 1.5rem;
