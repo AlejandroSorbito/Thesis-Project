@@ -146,17 +146,8 @@ function initAdjustmentModal() {
     }
 }
 
-// Navigation & Logout Handlers
+// Navigation handlers
 function initNavigationAndLogout() {
-    document.getElementById('sidebarLogoutBtn')?.addEventListener('click', (e) => {
-    e.preventDefault();
-    if (typeof kandiliLogout === 'function') {
-        kandiliLogout();
-    } else {
-        window.location.href = '/kandili/general/login.html';
-    }
-});
-
     document.getElementById('takeAssessmentBtn')?.addEventListener('click', () => {
         window.location.href = 'burnout-risk_assessment.html';
     });

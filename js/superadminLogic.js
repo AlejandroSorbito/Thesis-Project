@@ -113,15 +113,6 @@ function initAdminHeader() {
     document.getElementById('navRefreshBtn')?.addEventListener('click', () => {
         window.location.reload();
     });
-
-    document.getElementById('sidebarLogoutBtn')?.addEventListener('click', (e) => {
-        e.preventDefault();
-        if (typeof kandiliLogout === 'function') {
-            kandiliLogout();
-        } else if (confirm('Log out of the Superadmin Console?')) {
-            window.location.href = '../login.html';
-        }
-    });
 }
 
 // School node filter and registry

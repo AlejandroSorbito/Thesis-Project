@@ -1,9 +1,4 @@
 document.addEventListener('DOMContentLoaded', () => {
-    // Auth Guard Verification
-    if (typeof checkAuthAndRole === 'function') {
-        checkAuthAndRole('teacher');
-    }
-
     const form = document.getElementById('mbiForm');
     if (form) {
         form.addEventListener('submit', handleAssessmentSubmit);

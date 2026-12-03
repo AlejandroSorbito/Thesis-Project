@@ -217,11 +217,5 @@ function initWorkloadDirectoryFilters() {
     if (searchInput) searchInput.addEventListener('input', applyFilter);
     if (statusSelect) statusSelect.addEventListener('change', applyFilter);
 
-    // Wire logout button cleanly
-    document.getElementById('sidebarLogoutBtn')?.addEventListener('click', (e) => {
-        e.preventDefault();
-        if (typeof kandiliLogout === 'function') kandiliLogout();
-    });
-
     applyFilter();
 }

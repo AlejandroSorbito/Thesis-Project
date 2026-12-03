@@ -1,11 +1,6 @@
 let trendChartInstance = null;
 
 document.addEventListener('DOMContentLoaded', async () => {
-    // Auth Check
-    if (typeof checkAuthAndRole === 'function') {
-        checkAuthAndRole('teacher');
-    }
-
     // Fetch real assessment data
     await loadTeacherAnalytics();
 });

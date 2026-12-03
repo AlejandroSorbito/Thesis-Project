@@ -468,17 +468,5 @@
     <script src="../../static/js/authGuard.js" data-allowed-roles="teacher"></script>
     <script src="../../static/js/logout.js"></script>
     <script src="../../static/js/teacherAssessment.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            document.getElementById('sidebarLogoutBtn')?.addEventListener('click', (e) => {
-                e.preventDefault();
-                if (typeof kandiliLogout === 'function') {
-                    kandiliLogout();
-                } else if (confirm("Are you sure you want to log out?")) {
-                    window.location.href = "../login.html";
-                }
-            });
-        });
-    </script>
 </body>
 </html>

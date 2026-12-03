@@ -2,7 +2,6 @@
 
 document.addEventListener('DOMContentLoaded', () => {
     initRoleRouting();
-    initLogoutHandler();
     initHistoryFilters();
 });
 
@@ -74,18 +73,6 @@ function initRoleRouting() {
             window.location.href = targetDashboard;
         });
     }
-}
-
-// Authentication & Logout
-function initLogoutHandler() {
-    document.getElementById('sidebarLogoutBtn')?.addEventListener('click', (e) => {
-        e.preventDefault();
-        if (typeof kandiliLogout === 'function') {
-            kandiliLogout();
-        } else if (confirm("Are you sure you want to log out?")) {
-            window.location.href = "../login.html";
-        }
-    });
 }
 
 // Search & Activity Ledger Filters
