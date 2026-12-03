@@ -25,7 +25,7 @@
         <!-- SIDEBAR NAVIGATION -->
         <aside class="app-sidebar no-print" id="appSidebar">
             <div class="app-sidebar-brand">
-                <span class="brand-icon">🏫</span>
+                <span class="brand-icon"><i class="fas fa-school"></i></span>
                 <span class="brand-text">Kandili Workspace</span>
             </div>
             <nav class="app-sidebar-nav" id="dynamicSidebarNav">
@@ -98,10 +98,10 @@
                 <div class="message-welcome-card">
                     <div class="welcome-text">
                         <h2><i class="fas fa-comments text-blue"></i> Messages Center</h2>
-                        <p>Keep communication flowing between teachers, department heads, and school leadership.[cite: 17]</p>
+                        <p>Keep communication flowing between teachers, department heads, and school leadership.</p>
                     </div>
                     <div class="message-stats-pill">
-                        <i class="fas fa-shield-halved"></i> Internal DepEd Network[cite: 17]
+                        <i class="fas fa-shield-halved"></i> Internal DepEd Network
                     </div>
                 </div>
 
@@ -117,7 +117,7 @@
                                     <span id="inboxTabBadge" class="tab-counter-badge">0</span>
                                 </button>
                                 <button id="tabSentBtn" class="tab-btn" type="button">
-                                    <i class="fas fa-paper-plane"></i> Sent[cite: 17]
+                                    <i class="fas fa-paper-plane"></i> Sent
                                 </button>
                             </div>
                             <button class="btn-refresh-sm" id="refreshMessagesBtn" type="button" title="Reload messages">
@@ -129,7 +129,7 @@
                             <div class="message-list" id="messageListContainer">
                                 <div class="message-empty-placeholder">
                                     <i class="fas fa-spinner fa-spin"></i>
-                                    <p>Loading messages...[cite: 17]</p>
+                                    <p>Loading messages...</p>
                                 </div>
                             </div>
                         </div>
@@ -139,18 +139,14 @@
                     <section class="card message-card">
                         <div class="compose-header">
                             <h3><i class="fas fa-pen-to-square text-blue"></i> Compose Message</h3>
-                            <span class="badge-role-tag">Official Channel[cite: 17]</span>
+                            <span class="badge-role-tag">Official Channel</span>
                         </div>
 
                         <form class="message-form" id="composeMessageForm">
                             <div class="form-group">
                                 <label for="recipient">To (Recipient)</label>
                                 <select id="recipient" class="form-control" required>
-                                    <option value="">-- Select Recipient --[cite: 17]</option>
-                                    <option value="principal">School Head (Principal Mylene Panaguiton)[cite: 17]</option>
-                                    <option value="dept_ap">Araling Panlipunan Coordinator[cite: 17]</option>
-                                    <option value="dept_sci">Science Coordinator[cite: 17]</option>
-                                    <option value="all_faculty">All Faculty Broadcast[cite: 17]</option>
+                                    <option value="">-- Select Recipient --</option>
                                 </select>
                             </div>
 
@@ -167,7 +163,7 @@
                             <div class="compose-actions">
                                 <button type="reset" class="btn-outline">Clear</button>
                                 <button type="submit" class="btn-primary">
-                                    <i class="fas fa-paper-plane"></i> Send Message[cite: 17]
+                                    <i class="fas fa-paper-plane"></i> Send Message
                                 </button>
                             </div>
                         </form>
@@ -185,14 +181,14 @@
                         <div class="modal-body message-modal-content">
                             <div class="modal-meta-bar">
                                 <div>
-                                    <div id="modalSender" class="modal-sender-title">From: Principal[cite: 17]</div>
-                                    <div id="modalRole" class="modal-role-subtitle">School Leadership[cite: 17]</div>
+                                    <div id="modalSender" class="modal-sender-title">From: Principal</div>
+                                    <div id="modalRole" class="modal-role-subtitle">School Leadership</div>
                                 </div>
-                                <div id="modalTime" class="modal-time-stamp">Time[cite: 17]</div>
+                                <div id="modalTime" class="modal-time-stamp">Time</div>
                             </div>
                             <div id="modalSubject" class="modal-subject-preview"></div>
                             <div id="modalBody" class="modal-body-text">
-                                Message content...[cite: 17]
+                                Message content...
                             </div>
                             <div class="modal-actions">
                                 <button type="button" class="btn-outline" id="closeModalBtn">Close</button>
@@ -206,15 +202,7 @@
             <!-- FOOTER -->
             <footer class="app-dashboard-footer no-print">
                 <div class="footer-block">
-                    <span>&copy; 2026 <strong>Kandili Workspace</strong> &bull; Secure Messaging Node[cite: 17]</span>
-                </div>
-                <div class="footer-block">
-                    <span class="compliance-badge">
-                        <i class="fas fa-shield-check"></i> End-to-End Logged &bull; DepEd R.A. 10173[cite: 17]
-                    </span>
-                </div>
-                <div class="footer-block text-right">
-                    <span class="version-label">Comm Hub v2.1.0[cite: 17]</span>
+                    <span>&copy; 2026 <strong>Kandili Workspace</strong></span>
                 </div>
             </footer>
         </div>

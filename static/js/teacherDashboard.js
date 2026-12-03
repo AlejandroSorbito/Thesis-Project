@@ -46,7 +46,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 const welcomeHeading = document.getElementById('dashboardWelcomeHeading') || document.querySelector('.welcome-header h1');
                 if (welcomeHeading) {
                     const fullName = `${profile.first_name || ''} ${profile.last_name || ''}`.trim();
-                    welcomeHeading.textContent = fullName ? `👋 Welcome back, ${fullName}` : '👋 Welcome back';
+                    welcomeHeading.textContent = fullName ? `Welcome back, ${fullName}` : 'Welcome back';
                 }
                 const adviserEl = document.getElementById('dashAdviserVal');
                 if (adviserEl) {
@@ -1390,7 +1390,7 @@ async function initTeacherDashboard() {
             const welcomeText = document.getElementById('dashboardWelcomeHeading') || document.querySelector('.welcome-header h1');
             if (welcomeText) {
                 const fullName = `${profile.first_name || ''} ${profile.last_name || ''}`.trim();
-                welcomeText.textContent = fullName ? `👋 Welcome back, ${fullName}` : '👋 Welcome back';
+                welcomeText.textContent = fullName ? `Welcome back, ${fullName}` : 'Welcome back';
             }
         }
 
