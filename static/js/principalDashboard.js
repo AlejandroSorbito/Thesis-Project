@@ -136,9 +136,7 @@ async function loadPrincipalDashboardData() {
 
         const processedTeachers = teachers.map((teacher, index) => {
             // Use unified window engine if available, or compute fallback inline
-            const wlu = (typeof window.calculateWLUDetails === 'function') 
-                ? window.calculateWLUDetails(teacher) 
-                : computeFallbackWLU(teacher);
+            const wlu = window.calculateWLUDetails(teacher);
 
             totalSchoolTeachingHrs += (wlu.teachingHours || 0);
             totalSchoolAncillaryHrs += (wlu.ancillaryHours || 0) + (wlu.assignmentHours || 0);
@@ -220,41 +218,6 @@ async function loadPrincipalDashboardData() {
     } catch (err) {
         console.error("Failed to render principal workspace:", err);
     }
-}
-
-function computeFallbackWLU(teacher) {
-    const teachingMins = teacher.teaching_loads?.reduce((sum, item) => sum + (item.minutes_per_week || 0), 0) || 0;
-    const teachingHrs = teachingMins / 60;
-    const teachingWLU = teachingHrs * 1.0;
-
-    let ancillaryHrs = 0;
-    let assignmentHrs = 0;
-    let ancillaryWLU = 0;
-    let assignmentWLU = 0;
-
-    teacher.ancillary_duties?.forEach(duty => {
-        const hrs = parseFloat(duty.hours_per_week || duty.hours || 0);
-        const name = (duty.duty_name || duty.duty_title || duty.name || duty.title || '').toLowerCase();
-        if (name.includes('coordinator') || name.includes('chair') || name.includes('paper') || name.includes('sdrrm')) {
-            assignmentHrs += hrs;
-            assignmentWLU += hrs * 2.0;
-        } else {
-            ancillaryHrs += hrs;
-            ancillaryWLU += hrs * 1.5;
-        }
-    });
-
-    const totalJDS = parseFloat((teachingWLU + ancillaryWLU + assignmentWLU).toFixed(2));
-    const totalHours = parseFloat((teachingHrs + ancillaryHrs + assignmentHrs).toFixed(1));
-
-    let status = 'OPTIMAL';
-    if (totalJDS > 75) status = 'OVERLOAD';
-    else if (totalJDS >= 66) status = 'MAXIMIZED';
-    else if (totalJDS >= 54) status = 'HIGH';
-    else if (totalJDS >= 36) status = 'OPTIMAL';
-    else status = 'UNDERLOAD';
-
-    return { teachingHours: teachingHrs, ancillaryHours: ancillaryHrs, assignmentHours: assignmentHrs, totalHours, totalJDS, status };
 }
 
 function updatePrincipalSummaryCards(metrics) {
