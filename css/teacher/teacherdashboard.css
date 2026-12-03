@@ -339,6 +339,16 @@
 
 /* Footer */
 
+/* Previous class program uploads */
+.class-program-history > summary { cursor: pointer; list-style: none; margin-bottom: 0; }
+.class-program-history > summary::-webkit-details-marker { display: none; }
+.class-program-history[open] > summary { margin-bottom: 0.75rem; }
+.history-note { margin: 0 0 0.75rem; color: var(--text-muted); font-size: 0.85rem; }
+.history-empty { text-align: center; color: var(--text-muted); }
+.history-tag { padding: 0.1rem 0.45rem; border-radius: 999px; background: #f1f5f9; color: var(--text-muted); font-size: 0.72rem; font-weight: 600; }
+.history-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 0.4rem; }
+.btn-small { padding: 0.35rem 0.7rem; font-size: 0.8rem; text-decoration: none; }
+
 @media (max-width: 760px) {
     .upload-banner { align-items: stretch; }
     .upload-controls { width: 100%; }
@@ -370,6 +380,7 @@
     .print-report-header h1 { margin: 7pt 0 4pt; font-size: 15pt; }
     .print-report-period { font-weight: 700; }
     .print-generated { margin-top: 4pt; color: #475569; font-size: 8pt; }
+    .print-version-note { margin-top: 6pt; padding: 3pt 6pt; border: 1px solid #b45309; color: #92400e; font-size: 8pt; font-weight: 700; }
     .print-report-section { margin-top: 13pt; break-inside: avoid; }
     .print-report-section h2 { margin: 0 0 5pt; padding-bottom: 3pt; color: #1e3a8a; border-bottom: 1px solid #94a3b8; font-size: 10pt; }
     .print-report table { width: 100%; border-collapse: collapse; table-layout: fixed; }

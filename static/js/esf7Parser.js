@@ -72,35 +72,23 @@ async function parseAndUploadESF7(file, teacherId, schoolYear = '2026-2027') {
                     throw new Error('No workload rows were found. Existing records were not changed.');
                 }
 
+                // Save the current version first. This must run before the new
+                // spreadsheet is archived so the backup links to the old file.
+                const previous = await window.saveClassProgramSnapshot(teacherId, schoolYear, 'replaced');
+
                 const filePath = `${teacherId}/${Date.now()}_${file.name}`;
                 const { error: storageError } = await window.supabaseClient.storage
                     .from('esf7-files').upload(filePath, file);
                 if (storageError) console.error('Could not archive uploaded spreadsheet:', storageError);
 
                 // Replacement is deliberately scoped to this teacher and school year.
-                const { error: teachingDeleteError } = await window.supabaseClient
-                    .from('teaching_loads').delete().eq('teacher_id', teacherId).eq('school_year', schoolYear);
-                if (teachingDeleteError) throw teachingDeleteError;
-                const { error: ancillaryDeleteError } = await window.supabaseClient
-                    .from('ancillary_duties').delete().eq('teacher_id', teacherId).eq('school_year', schoolYear);
-                if (ancillaryDeleteError) throw ancillaryDeleteError;
-
-                // Insert into teaching_loads
-                if (teachingLoads.length > 0) {
-                    const { error: tErr } = await window.supabaseClient.from('teaching_loads').insert(teachingLoads);
-                    if (tErr) throw tErr;
-                }
-
-                // Insert into ancillary_duties
-                if (ancillaryDuties.length > 0) {
-                    const { error: aErr } = await window.supabaseClient.from('ancillary_duties').insert(ancillaryDuties);
-                    if (aErr) throw aErr;
-                }
+                await window.replaceWorkloadRecords(teacherId, schoolYear, teachingLoads, ancillaryDuties, previous);
 
                 resolve({
                     success: true,
                     teachingCount: teachingLoads.length,
                     ancillaryCount: ancillaryDuties.length,
+                    snapshotSaved: Boolean(previous),
                     storageWarning: storageError?.message || null
                 });
 

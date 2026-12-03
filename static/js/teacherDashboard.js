@@ -156,6 +156,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     await loadWorkload();
     setupClassProgramUpload(userId);
+    loadClassProgramHistory(userId);
     loadLatestBurnoutAssessment(userId);
     setupPrintReport(userId);
     setupGradeUpload();
@@ -251,7 +252,7 @@ function setupClassProgramUpload(userId) {
             if (ancillaryCountResult.error) throw ancillaryCountResult.error;
 
             if ((teachingCountResult.count > 0 || ancillaryCountResult.count > 0) && !window.confirm(
-                `A class program already exists for SY ${schoolYear}. Re-uploading will replace this school year's workload records. Records from other school years are not changed. The current schema does not separate records by trimester. Continue?`
+                `A class program already exists for SY ${schoolYear}. Uploading will replace this school year's workload records. The current version will be saved under Previous uploads, where you can print or restore it. Records from other school years are not changed. Continue?`
             )) {
                 resetButtonState();
                 return;
@@ -278,7 +279,8 @@ function setupClassProgramUpload(userId) {
             const archiveNotice = result.storageWarning
                 ? `\nThe workload was imported, but the spreadsheet could not be archived: ${result.storageWarning}`
                 : '';
-            alert(`Class program updated for SY ${schoolYear}: ${result.teachingCount} teaching loads and ${result.ancillaryCount} ancillary duties imported.${archiveNotice}`);
+            const historyNotice = result.snapshotSaved ? '\nYour previous version was saved under Previous uploads.' : '';
+            alert(`Class program updated for SY ${schoolYear}: ${result.teachingCount} teaching loads and ${result.ancillaryCount} ancillary duties imported.${historyNotice}${archiveNotice}`);
             setTimeout(() => window.location.reload(), 900);
 
         } catch (err) {
@@ -287,6 +289,127 @@ function setupClassProgramUpload(userId) {
             alert(`Could not upload "${selectedFile.name}": ${err.message || err}`);
         }
     });
+}
+
+// Previous uploads: versions saved before a class program was replaced.
+// Only the signed-in teacher can read their own rows (enforced in Supabase).
+async function loadClassProgramHistory(userId) {
+    const tableBody = document.getElementById('classProgramHistoryRows');
+    const countEl = document.getElementById('classProgramHistoryCount');
+    if (!tableBody) return;
+
+    const showMessage = (text) => {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 4;
+        td.className = 'history-empty';
+        td.textContent = text;
+        tr.appendChild(td);
+        tableBody.replaceChildren(tr);
+    };
+
+    const { data: rows, error } = await window.supabaseClient
+        .from('class_program_history')
+        .select('*')
+        .eq('teacher_id', userId)
+        .order('saved_at', { ascending: false })
+        .limit(20);
+
+    if (error) {
+        console.error('Could not load class program history:', error);
+        showMessage('Previous uploads are unavailable right now.');
+        return;
+    }
+    if (countEl) countEl.textContent = rows.length ? `(${rows.length})` : '';
+    if (!rows.length) {
+        showMessage('No previous uploads yet. When you upload a new class program, the current one is saved here.');
+        return;
+    }
+
+    const formatDate = (value) => new Date(value).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+    tableBody.replaceChildren();
+
+    for (const row of rows) {
+        const teachingCount = row.teaching_loads?.length || 0;
+        const dutyCount = row.ancillary_duties?.length || 0;
+        const tr = document.createElement('tr');
+
+        const savedCell = document.createElement('td');
+        savedCell.textContent = formatDate(row.saved_at);
+        if (row.reason === 'restore') {
+            const tag = document.createElement('span');
+            tag.className = 'history-tag';
+            tag.textContent = 'before restore';
+            savedCell.append(' ', tag);
+        }
+
+        const yearCell = document.createElement('td');
+        yearCell.textContent = row.school_year;
+
+        const contentsCell = document.createElement('td');
+        contentsCell.textContent = `${teachingCount} teaching load${teachingCount === 1 ? '' : 's'} · ${dutyCount} dut${dutyCount === 1 ? 'y' : 'ies'}`;
+
+        const actionsCell = document.createElement('td');
+        actionsCell.className = 'history-actions';
+
+        if (row.source_file_path) {
+            const { data: signed } = await window.supabaseClient.storage
+                .from('esf7-files')
+                .createSignedUrl(row.source_file_path, 300, { download: true });
+            if (signed?.signedUrl) {
+                const link = document.createElement('a');
+                link.className = 'btn-outline btn-small';
+                link.href = signed.signedUrl;
+                link.innerHTML = '<i class="fas fa-download"></i> Spreadsheet';
+                actionsCell.appendChild(link);
+            }
+        }
+
+        const printBtn = document.createElement('button');
+        printBtn.type = 'button';
+        printBtn.className = 'btn-outline btn-small';
+        printBtn.innerHTML = '<i class="fas fa-print"></i> Print';
+        printBtn.addEventListener('click', async () => {
+            printBtn.disabled = true;
+            try {
+                await printWorkloadReport(userId, {
+                    teachingLoads: row.teaching_loads || [],
+                    ancillaryDuties: row.ancillary_duties || [],
+                    schoolYear: row.school_year,
+                    versionNote: `Archived class program, saved on ${formatDate(row.saved_at)}. Burnout scores are from the latest assessment.`
+                });
+            } catch (err) {
+                console.error('Could not print saved class program:', err);
+                alert(`Could not print this version: ${err.message || err}`);
+            } finally {
+                printBtn.disabled = false;
+            }
+        });
+
+        const restoreBtn = document.createElement('button');
+        restoreBtn.type = 'button';
+        restoreBtn.className = 'btn-primary btn-small';
+        restoreBtn.innerHTML = '<i class="fas fa-rotate-left"></i> Restore';
+        restoreBtn.addEventListener('click', async () => {
+            if (!window.confirm(`Restore the class program saved on ${formatDate(row.saved_at)} for SY ${row.school_year}? Your current version will be saved under Previous uploads first.`)) {
+                return;
+            }
+            restoreBtn.disabled = true;
+            try {
+                await window.restoreClassProgram(row);
+                alert('Class program restored. Your previous version was saved under Previous uploads.');
+                window.location.reload();
+            } catch (err) {
+                console.error('Could not restore class program:', err);
+                alert(`Could not restore this version: ${err.message || err}`);
+                restoreBtn.disabled = false;
+            }
+        });
+
+        actionsCell.append(printBtn, restoreBtn);
+        tr.append(savedCell, yearCell, contentsCell, actionsCell);
+        tableBody.appendChild(tr);
+    }
 }
 
 function getActiveSchoolYear() {
@@ -1352,74 +1475,18 @@ function setupPrintReport(userId) {
         button.disabled = true;
         try {
             const schoolYear = getActiveSchoolYear();
-            const [profileResult, teachingResult, ancillaryResult, assessmentResult] = await Promise.all([
-                window.supabaseClient.from('profiles').select('*').eq('id', userId).single(),
+            const [teachingResult, ancillaryResult] = await Promise.all([
                 window.supabaseClient.from('teaching_loads').select('*').eq('teacher_id', userId).eq('school_year', schoolYear),
-                window.supabaseClient.from('ancillary_duties').select('*').eq('teacher_id', userId).eq('school_year', schoolYear),
-                window.supabaseClient.from('burnout_assessments').select('*').eq('teacher_id', userId).order('created_at', { ascending: false }).limit(1)
+                window.supabaseClient.from('ancillary_duties').select('*').eq('teacher_id', userId).eq('school_year', schoolYear)
             ]);
+            const error = teachingResult.error || ancillaryResult.error;
+            if (error) throw error;
 
-            const errors = [profileResult.error, teachingResult.error, ancillaryResult.error, assessmentResult.error].filter(Boolean);
-            if (errors.length) throw errors[0];
-
-            const profile = profileResult.data || {};
-            const teachingLoads = teachingResult.data || [];
-            const ancillaryDuties = ancillaryResult.data || [];
-            const assessment = assessmentResult.data?.[0] || null;
-            const workload = window.calculateWLUDetails
-                ? window.calculateWLUDetails({ teaching_loads: teachingLoads, ancillary_duties: ancillaryDuties })
-                : {
-                    teachingHours: teachingLoads.reduce((sum, load) => sum + (Number(load.minutes_per_week) || 0) / 60, 0),
-                    ancillaryHours: ancillaryDuties.reduce((sum, duty) => sum + (Number(duty.hours_per_week) || 0), 0),
-                    assignmentHours: 0,
-                    totalHours: 0,
-                    totalJDS: 0,
-                    status: 'Not available'
-                };
-            const fullName = [profile.first_name, profile.middle_name, profile.last_name].filter(Boolean).join(' ') || 'Not available';
-            const school = profile.school || profile.assigned_institution || 'Not set';
-            const riskLevel = assessment
-                ? (Number(assessment.risk_index) > 70 ? 'High' : Number(assessment.risk_index) >= 50 ? 'Moderate' : 'Low')
-                : 'Not assessed';
-            const setText = (id, value) => {
-                const element = document.getElementById(id);
-                if (element) element.textContent = value == null || value === '' ? 'Not set' : String(value);
-            };
-
-            setText('printSchoolName', school);
-            setText('printAcademicPeriod', `SY ${schoolYear} | ${document.getElementById('activeAcademicPeriod')?.textContent.split('|')[1]?.trim() || 'Trimester 1'}`);
-            setText('printGeneratedDate', new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }));
-            setText('printTeacherName', fullName);
-            setText('printTeacherRole', profile.role || 'Teacher');
-            setText('printPlantillaNumber', profile.plantilla_item_no);
-            setText('printEmployeeId', profile.deped_employee_id || profile.teacher_code);
-            setText('printGradeLevel', profile.grade_level || profile.department);
-            setText('printTeacherSchool', school);
-            setText('printPreparedBy', fullName);
-            setText('printTeachingHours', workload.teachingHours.toFixed(1));
-            setText('printAncillaryHours', workload.ancillaryHours.toFixed(1));
-            setText('printAssignmentHours', workload.assignmentHours.toFixed(1));
-            setText('printTotalHours', workload.totalHours.toFixed(1));
-            setText('printTotalWlu', workload.totalJDS.toFixed(2));
-            setText('printWorkloadStatus', workload.status);
-            setText('printEeScore', assessment ? `${assessment.ee_score}/54 (${Math.round(Number(assessment.ee_score) / 54 * 100)}%)` : 'Not assessed');
-            setText('printDpScore', assessment ? `${assessment.dp_score}/30` : 'Not assessed');
-            setText('printPaScore', assessment ? `${assessment.pa_score}/48` : 'Not assessed');
-            setText('printRiskIndex', assessment ? `${assessment.risk_index}/100` : 'Not assessed');
-            setText('printRiskLevel', riskLevel);
-
-            renderPrintRows('printTeachingLoadRows', teachingLoads.map(load => {
-                const hours = (Number(load.minutes_per_week) || 0) / 60;
-                return [load.subject_category, load.grade_level, load.minutes_per_week, hours.toFixed(1), hours.toFixed(2)];
-            }), 5, 'No teaching-load records for this school year.');
-            renderPrintRows('printAncillaryRows', ancillaryDuties.map(duty => {
-                const title = duty.duty_title || duty.duty_name || duty.name || 'Duty';
-                const hours = Number(duty.hours_per_week || duty.hours) || 0;
-                const assignment = ['coordinator', 'chair', 'paper', 'master teacher', 'sdrrm'].some(term => title.toLowerCase().includes(term));
-                return [title, hours.toFixed(1), (hours * (assignment ? 2 : 1.5)).toFixed(2)];
-            }), 3, 'No administrative or ancillary duty records for this school year.');
-
-            window.print();
+            await printWorkloadReport(userId, {
+                teachingLoads: teachingResult.data || [],
+                ancillaryDuties: ancillaryResult.data || [],
+                schoolYear
+            });
         } catch (error) {
             console.error('Could not generate workload report:', error);
             alert(`Could not generate the report: ${error.message || error}`);
@@ -1427,6 +1494,82 @@ function setupPrintReport(userId) {
             button.disabled = false;
         }
     });
+}
+
+/**
+ * Fills the hidden print report with the given workload and opens the print
+ * dialog. versionNote marks a printout of an archived class program.
+ */
+async function printWorkloadReport(userId, { teachingLoads, ancillaryDuties, schoolYear, versionNote = '' }) {
+    const [profileResult, assessmentResult] = await Promise.all([
+        window.supabaseClient.from('profiles').select('*').eq('id', userId).single(),
+        window.supabaseClient.from('burnout_assessments').select('*').eq('teacher_id', userId).order('created_at', { ascending: false }).limit(1)
+    ]);
+    const error = profileResult.error || assessmentResult.error;
+    if (error) throw error;
+
+    const profile = profileResult.data || {};
+    const assessment = assessmentResult.data?.[0] || null;
+    const workload = window.calculateWLUDetails
+        ? window.calculateWLUDetails({ teaching_loads: teachingLoads, ancillary_duties: ancillaryDuties })
+        : {
+            teachingHours: teachingLoads.reduce((sum, load) => sum + (Number(load.minutes_per_week) || 0) / 60, 0),
+            ancillaryHours: ancillaryDuties.reduce((sum, duty) => sum + (Number(duty.hours_per_week) || 0), 0),
+            assignmentHours: 0,
+            totalHours: 0,
+            totalJDS: 0,
+            status: 'Not available'
+        };
+    const fullName = [profile.first_name, profile.middle_name, profile.last_name].filter(Boolean).join(' ') || 'Not available';
+    const school = profile.school || profile.assigned_institution || 'Not set';
+    const riskLevel = assessment
+        ? (Number(assessment.risk_index) > 70 ? 'High' : Number(assessment.risk_index) >= 50 ? 'Moderate' : 'Low')
+        : 'Not assessed';
+    const setText = (id, value) => {
+        const element = document.getElementById(id);
+        if (element) element.textContent = value == null || value === '' ? 'Not set' : String(value);
+    };
+
+    setText('printSchoolName', school);
+    setText('printAcademicPeriod', `SY ${schoolYear} | ${document.getElementById('activeAcademicPeriod')?.textContent.split('|')[1]?.trim() || 'Trimester 1'}`);
+    setText('printGeneratedDate', new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }));
+    setText('printTeacherName', fullName);
+    setText('printTeacherRole', profile.role || 'Teacher');
+    setText('printPlantillaNumber', profile.plantilla_item_no);
+    setText('printEmployeeId', profile.deped_employee_id || profile.teacher_code);
+    setText('printGradeLevel', profile.grade_level || profile.department);
+    setText('printTeacherSchool', school);
+    setText('printPreparedBy', fullName);
+    setText('printTeachingHours', workload.teachingHours.toFixed(1));
+    setText('printAncillaryHours', workload.ancillaryHours.toFixed(1));
+    setText('printAssignmentHours', workload.assignmentHours.toFixed(1));
+    setText('printTotalHours', workload.totalHours.toFixed(1));
+    setText('printTotalWlu', workload.totalJDS.toFixed(2));
+    setText('printWorkloadStatus', workload.status);
+    setText('printEeScore', assessment ? `${assessment.ee_score}/54 (${Math.round(Number(assessment.ee_score) / 54 * 100)}%)` : 'Not assessed');
+    setText('printDpScore', assessment ? `${assessment.dp_score}/30` : 'Not assessed');
+    setText('printPaScore', assessment ? `${assessment.pa_score}/48` : 'Not assessed');
+    setText('printRiskIndex', assessment ? `${assessment.risk_index}/100` : 'Not assessed');
+    setText('printRiskLevel', riskLevel);
+
+    renderPrintRows('printTeachingLoadRows', teachingLoads.map(load => {
+        const hours = (Number(load.minutes_per_week) || 0) / 60;
+        return [load.subject_category, load.grade_level, load.minutes_per_week, hours.toFixed(1), hours.toFixed(2)];
+    }), 5, 'No teaching-load records for this school year.');
+    renderPrintRows('printAncillaryRows', ancillaryDuties.map(duty => {
+        const title = duty.duty_title || duty.duty_name || duty.name || 'Duty';
+        const hours = Number(duty.hours_per_week || duty.hours) || 0;
+        const assignment = ['coordinator', 'chair', 'paper', 'master teacher', 'sdrrm'].some(term => title.toLowerCase().includes(term));
+        return [title, hours.toFixed(1), (hours * (assignment ? 2 : 1.5)).toFixed(2)];
+    }), 3, 'No administrative or ancillary duty records for this school year.');
+
+    const versionNoteEl = document.getElementById('printVersionNote');
+    if (versionNoteEl) {
+        versionNoteEl.textContent = versionNote;
+        versionNoteEl.hidden = !versionNote;
+    }
+
+    window.print();
 }
 
 function renderPrintRows(bodyId, rows, columnCount, emptyMessage) {

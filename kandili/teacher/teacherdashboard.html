@@ -189,6 +189,24 @@
                     </div>
                 </div>
 
+                <!-- PREVIOUS CLASS PROGRAMS (visible only to this teacher) -->
+                <details class="content-card class-program-history" id="classProgramHistory">
+                    <summary class="card-title">
+                        <i class="fas fa-clock-rotate-left"></i> Previous uploads <span id="classProgramHistoryCount"></span>
+                    </summary>
+                    <p class="history-note">Saved automatically each time you replace your class program. Only you can see these. To share one, print it.</p>
+                    <div class="data-table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                                <tr><th>Saved on</th><th>School year</th><th>Contents</th><th></th></tr>
+                            </thead>
+                            <tbody id="classProgramHistoryRows">
+                                <tr><td colspan="4" class="history-empty">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </details>
+
                 <!-- CLASS PROFILE & DEMOGRAPHICS -->
                 <section class="content-card" id="class-profile-section">
                     <div class="card-title"><i class="fas fa-users"></i> Class Profile &amp; Demographics</div>
@@ -533,6 +551,7 @@
             <h1>Teacher Workload &amp; Burnout Risk Assessment Report</h1>
             <div class="print-report-period" id="printAcademicPeriod">SY 2026–2027 | Trimester 1</div>
             <div class="print-generated">Date Generated: <span id="printGeneratedDate"></span></div>
+            <div class="print-version-note" id="printVersionNote" hidden></div>
         </header>
 
         <section class="print-report-section">
@@ -882,6 +901,7 @@
     <script src="../../static/js/authGuard.js" data-allowed-roles="teacher,principal"></script>
     <script src="../../static/js/logout.js"></script>
     <script src="../../js/sidebarToggle.js"></script>
+    <script src="../../static/js/classProgramHistory.js"></script>
     <script src="../../static/js/esf7Parser.js"></script>
     <script src="../../static/js/teacherDashboard.js"></script>
     <script src="../../static/js/workloadManager.js"></script>
