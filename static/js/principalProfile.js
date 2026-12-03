@@ -80,6 +80,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         setText('displayGradeLevel', profile.grade_level);
         setText('displayDegree', profile.educational_attainment);
         setText('displayContact', profile.contact_number);
+        setText('displayLastLogin', user.last_sign_in_at
+            ? new Date(user.last_sign_in_at).toLocaleString('en-US', { dateStyle: 'long', timeStyle: 'short' })
+            : null);
 
         const avatarImg = document.getElementById('profileImageDisplay');
         if (avatarImg) {
