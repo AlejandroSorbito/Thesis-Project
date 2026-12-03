@@ -95,12 +95,6 @@
     text-transform: uppercase;
 }
 
-.status-active {
-    background: #ecfdf5;
-    color: #065f46;
-    border: 1px solid #a7f3d0;
-}
-
 .status-verified {
     background: #ecfdf5;
     color: #065f46;
@@ -364,10 +358,6 @@
     gap: 1rem;
 }
 
-.form-group--full {
-    grid-column: span 2;
-}
-
 .form-group {
     display: flex;
     flex-direction: column;
@@ -481,9 +471,7 @@
     .profile-form-grid {
         grid-template-columns: 1fr;
     }
-    .form-group--full {
-        grid-column: span 1;
-    }
+    
     .detail-row, .access-item {
         flex-direction: column;
         align-items: flex-start;

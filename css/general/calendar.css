@@ -171,20 +171,6 @@
     box-shadow: 0 4px 10px rgba(0, 56, 168, 0.16);
 }
 
-.panel-button-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-top: 1.25rem;
-    padding-top: 1rem;
-    border-top: 1px solid #e2e8f0;
-}
-
-.left-buttons {
-    display: flex;
-    gap: 0.65rem;
-}
-
 /* CALENDAR WORKSPACE (GRID + SIDEBAR) */
 .calendar-layout {
     display: grid;
@@ -198,13 +184,6 @@
     padding: 0.75rem;
     border: 1px solid #e8edf5;
     border-radius: 12px;
-    background: #ffffff;
-}
-
-.calendar-grid-container {
-    border: 1.5px solid #cbd5e1;
-    border-radius: 10px;
-    overflow: hidden;
     background: #ffffff;
 }
 
@@ -290,13 +269,6 @@
     margin-bottom: 0.25rem;
 }
 
-.calendar-day-events {
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-    overflow: hidden;
-}
-
 .event-chip {
     font-size: 0.68rem;
     font-weight: 700;
@@ -307,12 +279,6 @@
     overflow: hidden;
     text-overflow: ellipsis;
 }
-
-.chip-schoolwide { background: #eff6ff; color: #0038A8; border-left: 2px solid #0038A8; }
-.chip-department { background: #faf5ff; color: #7e22ce; border-left: 2px solid #7e22ce; }
-.chip-deadline   { background: #fef2f2; color: #dc2626; border-left: 2px solid #dc2626; }
-.chip-evaluation { background: #fffbeb; color: #d97706; border-left: 2px solid #d97706; }
-.chip-appointment { background: #f0fdf4; color: #15803d; border-left: 2px solid #15803d; }
 
 /* Sidebar Panels */
 .details-section {
@@ -347,35 +313,6 @@
     font-weight: 750;
 }
 
-.calendar-sidebar {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-}
-
-.sidebar-card {
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    padding: 1rem;
-}
-
-.sidebar-card-title {
-    font-size: 0.85rem;
-    font-weight: 800;
-    color: #0f172a;
-    margin-bottom: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-}
-
-.sidebar-date {
-    font-size: 1rem;
-    font-weight: 800;
-    color: var(--deped-blue, #0038A8);
-    margin-bottom: 0.85rem;
-}
-
 .inspector-list {
     display: flex;
     flex-direction: column;
@@ -404,15 +341,6 @@
     color: #64748b;
     font-size: 0.74rem;
     line-height: 1.45;
-}
-
-.inspector-meta {
-    font-size: 0.72rem;
-    color: #64748b;
-    display: flex;
-    align-items: center;
-    gap: 0.35rem;
-    margin-top: 0.15rem;
 }
 
 .overview-stat {
@@ -541,12 +469,6 @@
 .field-row-two {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 1rem;
-}
-
-.field-row-three {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
     gap: 1rem;
 }
 

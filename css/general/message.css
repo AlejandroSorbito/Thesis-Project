@@ -173,38 +173,6 @@
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
 }
 
-.message-item-top {
-    display: flex;
-    justify-content: space-between;
-    margin-bottom: 0.35rem;
-}
-
-.message-item-sender {
-    font-weight: 800;
-    font-size: 0.88rem;
-    color: #0f172a;
-}
-
-.message-item-time {
-    font-size: 0.75rem;
-    color: #94a3b8;
-}
-
-.message-item-subject {
-    font-weight: 700;
-    font-size: 0.85rem;
-    color: #334155;
-    margin-bottom: 0.25rem;
-}
-
-.message-item-snippet {
-    font-size: 0.8rem;
-    color: #64748b;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
 .message-empty-placeholder {
     padding: 3rem 1.5rem;
     text-align: center;

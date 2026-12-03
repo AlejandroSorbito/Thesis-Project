@@ -175,26 +175,6 @@
     }
 }
 
-.scale-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-}
-
-.scale-item {
-    background: #ffffff;
-    padding: 0.4rem 0.85rem;
-    border-radius: 999px;
-    border: 1px solid #cbd5e1;
-    font-size: 0.82rem;
-    color: #1e293b;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-}
-
-.scale-item strong {
-    color: var(--deped-blue, #0038A8);
-}
-
 /* Question Section Cards */
 .mbi-survey-form {
     display: flex;

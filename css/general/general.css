@@ -96,22 +96,6 @@ button:active {
     flex-shrink: 0;
 }
 
-.sidebar-close-btn {
-    background: transparent;
-    border: none;
-    color: #ffffff;
-    font-size: 1.35rem;
-    cursor: pointer;
-    padding: 0.2rem 0.5rem;
-    border-radius: 6px;
-    line-height: 1;
-    transition: background 0.2s ease;
-}
-
-.sidebar-close-btn:hover {
-    background: rgba(255, 255, 255, 0.2);
-}
-
 .app-sidebar-nav {
     flex: 1;
     padding: 1rem 0.75rem;
@@ -319,17 +303,6 @@ button:active {
 .nav-back-pill:active {
     transform: translateY(0);
     background: rgba(255, 255, 255, 0.2);
-}
-
-.nav-back-pill.circle-only {
-    width: 36px;
-    height: 36px;
-    padding: 0;
-    justify-content: center;
-}
-
-.nav-back-pill.circle-only:hover i {
-    transform: translateX(-2px);
 }
 
 .role-switch-pill {
@@ -645,24 +618,6 @@ input:focus, select:focus, textarea:focus {
 
 .footer-block.text-right {
     justify-content: flex-end;
-}
-
-.compliance-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    background: #ecfdf5;
-    color: #065f46;
-    border: 1px solid #a7f3d0;
-    padding: 0.25rem 0.65rem;
-    border-radius: 999px;
-    font-size: 0.75rem;
-    font-weight: 700;
-}
-
-.version-label {
-    font-family: monospace;
-    color: #94a3b8;
 }
 
 @media (max-width: 768px) {
