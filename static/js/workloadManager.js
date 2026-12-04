@@ -202,8 +202,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
 /**
  * One teacher's profile with this school year's workload rows and their
- * burnout assessments, for the principal's report pages. Refuses teachers
- * outside the principal's school.
+ * burnout assessments, for the principal's report pages. Pass schoolYear
+ * null to keep every year's rows. Refuses teachers outside the principal's
+ * school.
  */
 window.fetchTeacherForPrincipal = async function (teacherId, schoolYear = window.currentSchoolYear()) {
     if (!window.supabaseClient) return { teacher: null, error: 'Supabase client not loaded.' };
@@ -234,7 +235,7 @@ window.fetchTeacherForPrincipal = async function (teacherId, schoolYear = window
     if ((viewer?.role || '').toLowerCase() === 'principal' && viewerSchool && teacher.school !== viewerSchool) {
         return { teacher: null, error: 'This teacher is not in your school.' };
     }
-    return { teacher: window.forSchoolYear(teacher, schoolYear), viewer, schoolYear, error: null };
+    return { teacher: schoolYear ? window.forSchoolYear(teacher, schoolYear) : teacher, viewer, schoolYear, error: null };
 };
 
 /**

@@ -15,81 +15,7 @@
     <!-- Sorted Stylesheets -->
     <link rel="stylesheet" href="../../css/general/general.css">
     <link rel="stylesheet" href="../../css/teacher/teacherdashboard.css">
-    <link rel="stylesheet" href="../../css/teacher/classprogram_print.css">
-    <style>
-        .program-container {
-            max-width: 1300px;
-            margin: 0 auto;
-            display: flex;
-            flex-direction: column;
-            gap: 1.5rem;
-        }
-        .program-meta-header {
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 16px;
-            padding: 1.5rem 1.75rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 1rem;
-            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03);
-        }
-        .program-meta-stats {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 1rem;
-        }
-        .program-stat-box {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
-            padding: 1rem 1.25rem;
-        }
-        .program-stat-box span {
-            font-size: 0.74rem;
-            font-weight: 800;
-            color: #64748b;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            display: block;
-        }
-        .program-stat-box strong {
-            font-size: 1.35rem;
-            color: #0f172a;
-            display: block;
-            margin-top: 0.25rem;
-        }
-        .program-table-card {
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 16px;
-            padding: 1.5rem;
-            box-shadow: 0 4px 15px rgba(15, 23, 42, 0.03);
-        }
-        .esf7-badge {
-            background: #eff6ff;
-            color: #1d4ed8;
-            border: 1px solid #bfdbfe;
-            padding: 0.25rem 0.65rem;
-            border-radius: 999px;
-            font-size: 0.74rem;
-            font-weight: 800;
-        }
-        .badge-model-tag {
-            background: #ecfdf5;
-            color: #059669;
-            border: 1px solid #a7f3d0;
-            padding: 0.35rem 0.85rem;
-            border-radius: 8px;
-            font-size: 0.8rem;
-            font-weight: 700;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.4rem;
-        }
-    </style>
+    <link rel="stylesheet" href="../../css/teacher/classprogram.css">
 </head>
 <body class="dashboard-body">
 
@@ -171,15 +97,11 @@
                     </button>
 
                     <!-- SAFE BACK BUTTON -->
-                    <button class="nav-back-pill" 
-                            type="button" 
-                            id="navBackBtn" 
-                            onclick="window.location.href='teacherdashboard.html'" 
-                            aria-label="Go Back">
+                    <button class="nav-back-pill" type="button" id="navBackBtn" aria-label="Go Back">
                         <i class="fas fa-arrow-left"></i>
                         <span>Back</span>
                     </button>
-                    <div class="theme-nav__title">Official Class Program &bull; eSF7 Schedule</div>
+                    <div class="theme-nav__title">Class Program</div>
                 </div>
                 <div class="theme-nav__actions">
                     <button class="btn-print-report" id="printProgramBtn" type="button" onclick="window.print();">
@@ -193,128 +115,83 @@
 
             <main class="dashboard report-dashboard-canvas">
                 <div class="program-container">
-                    
-                    <!-- HEADER INFO (NO ARTIFICIAL TOGGLES) -->
-                    <div class="program-meta-header">
-                        <div>
-                            <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.25rem;">
-                                <h2 style="margin: 0; font-size: 1.3rem; font-weight: 800; color: #0f172a;">
-                                    DepEd Master Class Program &bull; SY 2026–2027
-                                </h2>
-                                <span class="esf7-badge"><i class="fas fa-file-signature"></i> eSF7 Standard</span>
-                            </div>
-                            <p style="margin: 0; font-size: 0.85rem; color: #64748b;">
-                                Class Adviser: <strong>Sarah J. Cruz (TCH-012)</strong> &bull; School: <strong>ROVCMS</strong>
-                            </p>
-                        </div>
+                    <p class="program-message" id="programMessage">Loading class program...</p>
 
-                        <!-- DepEd model badge -->
-                        <div>
-                            <span class="badge-model-tag">
-                                <i class="fas fa-chalkboard-user"></i> Grades 1–3 Self-Contained Advisory
+                    <!-- Filled by static/js/classProgramView.js -->
+                    <div id="programContent" hidden>
+                        <div class="program-meta-header">
+                            <div>
+                                <div class="program-title-row">
+                                    <h2 id="programTitle">Class Program</h2>
+                                    <span class="esf7-badge"><i class="fas fa-file-signature"></i> eSF7</span>
+                                </div>
+                                <p class="program-subtitle">
+                                    Class Adviser: <strong id="programTeacher"></strong> &bull; School: <strong id="programSchool"></strong>
+                                </p>
+                            </div>
+                            <span class="badge-model-tag" id="programGradeTag">
+                                <i class="fas fa-chalkboard-user"></i> <span id="programGradeText"></span>
                             </span>
                         </div>
-                    </div>
 
-                    <!-- MACRO LOAD DETAILS -->
-                    <div class="program-meta-stats">
-                        <div class="program-stat-box">
-                            <span>Teaching Model</span>
-                            <strong style="color: #0038A8;">Self-Contained Advisory</strong>
-                            <small style="font-size: 0.72rem; color: #64748b;">Single Class / All Learning Areas</small>
-                        </div>
-                        <div class="program-stat-box">
-                            <span>Advisory Section</span>
-                            <strong id="section-name">Grade 2 - Section A</strong>
-                            <small style="font-size: 0.72rem; color: #64748b;">Room 204 &bull; 42 Enrolled Learners</small>
-                        </div>
-                        <div class="program-stat-box">
-                            <span>Instructional Hours</span>
-                            <strong>22.0 hrs/week</strong>
-                            <small style="font-size: 0.72rem; color: #16a34a; font-weight: 700;">Within Magna Carta 30h Cap</small>
-                        </div>
-                        <div class="program-stat-box">
-                            <span>Ancillary Duties</span>
-                            <strong style="color: #dc2626;">5.0 hrs/week</strong>
-                            <small style="font-size: 0.72rem; color: #dc2626; font-weight: 700;">SDRRM &amp; 4Ps Monitoring</small>
-                        </div>
-                    </div>
-
-                    <!-- TIMETABLE SCHEDULE CARD -->
-                    <div class="program-table-card">
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
-                            <h3 style="margin: 0; font-size: 1.15rem; font-weight: 800; color: #0f172a;">
-                                <i class="fas fa-calendar-week text-blue"></i> Weekly Instructional Timetable
-                            </h3>
-                            <span style="font-size: 0.8rem; color: #64748b;">Schedule Cycle: <strong>Trimester 1</strong></span>
+                        <div class="program-meta-stats">
+                            <div class="program-stat-box">
+                                <span>Section</span>
+                                <strong id="statSection"></strong>
+                                <small class="stat-note" id="statRoom"></small>
+                            </div>
+                            <div class="program-stat-box">
+                                <span>Learners</span>
+                                <strong id="statLearners"></strong>
+                                <small class="stat-note" id="statLearnersSplit"></small>
+                            </div>
+                            <div class="program-stat-box">
+                                <span>Teaching Hours</span>
+                                <strong id="statTeachingHours"></strong>
+                                <small class="stat-note" id="statTeachingNote"></small>
+                            </div>
+                            <div class="program-stat-box">
+                                <span>Ancillary Duties</span>
+                                <strong id="statAncillaryHours"></strong>
+                                <small class="stat-note" id="statAncillaryNote"></small>
+                            </div>
                         </div>
 
-                        <div class="schedule-wrapper">
-                            <table class="timetable" id="mainTimetable">
-                                <thead>
-                                    <tr>
-                                        <th>TIME</th>
-                                        <th>MONDAY</th>
-                                        <th>TUESDAY</th>
-                                        <th>WEDNESDAY</th>
-                                        <th>THURSDAY</th>
-                                        <th>FRIDAY</th>
-                                    </tr>
-                                </thead>
-                               <tbody id="matrix-body">
-                                    <tr>
-                                        <td class="time-col"><strong>07:30 - 08:00</strong></td>
-                                        <td>Flag Ceremony / Homeroom</td>
-                                        <td>Homeroom Guidance</td>
-                                        <td>Homeroom Guidance</td>
-                                        <td>Homeroom Guidance</td>
-                                        <td>Health &amp; Nutrition / 4Ps</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="time-col"><strong>08:00 - 09:30</strong></td>
-                                        <td>Mother Tongue (MTB-MLE)</td>
-                                        <td>Mother Tongue (MTB-MLE)</td>
-                                        <td>Mother Tongue (MTB-MLE)</td>
-                                        <td>Mother Tongue (MTB-MLE)</td>
-                                        <td>Remedial Reading (MTB)</td>
-                                    </tr>
-                                    <tr class="homeroom-row">
-                                        <td class="time-col"><strong>09:30 - 09:50</strong></td>
-                                        <td colspan="5" class="homeroom-cell" style="letter-spacing: 0.05em; font-weight: 700;">RECESS BREAK</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="time-col"><strong>09:50 - 11:20</strong></td>
-                                        <td>Mathematics 2</td>
-                                        <td>Mathematics 2</td>
-                                        <td>Mathematics 2</td>
-                                        <td>Mathematics 2</td>
-                                        <td>Numeracy Enrichment</td>
-                                    </tr>
-                                    <tr class="homeroom-row">
-                                        <td class="time-col"><strong>11:20 - 12:30</strong></td>
-                                        <td colspan="5" class="homeroom-cell" style="letter-spacing: 0.05em; font-weight: 700;">NOON NOURISHMENT INTERMISSION</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="time-col"><strong>12:30 - 14:00</strong></td>
-                                        <td>English &amp; Literacy 2</td>
-                                        <td>English &amp; Literacy 2</td>
-                                        <td>English &amp; Literacy 2</td>
-                                        <td>English &amp; Literacy 2</td>
-                                        <td>Catch-up Friday (English)</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="time-col"><strong>14:00 - 15:00</strong></td>
-                                        <td>Araling Panlipunan 2</td>
-                                        <td>MAPEH (Music/Arts)</td>
-                                        <td>MAPEH (PE/Health)</td>
-                                        <td>ESP / Values Ed</td>
-                                        <td style="background: #fff1f2; color: #dc2626; font-weight: 600;">SDRRM Inspection (Ancillary)</td>
-                                    </tr>
-                                </tbody>
-                            </table>
+                        <div class="program-table-card">
+                            <div class="program-table-heading">
+                                <h3><i class="fas fa-calendar-week text-blue"></i> Weekly Timetable</h3>
+                                <span>School year: <strong id="programSchoolYear"></strong></span>
+                            </div>
+                            <div class="schedule-wrapper">
+                                <table class="timetable" id="mainTimetable">
+                                    <thead>
+                                        <tr>
+                                            <th>TIME</th>
+                                            <th>MONDAY</th>
+                                            <th>TUESDAY</th>
+                                            <th>WEDNESDAY</th>
+                                            <th>THURSDAY</th>
+                                            <th>FRIDAY</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="matrix-body"></tbody>
+                                </table>
+                            </div>
+
+                            <div class="program-signatories">
+                                <div>
+                                    <div class="signature-line"></div>
+                                    <strong id="signatureTeacher"></strong>
+                                    <span>Class Adviser</span>
+                                </div>
+                                <div>
+                                    <div class="signature-line"></div>
+                                    <strong id="signaturePrincipal"></strong>
+                                    <span>School Principal</span>
+                                </div>
+                            </div>
                         </div>
                     </div>
-
                 </div>
             </main>
 
@@ -333,5 +210,7 @@
     <script src="../../static/js/logout.js"></script>
     <script src="../../js/sidebarToggle.js"></script>
     <script src="../../static/js/workloadManager.js"></script>
+    <script src="../../static/js/classProgramView.js"></script>
+    <script src="../../static/js/backNavigation.js"></script>
 </body>
 </html>

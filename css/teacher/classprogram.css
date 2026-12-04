@@ -1,0 +1,360 @@
+/* Class program page (kandili/teacher/classprogram.html), screen and A4 landscape print. */
+
+.program-container {
+    max-width: 1300px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.program-message {
+    padding: 3rem 1rem;
+    text-align: center;
+    color: #64748b;
+}
+
+.program-message.is-error {
+    color: #dc2626;
+    font-weight: 600;
+}
+
+#programContent {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+#programContent[hidden] {
+    display: none;
+}
+
+.program-meta-header {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 1.5rem 1.75rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03);
+}
+
+.program-title-row {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.25rem;
+}
+
+.program-title-row h2 {
+    margin: 0;
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: #0f172a;
+}
+
+.program-subtitle {
+    margin: 0;
+    font-size: 0.85rem;
+    color: #64748b;
+}
+
+.esf7-badge {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 800;
+}
+
+.badge-model-tag {
+    background: #ecfdf5;
+    color: #059669;
+    border: 1px solid #a7f3d0;
+    padding: 0.35rem 0.85rem;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.badge-model-tag[hidden] {
+    display: none;
+}
+
+.program-meta-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+}
+
+.program-stat-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+}
+
+.program-stat-box span {
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    display: block;
+}
+
+.program-stat-box strong {
+    font-size: 1.35rem;
+    color: #0f172a;
+    display: block;
+    margin-top: 0.25rem;
+}
+
+.stat-note {
+    font-size: 0.72rem;
+    color: #64748b;
+}
+
+.stat-note--good {
+    color: #16a34a;
+    font-weight: 700;
+}
+
+.stat-note--bad {
+    color: #dc2626;
+    font-weight: 700;
+}
+
+.program-table-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 15px rgba(15, 23, 42, 0.03);
+}
+
+.program-table-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.25rem;
+}
+
+.program-table-heading h3 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #0f172a;
+}
+
+.program-table-heading span {
+    font-size: 0.8rem;
+    color: #64748b;
+}
+
+.timetable {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+    text-align: center;
+    background: #ffffff;
+}
+
+.timetable thead th {
+    background: #f8fafc;
+    color: #1e293b;
+    font-weight: 700;
+    padding: 0.85rem 0.75rem;
+    border: 1px solid #cbd5e1;
+    text-transform: uppercase;
+    font-size: 0.78rem;
+    letter-spacing: 0.03em;
+}
+
+.timetable tbody td {
+    padding: 0.75rem;
+    border: 1px solid #e2e8f0;
+    color: #334155;
+    vertical-align: middle;
+}
+
+.timetable .time-col {
+    background: #f8fafc;
+    font-weight: 700;
+    color: #0f172a;
+    width: 130px;
+    border-right: 2px solid #cbd5e1;
+}
+
+.timetable .break-row td:not(.time-col) {
+    background: #fffbeb;
+    color: #b45309;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.timetable .break-cell {
+    background: #fffbeb;
+    color: #b45309;
+}
+
+.program-signatories {
+    display: flex;
+    justify-content: space-between;
+    gap: 3rem;
+    padding: 2.5rem 1.5rem 0;
+}
+
+.program-signatories > div {
+    width: 40%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    font-size: 0.85rem;
+}
+
+.program-signatories strong {
+    min-height: 1.2em;
+    text-transform: uppercase;
+}
+
+.program-signatories span {
+    color: #475569;
+    font-size: 0.78rem;
+}
+
+.program-signatories .signature-line {
+    width: 100%;
+    border-top: 1px solid #111827;
+    margin-bottom: 0.35rem;
+}
+
+.btn-print-report {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    background: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    backdrop-filter: blur(4px);
+    transition: all 0.2s ease;
+}
+
+.btn-print-report:hover:not(:disabled) {
+    background: #ffffff;
+    color: #0038A8;
+    border-color: #ffffff;
+}
+
+.btn-print-report:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+@media print {
+    @page {
+        size: A4 landscape;
+        margin: 10mm 15mm;
+    }
+
+    html,
+    body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        min-height: 0 !important;
+        font-size: 11pt !important;
+    }
+
+    .no-print,
+    .app-sidebar,
+    .theme-nav,
+    .sidebar-backdrop,
+    .app-dashboard-footer,
+    .program-message,
+    button {
+        display: none !important;
+    }
+
+    .app-shell,
+    .app-main-content,
+    .dashboard,
+    .program-container {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        box-shadow: none !important;
+        border: none !important;
+    }
+
+    #programContent {
+        gap: 10px;
+    }
+
+    .program-meta-header,
+    .program-table-card {
+        border: 1px solid #000000 !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        padding: 10px !important;
+    }
+
+    .program-meta-stats {
+        display: flex !important;
+        gap: 8px !important;
+    }
+
+    .program-stat-box {
+        border: 1px solid #000000 !important;
+        border-radius: 0 !important;
+        padding: 6px 10px !important;
+        flex: 1 !important;
+    }
+
+    .program-stat-box strong {
+        font-size: 1.05rem;
+    }
+
+    .timetable {
+        border: 1.5px solid #000000 !important;
+    }
+
+    .timetable thead th,
+    .timetable tbody td {
+        border: 1px solid #000000 !important;
+        color: #000000 !important;
+        padding: 5px 6px !important;
+    }
+
+    .timetable .time-col,
+    .timetable .break-row td,
+    .timetable .break-cell {
+        background: #f0f0f0 !important;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+
+    .program-table-card,
+    .program-signatories {
+        break-inside: avoid;
+    }
+
+    .program-signatories {
+        padding-top: 1.5rem;
+    }
+}
