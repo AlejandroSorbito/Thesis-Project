@@ -200,6 +200,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         setTxt('reportId', reportId);
         setTxt('reportGeneratedDate', generatedDate);
         setTxt('facultyName', fullName);
+        setTxt('signaturePreparedBy', fullName);
         setTxt('facultyPosition', positionTitle);
         setTxt('assignedSection', assignedSection);
         setTxt('facultySchool', schoolName);

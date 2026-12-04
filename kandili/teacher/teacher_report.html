@@ -115,7 +115,7 @@
                     <div class="theme-nav__title">Institutional Audit Report &bull; Trimester 1 (SY 2026–2027)</div>
                 </div>
                 <div class="theme-nav__actions">
-                    <button class="btn-print-report" id="printReportBtn" type="button" onclick="window.print();">
+                    <button class="btn-print-report" id="printReportBtn" type="button">
                         <i class="fas fa-print"></i> Print / Export PDF
                     </button>
                     <button class="theme-nav__refresh" type="button" onclick="location.reload();">
@@ -261,7 +261,16 @@
 
 
                         <footer class="report-signature-block print-only">
-                            <!-- Populated on print / export -->
+                            <div class="signature-slot">
+                                <div class="signature-line"></div>
+                                <strong id="signaturePreparedBy">&nbsp;</strong>
+                                <span>Prepared by (Teacher)</span>
+                            </div>
+                            <div class="signature-slot">
+                                <div class="signature-line"></div>
+                                <strong>&nbsp;</strong>
+                                <span>Noted by (School Principal)</span>
+                            </div>
                         </footer>
 
                     </article>

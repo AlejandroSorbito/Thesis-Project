@@ -1,0 +1,81 @@
+/* Printed class program (A4 landscape), shared by classprogram.html and classprogram_dept.html. */
+@media print {
+    @page {
+        size: A4 landscape;
+        margin: 10mm 15mm;
+    }
+
+    body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-size: 11pt !important;
+    }
+
+    .no-print,
+    .app-sidebar,
+    .theme-nav,
+    .sidebar-backdrop,
+    .app-dashboard-footer,
+    button {
+        display: none !important;
+    }
+
+    .app-shell,
+    .app-main-content,
+    .dashboard,
+    .program-container {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        box-shadow: none !important;
+        border: none !important;
+    }
+
+    .program-meta-header,
+    .program-table-card {
+        border: 1px solid #000000 !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        padding: 10px !important;
+        margin-bottom: 12px !important;
+    }
+
+    .program-meta-stats {
+        display: flex !important;
+        flex-direction: row !important;
+        justify-content: space-between !important;
+        margin-bottom: 12px !important;
+        gap: 8px !important;
+    }
+
+    .program-stat-box {
+        border: 1px solid #000000 !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        padding: 6px 10px !important;
+        flex: 1 !important;
+    }
+
+    .timetable {
+        border: 1.5px solid #000000 !important;
+    }
+
+    .timetable thead th,
+    .timetable tbody td {
+        border: 1px solid #000000 !important;
+        color: #000000 !important;
+        padding: 5px 6px !important;
+    }
+
+    .timetable .time-col {
+        background: #f0f0f0 !important;
+        border-right: 1.5px solid #000000 !important;
+    }
+
+    .section-tag {
+        border: 1px solid #777777 !important;
+        color: #000000 !important;
+        background: transparent !important;
+    }
+}
