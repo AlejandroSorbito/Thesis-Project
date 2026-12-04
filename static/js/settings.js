@@ -5,53 +5,64 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 async function initSettingsPage() {
-    await loadAccountInfo();
     loadNotificationPreferences();
     initPasswordStrengthMeter();
     initPasswordMatchChecker();
     initPasswordChangeForm();
-    initDashboardNavigationLinks();
+    initPasswordVisibilityToggles();
+    document.getElementById('saveNotifPrefBtn')?.addEventListener('click', saveNotificationPreferences);
+    document.getElementById('logoutAllDevicesBtn')?.addEventListener('click', logoutAllDevices);
+    document.getElementById('navRefreshBtn')?.addEventListener('click', () => window.location.reload());
+
+    const role = await loadAccountInfo();
+    initDashboardNavigationLinks(role);
 }
 
-// DASHBOARD NAVIGATION LINKS
-async function initDashboardNavigationLinks() {
-    try {
-        const { data: { session } } = await window.supabaseClient.auth.getSession();
-        if (session) {
-            const userId = session.user.id;
-            const { data: profile } = await window.supabaseClient
-                .from('profiles')
-                .select('role')
-                .eq('id', userId)
-                .single();
+const DASHBOARD_BY_ROLE = {
+    teacher: '../teacher/teacherdashboard.html',
+    principal: '../principal/principaldashboard.html',
+    admin: '../admin/admindashboard.html'
+};
+const PROFILE_BY_ROLE = {
+    teacher: '../teacher/teacherprofilepage.html',
+    principal: '../principal/principalprofilepage.html',
+    admin: '../admin/admindashboard.html'
+};
 
-            if (profile) {
-                const role = profile.role;
-                const navDashboard = document.getElementById('navDashboard');
-                const navProfile = document.getElementById('navProfile');
-
-                if (role === 'teacher') {
-                    navDashboard.href = '../teacher/teacherdashboard.html';
-                    navProfile.href = '../teacher/teacherprofilepage.html';
-                } else if (role === 'principal') {
-                    navDashboard.href = '../principal/principaldashboard.html';
-                    navProfile.href = '../principal/principalprofilepage.html';
-                } else if (role === 'admin') {
-                    navDashboard.href = '../admin/admindashboard.html';
-                    navProfile.href = '../principal/principalprofilepage.html';
-                }
-            }
-        }
-    } catch (err) {
-        console.warn('Could not set navigation links:', err);
+// DASHBOARD NAVIGATION LINKS: the sidebar and profile shortcut follow the signed-in role.
+function initDashboardNavigationLinks(role) {
+    const key = DASHBOARD_BY_ROLE[role] ? role : 'teacher';
+    const dashboardLink = document.getElementById('navDashboardLink');
+    if (dashboardLink) {
+        dashboardLink.href = DASHBOARD_BY_ROLE[key];
+        const label = dashboardLink.querySelector('span');
+        if (label && key === 'admin') label.textContent = 'Admin Console';
     }
+    const profileLink = document.getElementById('quickProfileLink');
+    if (profileLink) profileLink.href = PROFILE_BY_ROLE[key];
+    if (role) sessionStorage.setItem('kandili_user_role', role);
+}
+
+// SHOW / HIDE PASSWORD
+function initPasswordVisibilityToggles() {
+    document.querySelectorAll('.btn-eye-toggle').forEach((button) => {
+        button.addEventListener('click', () => {
+            const input = document.getElementById(button.dataset.target);
+            if (!input) return;
+            const show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            button.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+            const icon = button.querySelector('i');
+            if (icon) icon.className = show ? 'fas fa-eye-slash' : 'fas fa-eye';
+        });
+    });
 }
 
 // ACCOUNT INFORMATION
 async function loadAccountInfo() {
     try {
         const { data: { session }, error: sessionError } = await window.supabaseClient.auth.getSession();
-        if (sessionError || !session) return;
+        if (sessionError || !session) return null;
 
         const user = session.user;
 
@@ -104,8 +115,10 @@ async function loadAccountInfo() {
                   })
                 : 'Not available';
         }
+        return (profile?.role || '').toLowerCase() || null;
     } catch (err) {
         console.warn('Could not load account info:', err);
+        return null;
     }
 }
 

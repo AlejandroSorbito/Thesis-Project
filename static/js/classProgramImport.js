@@ -9,7 +9,7 @@ const SPREADSHEET_EXTENSIONS = ['xlsx', 'xls', 'xlsm', 'xlsb', 'ods', 'csv'];
 const PHOTO_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp'];
 const DAY_KEYS = ['mon', 'tue', 'wed', 'thu', 'fri'];
 const DAY_LABELS = { mon: 'Mon', tue: 'Tue', wed: 'Wed', thu: 'Thu', fri: 'Fri' };
-const TESSERACT_URL = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+const TESSERACT_URL = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
 
 // Photo quality thresholds. Sharpness is the variance of the Laplacian on a
 // grayscale copy scaled to ANALYSIS_SIZE on its long side.
