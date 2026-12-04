@@ -94,10 +94,10 @@
                 <div class="history-welcome-card">
                     <div class="welcome-text">
                         <h2><i class="fas fa-clock-rotate-left text-blue"></i> Activity History</h2>
-                        <p>Track approvals, profile updates, and eSF7 load submissions in an immutable audit ledger.</p>
+                        <p>Your own actions in Kandili: class program uploads, assessments, and account changes. Entries can't be edited or deleted.</p>
                     </div>
                     <div class="history-badge-pill">
-                        <i class="fas fa-shield-halved"></i> DepEd Compliant Ledger
+                        <i class="fas fa-lock"></i> Only you can see this
                     </div>
                 </div>
 
@@ -114,13 +114,13 @@
                     <div class="history-search-row">
                         <div class="history-input-wrap">
                             <i class="fas fa-search search-icon"></i>
-                            <input type="text" id="searchInput" class="history-search-input" placeholder="Search by action, user, or date..." />
+                            <input type="text" id="searchInput" class="history-search-input" placeholder="Search by action, detail, or date..." />
                         </div>
                         <select id="filterType" class="history-select">
                             <option value="all">All activities</option>
-                            <option value="approval">Approvals</option>
-                            <option value="update">Updates</option>
                             <option value="submission">Submissions</option>
+                            <option value="update">Updates</option>
+                            <option value="admin" hidden>Administration</option>
                         </select>
                         <div class="history-btn-actions">
                             <button type="button" id="searchBtn" class="btn-primary history-filter-btn">
@@ -131,59 +131,12 @@
                     </div>
 
                     <!-- LEDGER LIST -->
-                    <div id="historyList" class="history-list">
-                        <div class="history-item" data-category="approval" data-status="approved" data-action-category="approval" data-relevant-roles="principal,admin" data-timestamp="2026-07-17T09:00:00" data-keywords="principal approved sf7 submission ancillary workload 2026 q3">
-                            <div class="history-icon-circle icon-approve">
-                                <i class="fas fa-check"></i>
-                            </div>
-                            <div class="history-item-main">
-                                <strong>Principal approved SF7 submission</strong>
-                                <div class="history-item-meta">Ref: Ancillary Workload 2026-Q3 &bull; Principal Office</div>
-                            </div>
-                            <span class="history-badge badge-approve">Approved</span>
-                            <div class="history-date">July 17, 2026</div>
-                        </div>
-
-                        <div class="history-item" data-category="update" data-status="updated" data-action-category="profile-update" data-relevant-roles="" data-timestamp="2026-07-16T09:00:00" data-keywords="user profile updated system modification admin july 16">
-                            <div class="history-icon-circle icon-update">
-                                <i class="fas fa-pen-to-square"></i>
-                            </div>
-                            <div class="history-item-main">
-                                <strong>User profile updated</strong>
-                                <div class="history-item-meta">System modification by Admin &bull; Account settings</div>
-                            </div>
-                            <span class="history-badge badge-update">Update</span>
-                            <div class="history-date">July 16, 2026</div>
-                        </div>
-
-                        <div class="history-item" data-category="submission" data-status="submitted" data-action-category="submission" data-relevant-roles="teacher" data-timestamp="2026-07-15T09:00:00" data-keywords="ancillary summary submitted teacher juan submission july 15">
-                            <div class="history-icon-circle icon-submit">
-                                <i class="fas fa-file-arrow-up"></i>
-                            </div>
-                            <div class="history-item-main">
-                                <strong>Ancillary summary submitted</strong>
-                                <div class="history-item-meta">Action performed by Teacher Juan &bull; Summary packet</div>
-                            </div>
-                            <span class="history-badge badge-submit">Submit</span>
-                            <div class="history-date">July 15, 2026</div>
-                        </div>
-
-                        <div class="history-item" data-category="approval" data-status="review" data-action-category="review" data-relevant-roles="principal,admin" data-timestamp="2026-07-14T09:00:00" data-keywords="reallocation request reviewed principal workload review july 14">
-                            <div class="history-icon-circle icon-review">
-                                <i class="fas fa-magnifying-glass"></i>
-                            </div>
-                            <div class="history-item-main">
-                                <strong>Reallocation request reviewed</strong>
-                                <div class="history-item-meta">Reviewed by Principal &bull; Pending assignment review</div>
-                            </div>
-                            <span class="history-badge badge-review">Review</span>
-                            <div class="history-date">July 14, 2026</div>
-                        </div>
-                    </div>
+                    <div id="historyList" class="history-list" aria-live="polite"></div>
+                    <p id="historyLoadMessage" class="history-load-message">Loading your activity...</p>
 
                     <div id="historyEmpty" class="history-empty" style="display: none;">
                         <i class="fas fa-folder-open"></i>
-                        <h4>No matching activity found</h4>
+                        <h4 id="historyEmptyTitle">No matching activity found</h4>
                         <p>Try adjusting your search keywords or switching category filters.</p>
                     </div>
                 </section>
@@ -201,6 +154,7 @@
 
     <!-- Application Script Stack -->
     <script src="../../static/js/supabaseClient.js"></script>
+    <script src="../../static/js/activityLog.js"></script>
     <script src="../../static/js/authGuard.js" data-allowed-roles="any"></script>
     <script src="../../static/js/logout.js"></script>
     <script src="../../js/sidebarToggle.js"></script>

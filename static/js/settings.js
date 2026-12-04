@@ -271,6 +271,7 @@ function initPasswordChangeForm() {
                 showFeedback(feedback, 'Failed to update password: ' + updateError.message, 'error');
             } else {
                 showFeedback(feedback, '✓ Password updated successfully!', 'success');
+                window.logActivity?.('password.change', 'Changed from Settings');
                 form.reset();
                 // Reset strength meter
                 ['sbar1', 'sbar2', 'sbar3', 'sbar4'].forEach(id => {

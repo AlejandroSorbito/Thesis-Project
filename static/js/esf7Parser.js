@@ -30,6 +30,7 @@ async function saveClassProgram(file, teacherId, reviewed) {
         if (error) throw error;
         localStorage.setItem(`kandili_extracted_class_program_${teacherId}`, JSON.stringify(classProgram));
     }
+    await window.logActivity?.('class_program.upload', `SY ${schoolYear} · ${file.name}`);
 
     return {
         teachingCount: teachingLoads.length,

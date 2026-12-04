@@ -136,4 +136,7 @@ window.restoreClassProgram = async function (historyRow) {
     const cacheKey = `kandili_extracted_class_program_${teacherId}`;
     if (classProgram) localStorage.setItem(cacheKey, JSON.stringify(classProgram));
     else localStorage.removeItem(cacheKey);
+
+    const savedOn = new Date(historyRow.saved_at).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    await window.logActivity?.('class_program.restore', `SY ${schoolYear} · version saved ${savedOn}`);
 };

@@ -168,6 +168,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 .update(updates)
                 .eq('id', user.id);
             if (error) throw error;
+            window.logActivity?.('profile.update', 'Profile page');
 
             if (await loadProfile()) closeEditModal();
         } catch (err) {
@@ -230,6 +231,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             const avatarImg = document.getElementById('profileImageDisplay');
             if (avatarImg) avatarImg.src = `${publicUrl}?t=${Date.now()}`;
+            window.logActivity?.('profile.photo', 'Profile page');
             alert('Profile picture updated successfully!');
         } catch (err) {
             console.error('Profile photo upload failed:', err);

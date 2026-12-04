@@ -294,6 +294,7 @@ async function saveNewSchool(event) {
                 .from('schools')
                 .insert([school]);
             if (error) cloudSyncError = error.message;
+            else window.logActivity?.('school.create', `${school.school_name} (${school.short_code})`);
         } catch (error) {
             cloudSyncError = error.message || 'An unexpected network error occurred.';
         } finally {

@@ -265,6 +265,26 @@
     font-size: 0.88rem;
 }
 
+.history-load-message {
+    padding: 3rem 1rem;
+    margin: 0;
+    text-align: center;
+    color: #64748b;
+}
+
+.history-load-message.is-error {
+    color: #dc2626;
+    font-weight: 600;
+}
+
+.history-load-message[hidden] {
+    display: none;
+}
+
+.history-item-main .history-item-meta {
+    overflow-wrap: anywhere;
+}
+
 /* Responsive Rules */
 @media (max-width: 768px) {
     .history-canvas {

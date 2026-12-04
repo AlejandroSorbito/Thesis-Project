@@ -171,6 +171,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             console.error("Update failed:", error);
             alert("Could not update profile: " + error.message);
         } else {
+            window.logActivity?.('profile.update', 'Profile page');
             editSection.style.display = 'none';
             await loadProfile();
             alert("Profile successfully updated!");
@@ -247,6 +248,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (imageDisplay) {
                 imageDisplay.src = publicUrl + '?t=' + Date.now();
             }
+            window.logActivity?.('profile.photo', 'Profile page');
             alert("Profile picture updated successfully!");
         } catch (err) {
             console.error("Unexpected error during photo upload:", err);

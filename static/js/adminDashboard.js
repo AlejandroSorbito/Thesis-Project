@@ -561,6 +561,7 @@ function setupAddTeacherForm() {
                 }
             }
 
+            window.logActivity?.('account.create', `${roleLabel}: ${firstName} ${lastName} (${school})`);
             alert(`${roleLabel} account created successfully!\n\nRole: ${roleLabel}\nName: ${firstName} ${lastName}\nEmail: ${email}\nSchool: ${school}\nAssignment: ${departmentStr}\nUser Code: ${teacherCode}\nPassword: ${password}`);
 
             document.getElementById('teacherFirstName').value = '';

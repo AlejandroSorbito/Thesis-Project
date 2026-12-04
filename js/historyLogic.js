@@ -3,6 +3,7 @@
 document.addEventListener('DOMContentLoaded', () => {
     initRoleRouting();
     initHistoryFilters();
+    document.getElementById('navRefreshBtn')?.addEventListener('click', () => window.location.reload());
 });
 
 // Role-aware navigation
@@ -75,107 +76,157 @@ function initRoleRouting() {
     }
 }
 
-// Search & Activity Ledger Filters
-function initHistoryFilters() {
+// Activity list: the signed-in user's own entries from activity_log.
+const CATEGORY_STYLE = {
+    submission: { icon: 'icon-submit', badge: 'badge-submit', label: 'Submission' },
+    update: { icon: 'icon-update', badge: 'badge-update', label: 'Update' },
+    admin: { icon: 'icon-approve', badge: 'badge-approve', label: 'Admin' }
+};
+const HISTORY_LIMIT = 300;
+
+function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+}
+
+function describeActivity(row) {
+    const type = window.ACTIVITY_TYPES?.[row.action] || { title: row.action, category: 'update', icon: 'fa-circle-info' };
+    const when = new Date(row.created_at);
+    return {
+        ...type,
+        detail: row.detail || '',
+        timestamp: when.getTime(),
+        dateText: when.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }),
+        timeText: when.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+    };
+}
+
+function renderActivity(entry) {
+    const style = CATEGORY_STYLE[entry.category] || CATEGORY_STYLE.update;
+    const item = document.createElement('div');
+    item.className = 'history-item';
+    item.dataset.category = entry.category;
+    item.dataset.important = entry.important ? 'true' : 'false';
+    item.dataset.timestamp = String(entry.timestamp);
+    item.innerHTML = `
+        <div class="history-icon-circle ${style.icon}">
+            <i class="fas ${escapeHtml(entry.icon)}"></i>
+        </div>
+        <div class="history-item-main">
+            <strong>${escapeHtml(entry.title)}</strong>
+            ${entry.detail ? `<div class="history-item-meta">${escapeHtml(entry.detail)}</div>` : ''}
+        </div>
+        <span class="history-badge ${style.badge}">${style.label}</span>
+        <div class="history-date">${escapeHtml(entry.dateText)}<br><small>${escapeHtml(entry.timeText)}</small></div>`;
+    return item;
+}
+
+async function loadActivity() {
+    const { data: { session } } = await window.supabaseClient.auth.getSession();
+    if (!session?.user) return { error: 'No active session found.' };
+    const { data, error } = await window.supabaseClient
+        .from('activity_log')
+        .select('action, detail, created_at')
+        .eq('user_id', session.user.id)
+        .order('created_at', { ascending: false })
+        .limit(HISTORY_LIMIT);
+    if (error) {
+        console.error('Could not load activity history:', error);
+        return { error: 'Could not load your activity history. Try again later.' };
+    }
+    return { rows: data || [] };
+}
+
+async function initHistoryFilters() {
     const searchInput = document.getElementById('searchInput');
     const filterSelect = document.getElementById('filterType');
     const searchBtn = document.getElementById('searchBtn');
     const resetBtn = document.getElementById('resetBtn');
     const historyList = document.getElementById('historyList');
+    const loadMessage = document.getElementById('historyLoadMessage');
     const emptyState = document.getElementById('historyEmpty');
+    const emptyTitle = document.getElementById('historyEmptyTitle');
     const modeButtons = Array.from(document.querySelectorAll('[data-history-mode]'));
 
     if (!historyList) return;
 
-    const items = Array.from(historyList.querySelectorAll('.history-item'));
+    const role = (sessionStorage.getItem('kandili_user_role') || '').toLowerCase();
+    const adminOption = filterSelect?.querySelector('option[value="admin"]');
+    if (adminOption) adminOption.hidden = role !== 'admin';
+
+    const { rows, error } = await loadActivity();
+    if (error) {
+        loadMessage.textContent = error;
+        loadMessage.classList.add('is-error');
+        return;
+    }
+    loadMessage.hidden = true;
+
+    // Rows arrive newest first. Each keeps its full text for the search box.
+    const items = rows.map((row) => {
+        const entry = describeActivity(row);
+        const item = renderActivity(entry);
+        item.dataset.search = [entry.title, entry.detail, entry.dateText, entry.timeText, CATEGORY_STYLE[entry.category]?.label]
+            .join(' ').toLowerCase();
+        historyList.appendChild(item);
+        return item;
+    });
     let activeMode = 'recent';
 
     function applyFilters() {
         const query = (searchInput?.value || '').trim().toLowerCase();
         const selectedCategory = (filterSelect?.value || 'all').toLowerCase();
-        const role = (
-            new URLSearchParams(window.location.search).get('origin') ||
-            sessionStorage.getItem('kandili_user_role') ||
-            'teacher'
-        ).toLowerCase();
-        const highPriorityActions = {
-            teacher: new Set(['leave-approval', 'schedule-shift', 'assessment-submission', 'submission']),
-            principal: new Set(['leave-approval', 'schedule-shift', 'assessment-submission', 'approval', 'review']),
-            admin: new Set(['leave-approval', 'schedule-shift', 'assessment-submission', 'approval', 'review'])
-        };
-        const relevantActions = highPriorityActions[role] || highPriorityActions.teacher;
-        const sortedItems = [...items].sort((a, b) => {
-            const timestampA = Date.parse(a.dataset.timestamp || '');
-            const timestampB = Date.parse(b.dataset.timestamp || '');
-            return (Number.isFinite(timestampB) ? timestampB : 0) -
-                (Number.isFinite(timestampA) ? timestampA : 0);
-        });
         let visibleCount = 0;
 
-        sortedItems.forEach(item => {
-            const keywords = (item.getAttribute('data-keywords') || '').toLowerCase();
-            const textContent = item.textContent.toLowerCase();
-            const category = (item.getAttribute('data-category') || '').toLowerCase();
-            const actionCategory = (item.getAttribute('data-action-category') || '').toLowerCase();
-            const relevantRoles = (item.getAttribute('data-relevant-roles') || '')
-                .toLowerCase()
-                .split(',')
-                .map(itemRole => itemRole.trim())
-                .filter(Boolean);
-
-            const matchesQuery = !query || keywords.includes(query) || textContent.includes(query);
-            const matchesCategory = selectedCategory === 'all' || category === selectedCategory;
-            const matchesMode = activeMode === 'recent' ||
-                (relevantActions.has(actionCategory) && relevantRoles.includes(role));
-
-            historyList.appendChild(item);
-            if (matchesQuery && matchesCategory && matchesMode) {
-                item.style.display = 'flex';
-                visibleCount++;
-            } else {
-                item.style.display = 'none';
-            }
+        items.forEach((item) => {
+            const matchesQuery = !query || item.dataset.search.includes(query);
+            const matchesCategory = selectedCategory === 'all' || item.dataset.category === selectedCategory;
+            const matchesMode = activeMode === 'recent' || item.dataset.important === 'true';
+            const visible = matchesQuery && matchesCategory && matchesMode;
+            item.style.display = visible ? 'flex' : 'none';
+            if (visible) visibleCount++;
         });
 
         if (emptyState) {
             emptyState.style.display = visibleCount === 0 ? 'block' : 'none';
             const emptyMessage = emptyState.querySelector('p');
-            if (emptyMessage && activeMode === 'relevant') {
-                emptyMessage.textContent = 'No relevant activity found for your role and current filters.';
-            } else if (emptyMessage) {
-                emptyMessage.textContent = 'Try adjusting your search keywords or switching category filters.';
+            if (!items.length) {
+                if (emptyTitle) emptyTitle.textContent = 'No activity yet';
+                if (emptyMessage) emptyMessage.textContent = 'Uploads, assessments and account changes you make will be listed here.';
+            } else {
+                if (emptyTitle) emptyTitle.textContent = 'No matching activity found';
+                if (emptyMessage) {
+                    emptyMessage.textContent = activeMode === 'relevant'
+                        ? 'No key actions match your current filters.'
+                        : 'Try adjusting your search keywords or switching category filters.';
+                }
             }
         }
     }
 
-    // Trigger filters on search click, enter key, and dropdown select change
+    function setMode(mode) {
+        activeMode = mode;
+        modeButtons.forEach((button) => {
+            const isActive = button.dataset.historyMode === mode;
+            button.classList.toggle('is-active', isActive);
+            button.setAttribute('aria-pressed', String(isActive));
+        });
+    }
+
     searchBtn?.addEventListener('click', applyFilters);
     searchInput?.addEventListener('keyup', (e) => {
         if (e.key === 'Enter') applyFilters();
     });
     filterSelect?.addEventListener('change', applyFilters);
-    modeButtons.forEach(button => {
+    modeButtons.forEach((button) => {
         button.addEventListener('click', () => {
-            activeMode = button.dataset.historyMode === 'relevant' ? 'relevant' : 'recent';
-            modeButtons.forEach(modeButton => {
-                const isActive = modeButton === button;
-                modeButton.classList.toggle('is-active', isActive);
-                modeButton.setAttribute('aria-pressed', String(isActive));
-            });
+            setMode(button.dataset.historyMode === 'relevant' ? 'relevant' : 'recent');
             applyFilters();
         });
     });
-
-    // Reset button
     resetBtn?.addEventListener('click', () => {
         if (searchInput) searchInput.value = '';
         if (filterSelect) filterSelect.value = 'all';
-        activeMode = 'recent';
-        modeButtons.forEach(button => {
-            const isActive = button.dataset.historyMode === 'recent';
-            button.classList.toggle('is-active', isActive);
-            button.setAttribute('aria-pressed', String(isActive));
-        });
+        setMode('recent');
         applyFilters();
     });
 

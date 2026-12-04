@@ -113,6 +113,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 if (error) {
                     console.warn('Profile update warning:', error.message);
+                } else {
+                    window.logActivity?.('account.edit', `${lastName}, ${firstName} (${teacherCode})`);
                 }
             }
 
