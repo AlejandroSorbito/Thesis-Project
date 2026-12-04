@@ -67,7 +67,7 @@
                     <h3 class="report-dept-title" id="reportSchoolName">Department of Education</h3>
                 </div>
                 <h4 class="report-sub-title">Teaching Load &amp; Ancillary Workload Report</h4>
-                <p class="report-meta">School year: <span id="reportSchoolYears">Not set</span> &bull; Generated <span id="reportGeneratedDate"></span></p>
+                <p class="report-meta">SY <span id="reportSchoolYears"></span> &bull; Generated <span id="reportGeneratedDate"></span></p>
             </div>
 
             <div class="profile-metrics-grid">
@@ -105,7 +105,6 @@
                     <tr>
                         <th>Subject</th>
                         <th>Grade Level</th>
-                        <th>School Year</th>
                         <th class="text-right">Minutes / Week</th>
                         <th class="text-right">Weekly Hours</th>
                     </tr>
@@ -113,7 +112,7 @@
                 <tbody id="teachingLoadBody"></tbody>
                 <tfoot>
                     <tr>
-                        <td colspan="4" class="font-bold">Subtotal Teaching Load:</td>
+                        <td colspan="3" class="font-bold">Subtotal Teaching Load:</td>
                         <td class="text-right font-bold text-blue" id="subtotalTeachingLoad"></td>
                     </tr>
                 </tfoot>
@@ -125,14 +124,13 @@
                     <tr>
                         <th>Assignment</th>
                         <th>Category</th>
-                        <th>School Year</th>
                         <th class="text-right">Hours / Week</th>
                     </tr>
                 </thead>
                 <tbody id="ancillaryLoadBody"></tbody>
                 <tfoot>
                     <tr>
-                        <td colspan="3" class="font-bold">Subtotal Ancillary Load:</td>
+                        <td colspan="2" class="font-bold">Subtotal Ancillary Load:</td>
                         <td class="text-right font-bold text-blue" id="subtotalAncillaryLoad"></td>
                     </tr>
                 </tfoot>

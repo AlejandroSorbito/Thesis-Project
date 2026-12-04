@@ -87,7 +87,7 @@ async function loadDiagnostic() {
     const buttons = [document.getElementById('btnPrintReport'), document.getElementById('downloadPdfBtn')];
     buttons.forEach((btn) => { if (btn) btn.disabled = true; });
 
-    const { teacher, error } = await window.fetchTeacherForPrincipal(params.get('id'));
+    const { teacher, schoolYear, error } = await window.fetchTeacherForPrincipal(params.get('id'));
     if (error) {
         message.textContent = error;
         message.classList.add('is-error');
@@ -107,7 +107,7 @@ async function loadDiagnostic() {
     setText('diagnosticDept', teacher.department || 'Not set');
 
     const hoursEl = document.getElementById('diagnosticHours');
-    hoursEl.textContent = `${wlu.totalHours} hrs/week (${wlu.status})`;
+    hoursEl.textContent = `${wlu.totalHours} hrs/week in SY ${schoolYear} (${wlu.status})`;
     hoursEl.className = `info-val ${wlu.statusClass}`;
 
     const tierEl = document.getElementById('diagnosticRiskTier');

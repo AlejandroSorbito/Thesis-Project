@@ -98,7 +98,7 @@ async function loadPrincipalDashboardData() {
         }
 
         // Filter Teachers by Role and Principal's School
-        const { data: teachers, error } = await window.supabaseClient
+        const { data: schoolTeachers, error } = await window.supabaseClient
             .from('profiles')
             .select(`
                 id,
@@ -109,12 +109,14 @@ async function loadPrincipalDashboardData() {
                 teacher_code,
                 school,
                 class_program,
-                teaching_loads ( minutes_per_week ),
+                teaching_loads ( minutes_per_week, school_year ),
                 ancillary_duties ( * ),
                 burnout_assessments ( * )
             `)
             .eq('role', 'teacher')
             .eq('school', principalSchool);
+        // Only this school year's workload counts.
+        const teachers = (schoolTeachers || []).map((teacher) => window.forSchoolYear(teacher, window.currentSchoolYear()));
 
         if (error) {
             console.error("Error fetching principal dashboard data:", error.message);
@@ -616,7 +618,7 @@ function renderPrincipalFacultyTable(teachers) {
                         </div>
                     </div>
                 </div>
-                <button class="btn btn-outline" style="width: 100%; margin-top: 1rem;" onclick="window.location.href='classprogram.html?teacherId=${teacher.id}'">📄 View Class Program</button>
+                <button class="btn btn-outline" style="width: 100%; margin-top: 1rem;" onclick="window.location.href='../teacher/classprogram.html?teacherId=${teacher.id}'">📄 View Class Program</button>
             `;
             directoryGrid.appendChild(card);
         });

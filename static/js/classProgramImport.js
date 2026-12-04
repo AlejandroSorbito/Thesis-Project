@@ -44,10 +44,7 @@ function cellText(value) {
     return String(value ?? '').replace(/\s+/g, ' ').trim();
 }
 
-function normaliseSchoolYear(text) {
-    const match = String(text || '').match(/(\d{4})\s*[-–]\s*(\d{4})/);
-    return match ? `${match[1]}-${match[2]}` : '';
-}
+const normaliseSchoolYear = (text) => window.normaliseSchoolYear(text);
 
 function isTeachingSubject(name) {
     const lower = cellText(name).toLowerCase();

@@ -422,10 +422,7 @@ async function loadClassProgramHistory(userId) {
 // current one (a school year starts in June).
 function getActiveSchoolYear() {
     const shown = document.getElementById('dashSYVal')?.textContent.trim() || '';
-    if (/\d{4}\s*-\s*\d{4}/.test(shown)) return shown;
-    const now = new Date();
-    const startYear = now.getMonth() >= 5 ? now.getFullYear() : now.getFullYear() - 1;
-    return `${startYear}-${startYear + 1}`;
+    return /\d{4}\s*-\s*\d{4}/.test(shown) ? shown : window.currentSchoolYear();
 }
 
 // Workload queries run before the timetable is drawn, so show the saved

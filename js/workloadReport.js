@@ -40,7 +40,7 @@ async function loadReport() {
     const buttons = [document.getElementById('btnPrintReport'), document.getElementById('downloadPdfBtn')];
     buttons.forEach((btn) => { if (btn) btn.disabled = true; });
 
-    const { teacher, viewer, error } = await window.fetchTeacherForPrincipal(params.get('id'));
+    const { teacher, viewer, schoolYear, error } = await window.fetchTeacherForPrincipal(params.get('id'));
     if (error) {
         message.textContent = error;
         message.classList.add('is-error');
@@ -54,8 +54,7 @@ async function loadReport() {
     const code = teacher.teacher_code || params.get('code') || 'Not assigned';
 
     setText('reportSchoolName', teacher.school || 'Department of Education');
-    const years = [...new Set([...teachingLoads, ...duties].map((row) => row.school_year).filter(Boolean))].sort();
-    setText('reportSchoolYears', years.join(', ') || teacher.class_program?.schoolYear || 'Not set');
+    setText('reportSchoolYears', schoolYear);
     setText('reportGeneratedDate', new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }));
 
     setText('reportFacultyName', name);
@@ -77,18 +76,17 @@ async function loadReport() {
             <tr>
                 <td>${escapeHtml(load.subject_category)}</td>
                 <td>${escapeHtml(load.grade_level || '-')}</td>
-                <td>${escapeHtml(load.school_year || '-')}</td>
                 <td class="text-right">${Number(load.minutes_per_week) || 0}</td>
                 <td class="text-right font-bold">${hours((Number(load.minutes_per_week) || 0) / 60)}</td>
             </tr>`).join('');
     } else if (wlu.teachingHours > 0) {
         teachingBody.innerHTML = `
             <tr>
-                <td colspan="4">From the uploaded class program timetable (no subject breakdown saved)</td>
+                <td colspan="3">From the uploaded class program timetable (no subject breakdown saved)</td>
                 <td class="text-right font-bold">${hours(wlu.teachingHours)}</td>
             </tr>`;
     } else {
-        teachingBody.innerHTML = '<tr><td colspan="5" class="empty-row">No teaching load recorded.</td></tr>';
+        teachingBody.innerHTML = `<tr><td colspan="4" class="empty-row">No teaching load recorded for SY ${schoolYear}.</td></tr>`;
     }
     setText('subtotalTeachingLoad', `${hours(wlu.teachingHours)}/wk`);
 
@@ -98,10 +96,9 @@ async function loadReport() {
             <tr>
                 <td>${escapeHtml(window.dutyTitle(duty))}</td>
                 <td>${window.isSpecialAssignment(duty) ? 'Special assignment' : 'Ancillary duty'}</td>
-                <td>${escapeHtml(duty.school_year || '-')}</td>
                 <td class="text-right font-bold">${hours(parseFloat(duty.hours_per_week || duty.hours || 0))}</td>
             </tr>`).join('')
-        : '<tr><td colspan="4" class="empty-row">No ancillary duties recorded.</td></tr>';
+        : `<tr><td colspan="3" class="empty-row">No ancillary duties recorded for SY ${schoolYear}.</td></tr>`;
     setText('subtotalAncillaryLoad', `${hours(wlu.ancillaryHours + wlu.assignmentHours)}/wk`);
 
     const findings = [];
@@ -116,7 +113,7 @@ async function loadReport() {
         findings.push({ ok: true, text: `Combined workload (${hours(wlu.totalHours)}) is within the 40-hour weekly limit.` });
     }
     if (!teachingLoads.length && !duties.length && wlu.totalHours === 0) {
-        findings.push({ ok: false, text: 'No workload has been recorded for this teacher yet.' });
+        findings.push({ ok: false, text: `No workload has been recorded for this teacher for SY ${schoolYear}.` });
     }
     document.getElementById('evaluationList').innerHTML = findings.map((finding) => `
         <li class="${finding.ok ? 'text-success' : 'text-danger'}">
