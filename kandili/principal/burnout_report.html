@@ -9,9 +9,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
 
-    <!-- Chart.js CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-
     <!-- Supabase CDN & html2pdf -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
@@ -46,9 +43,9 @@
         <div class="report-actions no-print">
             <div>
                 <span class="badge-anonymized-doc">
-                    <i class="fas fa-user-shield"></i> ANONYMIZED MBI-ES DIAGNOSTIC DOCUMENT
+                    <i class="fas fa-user-shield"></i> ANONYMIZED MBI-ES DOCUMENT
                 </span>
-                <h2 class="report-title">Burnout Risk Diagnostic Profile</h2>
+                <h2 class="report-title">Burnout Risk Diagnostic</h2>
             </div>
             <div class="report-action-buttons">
                 <button id="btnPrintReport" class="btn-outline" type="button">
@@ -60,108 +57,85 @@
             </div>
         </div>
 
-        <!-- MAIN REPORT CANVAS -->
-        <div class="report-card document-sheet" id="reportDocumentSheet">
-            
-            <!-- OFFICIAL HEADER -->
+        <!-- MAIN REPORT CANVAS (filled by js/burnoutReport.js) -->
+        <p class="report-load-message" id="reportLoadMessage">Loading report...</p>
+        <div class="report-card document-sheet" id="reportDocumentSheet" hidden>
+
             <div class="report-header">
                 <div class="deped-seal-banner">
                     <span class="seal-icon"><i class="fas fa-shield-halved"></i></span>
-                    <h3 class="report-dept-title">Kandili Faculty Wellness Analytics Engine</h3>
+                    <h3 class="report-dept-title" id="diagnosticSchool">Kandili Faculty Wellness</h3>
                 </div>
-                <h4 class="report-sub-title">Maslach Burnout Inventory for Educators (MBI-ES) Standardized Audit</h4>
-                <p class="report-meta">R.A. 10173 Protected &bull; Audit Cycle: Mid-Year &bull; Validated Assessment</p>
+                <h4 class="report-sub-title">Maslach Burnout Inventory for Educators (MBI-ES) Diagnostic</h4>
+                <p class="report-meta">Protected under R.A. 10173 (Data Privacy Act) &bull; Assessed <span id="diagnosticAssessedDate">-</span> &bull; Generated <span id="diagnosticGeneratedDate"></span></p>
             </div>
 
-            <!-- TEACHER CODE METRICS GRID -->
             <div class="profile-metrics-grid">
                 <div>
                     <table class="profile-info-table">
                         <tr>
-                            <td class="info-label">Subject Code:</td>
-                            <td class="info-val"><code class="code-highlight" id="diagnosticTeacherCode">TCH-012</code></td>
+                            <td class="info-label">Teacher Code:</td>
+                            <td class="info-val"><code class="code-highlight" id="diagnosticTeacherCode"></code></td>
                         </tr>
                         <tr>
-                            <td class="info-label">Anonymization:</td>
-                            <td class="info-val text-success"><i class="fas fa-check-circle"></i> Strict Teacher Code Identification</td>
+                            <td class="info-label">Identification:</td>
+                            <td class="info-val text-success"><i class="fas fa-check-circle"></i> Teacher code only, no name</td>
                         </tr>
                         <tr>
                             <td class="info-label">Department:</td>
-                            <td class="info-val" id="diagnosticDept">Araling Panlipunan</td>
+                            <td class="info-val" id="diagnosticDept"></td>
                         </tr>
                         <tr>
-                            <td class="info-label">Assigned Workload:</td>
-                            <td class="info-val text-danger" id="diagnosticHours">48.0 hrs/week (Overloaded)</td>
+                            <td class="info-label">Weekly Workload:</td>
+                            <td class="info-val" id="diagnosticHours"></td>
                         </tr>
                     </table>
                 </div>
 
                 <div class="overall-tier-box" id="diagnosticTierBox">
-                    <span class="tier-label">DIAGNOSTIC RISK TIER</span>
-                    <span class="tier-val text-danger" id="diagnosticRiskTier">HIGH BURNOUT RISK</span>
-                    <span class="tier-sub" id="diagnosticRiskSub">Critical Fatigue Intervention Recommended</span>
+                    <span class="tier-label">BURNOUT RISK</span>
+                    <span class="tier-val" id="diagnosticRiskTier"></span>
+                    <span class="tier-sub" id="diagnosticRiskSub"></span>
                 </div>
             </div>
 
-            <!-- MBI-ES SUBSCALES BREAKDOWN -->
-            <h4 class="section-title"><i class="fas fa-chart-line icon-purple"></i> 1. Standardized MBI-ES Subscale Profile</h4>
-            
+            <h4 class="section-title"><i class="fas fa-chart-line icon-purple"></i> 1. MBI-ES Subscale Profile</h4>
             <div class="subscales-grid">
-                <!-- Subscale 1: EE -->
                 <div class="subscale-card" id="cardEE">
                     <div class="subscale-header">
                         <span class="subscale-title">Emotional Exhaustion (EE)</span>
-                        <span class="subscale-badge" id="badgeEE">High Risk</span>
+                        <span class="subscale-badge" id="badgeEE"></span>
                     </div>
                     <div class="subscale-body">
-                        <span class="subscale-score" id="scoreEE">31 <span class="subscale-max">/ 54</span></span>
-                        <p class="subscale-desc" id="descEE">High emotional depletion and fatigue due to excessive workload burden (Benchmark: &ge;27 High).</p>
+                        <span class="subscale-score" id="scoreEE"></span>
+                        <p class="subscale-desc">Feeling emotionally drained by work. 27 or more is high; 17 to 26 is moderate.</p>
                     </div>
                 </div>
-
-                <!-- Subscale 2: DP -->
                 <div class="subscale-card" id="cardDP">
                     <div class="subscale-header">
                         <span class="subscale-title">Depersonalization (DP)</span>
-                        <span class="subscale-badge" id="badgeDP">High Risk</span>
+                        <span class="subscale-badge" id="badgeDP"></span>
                     </div>
                     <div class="subscale-body">
-                        <span class="subscale-score" id="scoreDP">15 <span class="subscale-max">/ 30</span></span>
-                        <p class="subscale-desc" id="descDP">Elevated detached or cynical response toward work environment (Benchmark: &ge;13 High).</p>
+                        <span class="subscale-score" id="scoreDP"></span>
+                        <p class="subscale-desc">Detached or cynical feelings toward students and work. 13 or more is high; 7 to 12 is moderate.</p>
                     </div>
                 </div>
-
-                <!-- Subscale 3: PA -->
                 <div class="subscale-card" id="cardPA">
                     <div class="subscale-header">
                         <span class="subscale-title">Personal Accomplishment (PA)</span>
-                        <span class="subscale-badge" id="badgePA">Reduced Efficacy</span>
+                        <span class="subscale-badge" id="badgePA"></span>
                     </div>
                     <div class="subscale-body">
-                        <span class="subscale-score" id="scorePA">26 <span class="subscale-max">/ 48</span></span>
-                        <p class="subscale-desc" id="descPA">Declining feelings of competence and successful achievement in teaching (Benchmark: &le;30 Low).</p>
+                        <span class="subscale-score" id="scorePA"></span>
+                        <p class="subscale-desc">Sense of competence and achievement. Lower is worse: below 22 means reduced efficacy; 22 to 31 is moderate.</p>
                     </div>
                 </div>
             </div>
 
-            <!-- RECOMMENDED ORGANIZATIONAL RELIEF STRATEGIES -->
-            <h4 class="section-title" style="margin-top: 2rem;"><i class="fas fa-shield-heart icon-purple"></i> 2. Recommended Organizational Relief Strategies</h4>
-            
+            <h4 class="section-title section-title--spaced"><i class="fas fa-shield-heart icon-purple"></i> 2. Suggested Support</h4>
             <div class="relief-box">
-                <ul class="relief-list" id="reliefStrategiesList">
-                    <li>
-                        <i class="fas fa-check-circle text-purple"></i>
-                        <span><strong>Immediate Ancillary Offloading:</strong> Transfer Grade 9 Advisory Duty or SDRRM Coordinator responsibility (-8 hrs/wk target) via the Principal Simulator.</span>
-                    </li>
-                    <li>
-                        <i class="fas fa-check-circle text-purple"></i>
-                        <span><strong>Institutional Check-In Pulse:</strong> Schedule a supportive administrative conversation focusing on resource provision rather than performance metrics.</span>
-                    </li>
-                    <li>
-                        <i class="fas fa-check-circle text-purple"></i>
-                        <span><strong>Peer Co-Teaching Support:</strong> Pair with an optimal-capacity teacher (&lt;35 hrs/wk) for departmental committee tasks.</span>
-                    </li>
-                </ul>
+                <ul class="relief-list" id="reliefStrategiesList"></ul>
             </div>
 
         </div>
@@ -178,6 +152,7 @@
     <script src="../../static/js/supabaseClient.js"></script>
     <script src="../../static/js/authGuard.js" data-allowed-roles="principal"></script>
     <script src="../../static/js/logout.js"></script>
+    <script src="../../static/js/workloadManager.js"></script>
     <!-- Dynamic Diagnostic Logic -->
     <script src="../../js/burnoutReport.js"></script>
 </body>

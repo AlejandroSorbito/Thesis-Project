@@ -1,170 +1,149 @@
-// Burnout diagnostic report: loads MBI-ES subscales and relief strategies for the teacher code in the URL.
+// Burnout diagnostic for principals: one teacher's latest MBI-ES assessment,
+// identified by teacher code only. Uses the same classification as the
+// burnout directory and the teacher's own report.
+
+const RISK_DISPLAY = {
+    high: { label: 'HIGH RISK', note: 'Supportive follow-up recommended', theme: 'danger', box: '' },
+    moderate: { label: 'MODERATE RISK', note: 'Monitor and check in', theme: 'warning', box: 'tier-moderate' },
+    low: { label: 'LOW RISK', note: 'No immediate concern', theme: 'success', box: 'tier-low' },
+    unassessed: { label: 'NOT ASSESSED', note: 'No MBI-ES assessment on record', theme: 'muted', box: 'tier-unassessed' }
+};
+const SUBSCALE_DISPLAY = {
+    high: { card: 'subscale-danger', badge: 'badge-high' },
+    moderate: { card: 'subscale-warning', badge: 'badge-mod' },
+    low: { card: 'subscale-success', badge: 'badge-optimal' }
+};
 
 document.addEventListener('DOMContentLoaded', () => {
-    initBurnoutDiagnostic();
-
     document.getElementById('btnBackDirectory')?.addEventListener('click', () => {
         window.location.href = 'burnout_reports_directory.html';
     });
-    document.getElementById('btnPrintReport')?.addEventListener('click', () => window.print());
     document.getElementById('refreshBtn')?.addEventListener('click', () => window.location.reload());
+    document.getElementById('btnPrintReport')?.addEventListener('click', () => window.print());
+    document.getElementById('downloadPdfBtn')?.addEventListener('click', downloadPdf);
+
+    loadDiagnostic();
 });
 
-function initBurnoutDiagnostic() {
-    const diagnosticDatabase = {
-        'TCH-012': {
-            dept: 'Araling Panlipunan',
-            workloadText: '48.0 hrs/week (Critical Overload)',
-            riskTier: 'HIGH BURNOUT RISK',
-            riskTheme: 'danger',
-            riskSub: 'Critical Fatigue Intervention Recommended',
-            ee: { score: 31, badge: 'High Risk', theme: 'danger', desc: 'High emotional depletion and fatigue due to excessive workload burden (Benchmark: ≥27 High).' },
-            dp: { score: 15, badge: 'High Risk', theme: 'danger', desc: 'Elevated detached or cynical response toward work environment (Benchmark: ≥13 High).' },
-            pa: { score: 26, badge: 'Reduced Efficacy', theme: 'danger', desc: 'Declining feelings of competence and successful achievement in teaching (Benchmark: ≤30 Low).' },
-            strategies: [
-                '<strong>Immediate Ancillary Offloading:</strong> Transfer Grade 9 Advisory Duty or SDRRM Coordinator responsibility (-8 hrs/wk target) via the Principal Simulator.',
-                '<strong>Institutional Check-In Pulse:</strong> Schedule a supportive administrative conversation focusing on resource provision rather than performance metrics.',
-                '<strong>Peer Co-Teaching Support:</strong> Pair with an optimal-capacity teacher (<35 hrs/wk) for departmental committee tasks.'
-            ]
-        },
-        'TCH-018': {
-            dept: 'English',
-            workloadText: '46.5 hrs/week (Critical Overload)',
-            riskTier: 'HIGH BURNOUT RISK',
-            riskTheme: 'danger',
-            riskSub: 'Advisory Task Rebalancing Required',
-            ee: { score: 28, badge: 'High Risk', theme: 'danger', desc: 'Pronounced emotional exhaustion from large class sizes and ancillary committee work.' },
-            dp: { score: 14, badge: 'High Risk', theme: 'danger', desc: 'Moderate-to-high detachment; increased frustration observed in qualitative feedback.' },
-            pa: { score: 28, badge: 'Reduced Efficacy', theme: 'warning', desc: 'Subtle feelings of stalled achievement; requires administrative validation.' },
-            strategies: [
-                '<strong>Class Size Redistribution:</strong> Reassign one English reading section to co-faculty.',
-                '<strong>DepEd Form Automation:</strong> Provide digital grading templates to reduce non-teaching documentation hours.',
-                '<strong>Mentorship Assignment:</strong> Step back from Lead LAC Facilitator role to allow peer rotation.'
-            ]
-        },
-        'TCH-003': {
-            dept: 'Science',
-            workloadText: '40.0 hrs/week (At Maximum Capacity)',
-            riskTier: 'MODERATE RISK (EARLY STRAIN)',
-            riskTheme: 'warning',
-            riskSub: 'Preventive Task Capping Advised',
-            ee: { score: 22, badge: 'Moderate Risk', theme: 'warning', desc: 'Moderate exhaustion levels; manageable if workload remains strictly under 40 hours.' },
-            dp: { score: 9, badge: 'Moderate Risk', theme: 'warning', desc: 'Normal interpersonal detachment under peak grading periods.' },
-            pa: { score: 33, badge: 'Moderate Efficacy', theme: 'warning', desc: 'Healthy self-efficacy balance maintained with department peers.' },
-            strategies: [
-                '<strong>Cap Administrative Additions:</strong> Restrict new committee assignments for the rest of SY 2026–2027.',
-                '<strong>Laboratory Assistant Allocation:</strong> Reallocate student assistant or intern hours for science lab inventory.'
-            ]
-        },
-        'TCH-008': {
-            dept: 'Mathematics',
-            workloadText: '36.0 hrs/week (Optimal Range)',
-            riskTier: 'LOW BURNOUT RISK',
-            riskTheme: 'success',
-            riskSub: 'Healthy Professional Balance Observed',
-            ee: { score: 12, badge: 'Low Risk', theme: 'optimal', desc: 'Low emotional exhaustion; strong instructional stamina and motivation.' },
-            dp: { score: 4, badge: 'Low Risk', theme: 'optimal', desc: 'High empathy and positive engagement with students.' },
-            pa: { score: 41, badge: 'High Efficacy', theme: 'optimal', desc: 'High accomplishment, confidence, and job satisfaction.' },
-            strategies: [
-                '<strong>Eligible for Mentorship Leadership:</strong> Qualified to lead advisory support or assist overloaded faculty in departmental projects.'
-            ]
-        },
-        'TCH-004': {
-            dept: 'MAPEH',
-            workloadText: '28.0 hrs/week (Underload Capacity)',
-            riskTier: 'LOW BURNOUT RISK',
-            riskTheme: 'success',
-            riskSub: 'High Availability For Ancillary Delegation',
-            ee: { score: 10, badge: 'Low Risk', theme: 'optimal', desc: 'Minimal exhaustion; significant unused instructional bandwidth.' },
-            dp: { score: 3, badge: 'Low Risk', theme: 'optimal', desc: 'Optimal teacher-student connection.' },
-            pa: { score: 44, badge: 'High Efficacy', theme: 'optimal', desc: 'Outstanding professional morale and active engagement.' },
-            strategies: [
-                '<strong>Task Ingestion Candidate:</strong> Strong candidate to absorb 4–6 ancillary hours (e.g., sports coordination or club adviser).'
-            ]
-        }
-    };
-
-    // Parse URL Parameter
-    const urlParams = new URLSearchParams(window.location.search);
-    const teacherCode = urlParams.get('code') || 'TCH-012';
-    const reportData = diagnosticDatabase[teacherCode] || diagnosticDatabase['TCH-012'];
-
-    // Render Text Metadata
-    const codeElem = document.getElementById('diagnosticTeacherCode');
-    const deptElem = document.getElementById('diagnosticDept');
-    const hoursElem = document.getElementById('diagnosticHours');
-    const tierBox = document.getElementById('diagnosticTierBox');
-    const tierElem = document.getElementById('diagnosticRiskTier');
-    const subElem = document.getElementById('diagnosticRiskSub');
-
-    if (codeElem) codeElem.textContent = teacherCode;
-    if (deptElem) deptElem.textContent = reportData.dept;
-    if (hoursElem) {
-        hoursElem.textContent = reportData.workloadText;
-        hoursElem.className = `info-val text-${reportData.riskTheme}`;
-    }
-
-    if (tierElem) {
-        tierElem.textContent = reportData.riskTier;
-        tierElem.className = `tier-val text-${reportData.riskTheme}`;
-    }
-
-    if (subElem) subElem.textContent = reportData.riskSub;
-
-    if (tierBox) {
-        tierBox.className = `overall-tier-box ${reportData.riskTheme === 'danger' ? '' : 'tier-' + reportData.riskTheme}`;
-    }
-
-    // Render Subscales
-    renderSubscale('EE', reportData.ee, 54);
-    renderSubscale('DP', reportData.dp, 30);
-    renderSubscale('PA', reportData.pa, 48);
-
-    // Render Relief Strategies
-    const listElem = document.getElementById('reliefStrategiesList');
-    if (listElem && reportData.strategies) {
-        listElem.innerHTML = reportData.strategies
-            .map(s => `<li><i class="fas fa-check-circle text-purple"></i><span>${s}</span></li>`)
-            .join('');
-    }
+function setText(id, value) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = value;
 }
 
-function renderSubscale(key, data, max) {
+function formatDate(value) {
+    return new Date(value).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+}
+
+function renderSubscale(key, score, max, level) {
     const card = document.getElementById(`card${key}`);
     const badge = document.getElementById(`badge${key}`);
-    const score = document.getElementById(`score${key}`);
-    const desc = document.getElementById(`desc${key}`);
+    const scoreEl = document.getElementById(`score${key}`);
 
-    if (card) {
-        card.className = `subscale-card subscale-${data.theme}`;
+    if (score == null) {
+        card.className = 'subscale-card';
+        badge.className = 'subscale-badge';
+        badge.textContent = 'Not assessed';
+        scoreEl.innerHTML = `- <span class="subscale-max">/ ${max}</span>`;
+        return;
     }
-    if (badge) {
-        badge.textContent = data.badge;
-        badge.className = `subscale-badge badge-${data.theme === 'danger' ? 'high' : (data.theme === 'warning' ? 'mod' : 'optimal')}`;
-    }
-    if (score) {
-        score.innerHTML = `${data.score} <span class="subscale-max">/ ${max}</span>`;
-    }
-    if (desc) {
-        desc.textContent = data.desc;
-    }
+    const style = SUBSCALE_DISPLAY[level.concern];
+    card.className = `subscale-card ${style.card}`;
+    badge.className = `subscale-badge ${style.badge}`;
+    badge.textContent = level.label;
+    scoreEl.innerHTML = `${score} <span class="subscale-max">/ ${max}</span>`;
 }
 
-// PDF Direct Download Handler
-document.getElementById('downloadPdfBtn')?.addEventListener('click', () => {
-    const reportCard = document.querySelector('.report-card');
-    const teacherCode = document.getElementById('diagnosticTeacherCode')?.textContent.trim() || 'ANONYMIZED';
-    
-    if (!reportCard) return;
+// Suggestions follow from the scores and workload; nothing is shown that the
+// data doesn't support.
+function supportSuggestions(burnout, levels, wlu) {
+    if (!burnout.hasAssessment) {
+        return ['<strong>Request an assessment:</strong> ask the teacher to complete the MBI-ES check-in so their well-being can be reviewed.'];
+    }
+    const items = [];
+    if (levels.ee.concern === 'high') {
+        items.push(`<strong>Review workload:</strong> emotional exhaustion is high. Current workload is ${wlu.totalHours} hrs/week, including ${(wlu.ancillaryHours + wlu.assignmentHours).toFixed(1)} hrs of ancillary duties and assignments; consider redistributing some of these.`);
+    } else if (['OVERLOAD', 'MAXIMIZED', 'HIGH'].includes(wlu.status)) {
+        items.push(`<strong>Watch workload:</strong> the workload status is ${wlu.status} (${wlu.totalHours} hrs/week), which can raise exhaustion over time.`);
+    }
+    if (levels.dp.concern === 'high') {
+        items.push('<strong>Supportive check-in:</strong> depersonalization is high. Schedule a private conversation focused on support and resources, not performance.');
+    }
+    if (levels.pa.concern === 'high') {
+        items.push('<strong>Recognition and mentoring:</strong> personal accomplishment is low. Acknowledge the teacher\'s work and offer LAC sessions or peer mentoring.');
+    }
+    if (!items.length && burnout.tier === 'moderate') {
+        items.push('<strong>Check in regularly:</strong> overall risk is moderate. Follow up at the next assessment cycle.');
+    }
+    if (!items.length) {
+        items.push('<strong>No immediate action needed:</strong> continue regular wellness check-ins.');
+    }
+    return items;
+}
 
-    const opt = {
-        margin:       [10, 10, 10, 10],
-        filename:     `MBI_Burnout_Diagnostic_${teacherCode}.pdf`,
-        image:        { type: 'jpeg', quality: 0.98 },
-        html2canvas:  { scale: 2, useCORS: true },
-        jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
-    };
+async function loadDiagnostic() {
+    const params = new URLSearchParams(window.location.search);
+    const message = document.getElementById('reportLoadMessage');
+    const sheet = document.getElementById('reportDocumentSheet');
+    const buttons = [document.getElementById('btnPrintReport'), document.getElementById('downloadPdfBtn')];
+    buttons.forEach((btn) => { if (btn) btn.disabled = true; });
 
-    // Generate & direct download PDF
-    html2pdf().set(opt).from(reportCard).save();
-});
+    const { teacher, error } = await window.fetchTeacherForPrincipal(params.get('id'));
+    if (error) {
+        message.textContent = error;
+        message.classList.add('is-error');
+        return;
+    }
+
+    const burnout = window.classifyBurnoutStatus(teacher);
+    const wlu = window.calculateWLUDetails(teacher);
+    const levels = window.classifyMbiSubscales(burnout.ee ?? 0, burnout.dp ?? 0, burnout.pa ?? 48);
+    const risk = RISK_DISPLAY[burnout.tier] || RISK_DISPLAY.unassessed;
+    const code = teacher.teacher_code || params.get('code') || 'Not assigned';
+
+    setText('diagnosticSchool', teacher.school || 'Kandili Faculty Wellness');
+    setText('diagnosticAssessedDate', burnout.latestAssessment ? formatDate(burnout.latestAssessment.created_at) : 'never');
+    setText('diagnosticGeneratedDate', formatDate(new Date()));
+    setText('diagnosticTeacherCode', code);
+    setText('diagnosticDept', teacher.department || 'Not set');
+
+    const hoursEl = document.getElementById('diagnosticHours');
+    hoursEl.textContent = `${wlu.totalHours} hrs/week (${wlu.status})`;
+    hoursEl.className = `info-val ${wlu.statusClass}`;
+
+    const tierEl = document.getElementById('diagnosticRiskTier');
+    tierEl.textContent = risk.label;
+    tierEl.className = `tier-val text-${risk.theme}`;
+    setText('diagnosticRiskSub', burnout.hasAssessment ? `Risk index ${Math.round(burnout.riskIndex)}/100 · ${risk.note}` : risk.note);
+    document.getElementById('diagnosticTierBox').className = `overall-tier-box ${risk.box}`.trim();
+
+    renderSubscale('EE', burnout.ee, 54, levels.ee);
+    renderSubscale('DP', burnout.dp, 30, levels.dp);
+    renderSubscale('PA', burnout.pa, 48, levels.pa);
+
+    document.getElementById('reliefStrategiesList').innerHTML = supportSuggestions(burnout, levels, wlu)
+        .map((item) => `<li><i class="fas fa-check-circle text-purple"></i><span>${item}</span></li>`)
+        .join('');
+
+    document.title = `Burnout Diagnostic: ${code} • Kandili Workspace`;
+    message.hidden = true;
+    sheet.hidden = false;
+    buttons.forEach((btn) => { if (btn) btn.disabled = false; });
+}
+
+function downloadPdf() {
+    const sheet = document.getElementById('reportDocumentSheet');
+    if (!sheet || sheet.hidden) return;
+    if (typeof html2pdf === 'undefined') {
+        window.print();
+        return;
+    }
+    const code = document.getElementById('diagnosticTeacherCode')?.textContent.trim() || 'TEACHER';
+    html2pdf().set({
+        margin: [10, 10, 10, 10],
+        filename: `MBI_Burnout_Diagnostic_${code.replace(/[^A-Za-z0-9-]+/g, '_')}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        pagebreak: { mode: ['css', 'legacy'] }
+    }).from(sheet).save();
+}

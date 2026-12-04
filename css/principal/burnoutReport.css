@@ -318,13 +318,60 @@ body.report-view-body {
     flex-shrink: 0;
 }
 
+.overall-tier-box.tier-unassessed {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+}
+
+.text-danger { color: #dc2626 !important; }
+.text-warning { color: #d97706 !important; }
+.text-success { color: #16a34a !important; }
+.text-info { color: #0284c7 !important; }
+.text-muted { color: #64748b !important; }
+
+.section-title--spaced { margin-top: 2rem; }
+
+.report-load-message {
+    padding: 3rem 1rem;
+    text-align: center;
+    color: #64748b;
+}
+
+.report-load-message.is-error {
+    color: #dc2626;
+    font-weight: 600;
+}
+
+.report-action-buttons button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
 /* PRINT STYLESHEET */
 @media print {
-    body {
+    @page {
+        size: A4 portrait;
+        margin: 12mm;
+    }
+
+    html,
+    body,
+    body.report-view-body {
         background: #ffffff !important;
+        min-height: 0 !important;
         margin: 0;
         padding: 0;
     }
+
+    .report-header { margin-bottom: 1rem !important; padding-bottom: 0.75rem !important; }
+    .profile-metrics-grid { margin-bottom: 1rem !important; }
+    .section-title { margin: 1rem 0 0.5rem !important; }
+    .section-title { break-after: avoid; }
+    /* A4 is narrower than the mobile breakpoint; keep the desktop layout. */
+    .subscales-grid { grid-template-columns: repeat(3, 1fr) !important; gap: 0.75rem !important; }
+    .profile-metrics-grid { grid-template-columns: 1.4fr 1fr !important; }
+    .subscale-card { padding: 0.85rem !important; }
+    .subscale-header { flex-direction: column; align-items: flex-start !important; gap: 0.35rem; }
 
     .no-print {
         display: none !important;
@@ -346,6 +393,18 @@ body.report-view-body {
     .overall-tier-box, 
     .relief-box {
         border: 1px solid #333333 !important;
+    }
+
+    .subscale-card,
+    .overall-tier-box,
+    .subscale-badge {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+
+    .subscales-grid,
+    .relief-box {
+        break-inside: avoid;
     }
 }
 

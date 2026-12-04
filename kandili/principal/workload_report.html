@@ -43,9 +43,9 @@
         <div class="report-actions no-print">
             <div>
                 <span class="badge-identified-doc">
-                    <i class="fas fa-file-contract"></i> OFFICIAL DepEd eSF7 AUDIT DOCUMENT
+                    <i class="fas fa-file-contract"></i> IDENTIFIED WORKLOAD DOCUMENT
                 </span>
-                <h2 class="report-title">Faculty Workload Quantification Report</h2>
+                <h2 class="report-title">Faculty Workload Report</h2>
             </div>
             <div class="report-action-buttons">
                 <button id="btnPrintReport" class="btn-outline" type="button">
@@ -57,153 +57,112 @@
             </div>
         </div>
 
-        <!-- MAIN REPORT DOCUMENT CANVAS -->
-        <div class="report-card document-sheet" id="reportDocumentSheet">
-            
-            <!-- OFFICIAL DEPED HEADER -->
+        <!-- MAIN REPORT DOCUMENT CANVAS (filled by js/workloadReport.js) -->
+        <p class="report-load-message" id="reportLoadMessage">Loading report...</p>
+        <div class="report-card document-sheet" id="reportDocumentSheet" hidden>
+
             <div class="report-header">
                 <div class="deped-seal-banner">
                     <span class="seal-icon"><i class="fas fa-school"></i></span>
-                    <h3 class="report-dept-title">Department of Education &bull; Region VI</h3>
+                    <h3 class="report-dept-title" id="reportSchoolName">Department of Education</h3>
                 </div>
-                <h4 class="report-sub-title">eSF7 Teaching Load &amp; Ancillary Workload Quantification Audit</h4>
-                <p class="report-meta">R.A. 4670 Magna Carta Compliant &bull; School Year 2026&ndash;2027 &bull; Audit Cycle: Mid-Year</p>
+                <h4 class="report-sub-title">Teaching Load &amp; Ancillary Workload Report</h4>
+                <p class="report-meta">School year: <span id="reportSchoolYears">Not set</span> &bull; Generated <span id="reportGeneratedDate"></span></p>
             </div>
 
-            <!-- FACULTY PROFILE METRICS GRID -->
             <div class="profile-metrics-grid">
                 <div>
                     <table class="profile-info-table">
                         <tr>
                             <td class="info-label">Faculty Name:</td>
-                            <td class="info-val font-bold" id="reportFacultyName">Juan Dela Cruz</td>
+                            <td class="info-val font-bold" id="reportFacultyName"></td>
                         </tr>
                         <tr>
-                            <td class="info-label">System Code:</td>
-                            <td class="info-val"><code class="code-highlight" id="reportTeacherCode">TCH-012</code></td>
+                            <td class="info-label">Teacher Code:</td>
+                            <td class="info-val"><code class="code-highlight" id="reportTeacherCode"></code></td>
                         </tr>
                         <tr>
                             <td class="info-label">Department:</td>
-                            <td class="info-val" id="reportDepartment">Araling Panlipunan</td>
+                            <td class="info-val" id="reportDepartment"></td>
                         </tr>
                         <tr>
-                            <td class="info-label">Position Title:</td>
-                            <td class="info-val" id="reportPosition">Teacher III</td>
+                            <td class="info-label">Advisory Class:</td>
+                            <td class="info-val" id="reportAdvisory"></td>
                         </tr>
                     </table>
                 </div>
 
                 <div class="overall-tier-box" id="tierBoxContainer">
-                    <span class="tier-label">WORKLOAD AUDIT STATUS</span>
-                    <span class="tier-val text-danger" id="reportStatusTier">CRITICAL OVERLOAD</span>
-                    <span class="tier-sub" id="reportTotalHours">48.0 Hours / Week</span>
+                    <span class="tier-label">WORKLOAD STATUS</span>
+                    <span class="tier-val" id="reportStatusTier"></span>
+                    <span class="tier-sub" id="reportTotalHours"></span>
                 </div>
             </div>
 
-            <!-- SECTION 1: TEACHING LOAD BREAKDOWN -->
-            <h4 class="section-title"><i class="fas fa-chalkboard-user icon-blue"></i> 1. Direct Teaching Assignment Load</h4>
+            <h4 class="section-title"><i class="fas fa-chalkboard-user icon-blue"></i> 1. Teaching Load</h4>
             <table class="report-table">
                 <thead>
                     <tr>
-                        <th>Subject / Section</th>
+                        <th>Subject</th>
                         <th>Grade Level</th>
-                        <th>Minutes / Day</th>
-                        <th>Days / Week</th>
+                        <th>School Year</th>
+                        <th class="text-right">Minutes / Week</th>
                         <th class="text-right">Weekly Hours</th>
                     </tr>
                 </thead>
-                <tbody id="teachingLoadBody">
-                    <tr>
-                        <td>Araling Panlipunan (Section A)</td>
-                        <td>Grade 9</td>
-                        <td>60 mins</td>
-                        <td>5 days</td>
-                        <td class="text-right font-bold">5.0 hrs</td>
-                    </tr>
-                    <tr>
-                        <td>Araling Panlipunan (Section B)</td>
-                        <td>Grade 9</td>
-                        <td>60 mins</td>
-                        <td>5 days</td>
-                        <td class="text-right font-bold">5.0 hrs</td>
-                    </tr>
-                    <tr>
-                        <td>Araling Panlipunan (Section C)</td>
-                        <td>Grade 10</td>
-                        <td>60 mins</td>
-                        <td>5 days</td>
-                        <td class="text-right font-bold">5.0 hrs</td>
-                    </tr>
-                    <tr>
-                        <td>Araling Panlipunan (Section D)</td>
-                        <td>Grade 10</td>
-                        <td>60 mins</td>
-                        <td>5 days</td>
-                        <td class="text-right font-bold">5.0 hrs</td>
-                    </tr>
-                </tbody>
+                <tbody id="teachingLoadBody"></tbody>
                 <tfoot>
                     <tr>
                         <td colspan="4" class="font-bold">Subtotal Teaching Load:</td>
-                        <td class="text-right font-bold text-blue" id="subtotalTeachingLoad">20.0 hrs/wk</td>
+                        <td class="text-right font-bold text-blue" id="subtotalTeachingLoad"></td>
                     </tr>
                 </tfoot>
             </table>
 
-            <!-- SECTION 2: ANCILLARY & ADMINISTRATIVE DUTIES -->
             <h4 class="section-title"><i class="fas fa-list-check icon-blue"></i> 2. Ancillary &amp; Administrative Assignments</h4>
             <table class="report-table">
                 <thead>
                     <tr>
-                        <th>Assigned Ancillary / Administrative Task</th>
+                        <th>Assignment</th>
                         <th>Category</th>
-                        <th>Mandated Focus Area</th>
-                        <th class="text-right">Quantified Hours</th>
+                        <th>School Year</th>
+                        <th class="text-right">Hours / Week</th>
                     </tr>
                 </thead>
-                <tbody id="ancillaryLoadBody">
-                    <tr>
-                        <td>Class Advisory (Grade 9 - Rizal)</td>
-                        <td>Advisory Duty</td>
-                        <td>Student Records, Guidance &amp; Form 137</td>
-                        <td class="text-right font-bold">8.0 hrs</td>
-                    </tr>
-                    <tr>
-                        <td>School Disaster Risk Reduction Coordinator (SDRRM)</td>
-                        <td>Special Assignment</td>
-                        <td>Safety Protocols, Drills &amp; Compliance</td>
-                        <td class="text-right font-bold">12.0 hrs</td>
-                    </tr>
-                    <tr>
-                        <td>Department Learning Action Cell (LAC) Leader</td>
-                        <td>Departmental</td>
-                        <td>Curriculum Planning &amp; Mentorship</td>
-                        <td class="text-right font-bold">8.0 hrs</td>
-                    </tr>
-                </tbody>
+                <tbody id="ancillaryLoadBody"></tbody>
                 <tfoot>
                     <tr>
                         <td colspan="3" class="font-bold">Subtotal Ancillary Load:</td>
-                        <td class="text-right font-bold text-blue" id="subtotalAncillaryLoad">28.0 hrs/wk</td>
+                        <td class="text-right font-bold text-blue" id="subtotalAncillaryLoad"></td>
                     </tr>
                 </tfoot>
             </table>
 
-            <!-- SECTION 3: COMPLIANCE AUDIT SUMMARY -->
-            <h4 class="section-title"><i class="fas fa-scale-balanced icon-blue"></i> 3. Statutory Compliance Summary (R.A. 4670)</h4>
+            <h4 class="section-title"><i class="fas fa-scale-balanced icon-blue"></i> 3. Compliance Summary (R.A. 4670)</h4>
             <div class="compliance-metrics-grid">
                 <div class="compliance-box">
-                    <p class="font-bold" style="margin-top: 0;">Magna Carta Upper Limit Threshold:</p>
+                    <p class="font-bold compliance-heading">Magna Carta limits:</p>
                     <ul>
-                        <li>Max Direct Teaching Limit: <strong>30.0 hrs/wk (6 hrs/day)</strong></li>
-                        <li>Max Combined Workload Threshold: <strong>40.0 hrs/wk</strong></li>
+                        <li>Actual classroom teaching: <strong>30.0 hrs/wk (6 hrs/day)</strong></li>
+                        <li>Combined workload: <strong>40.0 hrs/wk</strong></li>
                     </ul>
                 </div>
-                <div class="compliance-box" id="complianceEvaluationBox">
-                    <p class="font-bold" style="margin-top: 0;">Current Audit Evaluation:</p>
-                    <p class="text-danger font-bold evaluation-text" id="evaluationText">
-                        <i class="fas fa-triangle-exclamation"></i> Exceeds statutory threshold by 8.0 hrs/wk. Immediate task offloading required.
-                    </p>
+                <div class="compliance-box">
+                    <p class="font-bold compliance-heading">Evaluation:</p>
+                    <ul class="evaluation-list" id="evaluationList"></ul>
+                </div>
+            </div>
+
+            <div class="report-signatories">
+                <div>
+                    <div class="signature-line"></div>
+                    <strong id="signatureTeacher"></strong>
+                    <span>Teacher</span>
+                </div>
+                <div>
+                    <div class="signature-line"></div>
+                    <strong id="signaturePrincipal"></strong>
+                    <span>School Principal</span>
                 </div>
             </div>
 
@@ -221,6 +180,7 @@
     <script src="../../static/js/supabaseClient.js"></script>
     <script src="../../static/js/authGuard.js" data-allowed-roles="principal"></script>
     <script src="../../static/js/logout.js"></script>
+    <script src="../../static/js/workloadManager.js"></script>
     <script src="../../js/workloadReport.js"></script>
 </body>
 </html>

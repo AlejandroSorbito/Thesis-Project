@@ -255,19 +255,111 @@ body.report-view-body {
     color: #475569;
 }
 
-.evaluation-text {
-    margin: 0.4rem 0 0 0;
-    font-size: 0.88rem;
+.text-warning {
+    color: #d97706 !important;
+}
+
+.text-info {
+    color: #0284c7 !important;
+}
+
+.overall-tier-box.tier-high { background: #fffbeb; border-color: #fde68a; }
+.overall-tier-box.tier-optimal { background: #f0fdf4; border-color: #bbf7d0; }
+.overall-tier-box.tier-underload { background: #f0f9ff; border-color: #bae6fd; }
+
+.compliance-heading {
+    margin: 0;
+}
+
+.compliance-box .evaluation-list {
+    list-style: none;
+    padding-left: 0;
+}
+
+.evaluation-list li {
+    margin-bottom: 0.35rem;
+    font-weight: 600;
     line-height: 1.4;
+}
+
+.report-load-message {
+    padding: 3rem 1rem;
+    text-align: center;
+    color: #64748b;
+}
+
+.report-load-message.is-error {
+    color: #dc2626;
+    font-weight: 600;
+}
+
+.empty-row {
+    text-align: center;
+    color: #64748b;
+}
+
+.report-signatories {
+    display: flex;
+    justify-content: space-between;
+    gap: 3rem;
+    margin-top: 3.5rem;
+    break-inside: avoid;
+}
+
+.report-signatories > div {
+    width: 42%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    font-size: 0.85rem;
+}
+
+.report-signatories strong {
+    min-height: 1.2em;
+}
+
+.report-signatories span {
+    color: #475569;
+    font-size: 0.78rem;
+}
+
+.signature-line {
+    width: 100%;
+    border-top: 1px solid #111827;
+    margin-bottom: 0.35rem;
+}
+
+.report-action-buttons button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
 /* PRINT STYLESHEET */
 @media print {
-    body {
+    @page {
+        size: A4 portrait;
+        margin: 12mm;
+    }
+
+    html,
+    body,
+    body.report-view-body {
         background: #ffffff !important;
+        min-height: 0 !important;
         margin: 0;
         padding: 0;
     }
+
+    .report-header { margin-bottom: 1rem !important; padding-bottom: 0.75rem !important; }
+    .profile-metrics-grid { margin-bottom: 1rem !important; }
+    .section-title { margin: 1rem 0 0.5rem !important; }
+    .section-title { break-after: avoid; }
+    .profile-metrics-grid { grid-template-columns: 1.4fr 1fr !important; }
+    .report-table { margin-bottom: 0.75rem !important; font-size: 0.8rem; }
+    .report-table th, .report-table td { padding: 0.4rem 0.6rem !important; }
+    .compliance-metrics-grid { margin-bottom: 0 !important; padding: 0.75rem 1rem !important; }
+    .report-signatories { margin-top: 2.5rem; }
 
     .no-print {
         display: none !important;
@@ -293,5 +385,16 @@ body.report-view-body {
     .overall-tier-box, 
     .compliance-metrics-grid {
         border: 1px solid #333333 !important;
+    }
+
+    .report-table,
+    .compliance-metrics-grid {
+        break-inside: avoid;
+    }
+
+    .overall-tier-box,
+    .report-table th {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
     }
 }

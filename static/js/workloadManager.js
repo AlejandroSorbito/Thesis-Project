@@ -10,6 +10,16 @@ window.scheduleRowMinutes = function (row) {
     return parseInt(row.min, 10) || parseTimeToMinutes(row.time)?.durationMins || 0;
 };
 
+window.dutyTitle = function (duty) {
+    return duty.duty_name || duty.duty_title || duty.name || duty.title || '';
+};
+
+// Coordinator-type duties count as special assignments (weighted 2.0 instead of 1.5).
+window.isSpecialAssignment = function (duty) {
+    const name = window.dutyTitle(duty).toLowerCase();
+    return ['coordinator', 'chair', 'paper', 'master teacher', 'sdrrm'].some((word) => name.includes(word));
+};
+
 /**
  * Core WLU / JDS Calculation Engine (Global)
  * Based on DO 5, s. 2024 & DM 291, s. 2008
@@ -26,16 +36,7 @@ window.calculateWLUDetails = function(teacherProfile) {
 
     teacherProfile.ancillary_duties?.forEach(duty => {
         const hrs = parseFloat(duty.hours_per_week || duty.hours || 0);
-        // Safe check for duty title across various schema column names
-        const name = (duty.duty_name || duty.duty_title || duty.name || duty.title || '').toLowerCase();
-
-        if (
-            name.includes('coordinator') || 
-            name.includes('chair') || 
-            name.includes('paper') || 
-            name.includes('master teacher') || 
-            name.includes('sdrrm')
-        ) {
+        if (window.isSpecialAssignment(duty)) {
             assignmentHours += hrs;
             assignmentWLU += hrs * 2.0;
         } else {
@@ -147,6 +148,55 @@ window.classifyBurnoutStatus = function(teacherProfile) {
         tier,
         label
     };
+};
+
+/**
+ * MBI-ES subscale levels (same cut-offs as the teacher's own report).
+ * PA is reversed: a low Personal Accomplishment score is the concern.
+ */
+window.classifyMbiSubscales = function (ee, dp, pa) {
+    const level = (concern, label) => ({ concern, label });
+    return {
+        ee: ee >= 27 ? level('high', 'High Exhaustion') : ee >= 17 ? level('moderate', 'Moderate Strain') : level('low', 'Balanced Energy'),
+        dp: dp >= 13 ? level('high', 'Detachment Warning') : dp >= 7 ? level('moderate', 'Moderate Engagement') : level('low', 'High Engagement'),
+        pa: pa >= 32 ? level('low', 'High Accomplishment') : pa >= 22 ? level('moderate', 'Moderate Accomplishment') : level('high', 'Reduced Efficacy')
+    };
+};
+
+/**
+ * One teacher's profile with workload rows and burnout assessments, for the
+ * principal's report pages. Refuses teachers outside the principal's school.
+ */
+window.fetchTeacherForPrincipal = async function (teacherId) {
+    if (!window.supabaseClient) return { teacher: null, error: 'Supabase client not loaded.' };
+    if (!teacherId) return { teacher: null, error: 'No teacher selected. Open this report from the directory.' };
+
+    const { data: { session } } = await window.supabaseClient.auth.getSession();
+    if (!session?.user) return { teacher: null, error: 'No active session found.' };
+
+    const [{ data: viewer }, { data: teacher, error }] = await Promise.all([
+        window.supabaseClient.from('profiles').select('role, school, assigned_institution, first_name, last_name').eq('id', session.user.id).single(),
+        window.supabaseClient
+            .from('profiles')
+            .select(`
+                *,
+                teaching_loads ( * ),
+                ancillary_duties ( * ),
+                burnout_assessments ( risk_index, ee_score, dp_score, pa_score, created_at )
+            `)
+            .eq('id', teacherId)
+            .maybeSingle()
+    ]);
+
+    if (error) return { teacher: null, error: error.message };
+    if (!teacher || (teacher.role || '').toLowerCase() !== 'teacher') {
+        return { teacher: null, error: 'Teacher not found.' };
+    }
+    const viewerSchool = viewer?.school || viewer?.assigned_institution || null;
+    if ((viewer?.role || '').toLowerCase() === 'principal' && viewerSchool && teacher.school !== viewerSchool) {
+        return { teacher: null, error: 'This teacher is not in your school.' };
+    }
+    return { teacher, viewer, error: null };
 };
 
 /**

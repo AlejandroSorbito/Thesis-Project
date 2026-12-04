@@ -56,7 +56,7 @@ async function loadCategoryTable() {
                 </td>
                 <td><span style="padding:0.25rem 0.65rem; border-radius:999px; font-size:0.72rem; font-weight:700; text-transform:uppercase; display:inline-block; ${badgeStyle}">${wlu.status}</span></td>
                 <td class="text-right" style="text-align:right;">
-                    <a href="workload_report.html?code=${encodeURIComponent(item.tCode)}" class="btn-view-report" style="padding:0.4rem 0.8rem; background:#f1f5f9; color:#0f172a; border-radius:6px; text-decoration:none; font-size:0.82rem; font-weight:600;">
+                    <a href="workload_report.html?id=${encodeURIComponent(item.id)}&code=${encodeURIComponent(item.tCode)}" class="btn-view-report" style="padding:0.4rem 0.8rem; background:#f1f5f9; color:#0f172a; border-radius:6px; text-decoration:none; font-size:0.82rem; font-weight:600;">
                         <i class="fas fa-file-alt"></i> View Report
                     </a>
                 </td>
