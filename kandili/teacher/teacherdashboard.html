@@ -175,13 +175,13 @@
                                 <i class="fas fa-upload banner-icon"></i>
                                 <strong>Class Program Upload</strong>
                             </div>
-                            <p>Upload your official DepEd class program as an <strong>.xlsx</strong> file.</p>
+                            <p>Upload your official DepEd class program as a spreadsheet (<strong>.xlsx, .xls, .ods, .csv</strong>) or a clear photo (<strong>.jpg, .png</strong>). You can check and correct it before it is saved.</p>
                             <span class="active-period-badge"><i class="fas fa-calendar-alt"></i> <span id="activeAcademicPeriod">SY 2026–2027 | Trimester 1</span></span>
                         </div>
                         <div class="upload-controls">
                             <label class="upload-btn">
                                 <i class="fas fa-folder-open"></i> Choose File
-                                <input type="file" id="classProgramFile" accept=".xlsx" hidden>
+                                <input type="file" id="classProgramFile" accept=".xlsx,.xls,.xlsm,.xlsb,.ods,.csv,.jpg,.jpeg,.png,.webp" hidden>
                             </label>
                             <span class="file-name" id="fileDisplay">No file chosen</span>
                             <button class="btn-primary btn-nowrap" id="uploadProgramBtn" type="button"><i class="fas fa-cloud-upload-alt"></i> Upload Program</button>
@@ -456,7 +456,7 @@
                             <tbody>
                                 <tr>
                                     <td colspan="7" style="text-align: center; padding: 1.5rem; color: #64748b;">
-                                        No workload records found. Choose a class program spreadsheet (.xlsx) above and click <strong>Upload Program</strong> to populate your schedule.
+                                        No workload records found. Choose your class program (spreadsheet or clear photo) above and click <strong>Upload Program</strong> to populate your schedule.
                                     </td>
                                 </tr>
                             </tbody>
@@ -731,6 +731,65 @@
         </div>
     </div>
 
+    <!-- CLASS PROGRAM REVIEW (before saving an upload) -->
+    <div class="modal-overlay" id="classProgramReviewModal" role="dialog" aria-modal="true" aria-labelledby="classProgramReviewTitle">
+        <div class="modal-container review-modal">
+            <div class="modal-header">
+                <h2 id="classProgramReviewTitle"><i class="fas fa-clipboard-check"></i> Check your class program</h2>
+                <button class="modal-close-icon" id="reviewCloseBtn" type="button" aria-label="Close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="review-intro">Read from <strong id="reviewFileName"></strong>. Correct anything that's wrong; nothing is saved until you click Save.</p>
+
+                <div class="review-warning" id="reviewPhotoWarning" hidden>
+                    <i class="fas fa-triangle-exclamation"></i>
+                    <div>
+                        <strong>This photo isn't clear (<span id="reviewPhotoProblems"></span>), so some entries may be wrong.</strong>
+                        Check the highlighted cells, or retake the photo straight-on in good light.
+                    </div>
+                </div>
+                <div class="review-notes" id="reviewNotes" hidden></div>
+
+                <h3 class="review-heading">Class details</h3>
+                <div class="review-details">
+                    <label>Section <input type="text" id="reviewSection" placeholder="e.g. Grade 2 - A"></label>
+                    <label>Room <input type="text" id="reviewRoom"></label>
+                    <label>School year <input type="text" id="reviewSchoolYear" placeholder="2026-2027"></label>
+                    <label>Boys <input type="number" id="reviewMale" min="0"></label>
+                    <label>Girls <input type="number" id="reviewFemale" min="0"></label>
+                </div>
+                <p class="field-hint" id="reviewSchoolYearHint"></p>
+
+                <h3 class="review-heading">Timetable</h3>
+                <div class="review-table-wrapper">
+                    <table class="review-table">
+                        <thead>
+                            <tr><th>Time</th><th>Minutes</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th></th></tr>
+                        </thead>
+                        <tbody id="reviewScheduleRows"></tbody>
+                    </table>
+                </div>
+                <button class="btn-outline btn-small" id="reviewAddRowBtn" type="button"><i class="fas fa-plus"></i> Add row</button>
+
+                <h3 class="review-heading">Teaching load <span class="review-total" id="reviewLoadsTotal"></span></h3>
+                <p class="field-hint">Worked out from the timetable. Breaks, recess, lunch and flag ceremony are not counted.</p>
+                <ul class="review-loads" id="reviewLoads"></ul>
+
+                <h3 class="review-heading">Ancillary duties</h3>
+                <p class="field-hint" id="reviewDutySource"></p>
+                <table class="review-table review-table--duties">
+                    <thead><tr><th>Duty</th><th>Hours per week</th><th></th></tr></thead>
+                    <tbody id="reviewDutyRows"></tbody>
+                </table>
+                <button class="btn-outline btn-small" id="reviewAddDutyBtn" type="button"><i class="fas fa-plus"></i> Add duty</button>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-outline" id="reviewCancelBtn" type="button">Cancel</button>
+                <button class="btn-primary" id="reviewSaveBtn" type="button"><i class="fas fa-save"></i> Save class program</button>
+            </div>
+        </div>
+    </div>
+
     <!-- MODAL 3: REQUEST ADJUSTMENT -->
     <div class="modal-overlay" id="requestAdjustmentModal">
         <div class="modal-container">
@@ -905,6 +964,7 @@
     <script src="../../static/js/esf7Parser.js"></script>
     <script src="../../static/js/teacherDashboard.js"></script>
     <script src="../../static/js/workloadManager.js"></script>
+    <script src="../../static/js/classProgramImport.js"></script>
     <script src="../../static/js/profileCompletionReminder.js"></script>
     <script src="../../js/teacherdashboard-ui.js"></script>
 

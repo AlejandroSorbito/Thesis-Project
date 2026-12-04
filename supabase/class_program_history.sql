@@ -13,7 +13,7 @@ create table if not exists public.class_program_history (
     class_program jsonb,                          -- profiles.class_program at the time
     teaching_loads jsonb not null default '[]',   -- teaching_loads rows as they were
     ancillary_duties jsonb not null default '[]', -- ancillary_duties rows as they were
-    source_file_path text,                        -- esf7-files path of the spreadsheet that produced it
+    source_file_path text,                        -- esf7-files path of the uploaded file (spreadsheet or photo)
     reason text not null default 'replaced' check (reason in ('replaced', 'restore')),
     saved_at timestamptz not null default now()
 );
@@ -39,7 +39,7 @@ create policy "own history: insert"
 -- from the app.
 
 
--- Storage: let a teacher list and download the spreadsheets in their own
+-- Storage: let a teacher list and download the files they uploaded in their own
 -- esf7-files/<their user id>/ folder (used by the Download links).
 drop policy if exists "esf7 files: read own folder" on storage.objects;
 create policy "esf7 files: read own folder"
@@ -51,7 +51,7 @@ create policy "esf7 files: read own folder"
     );
 
 -- Check the bucket's other policies. If any SELECT policy lets principals or
--- admins read every teacher's files, the archived spreadsheets are visible to
+-- admins read every teacher's files, the archived uploads are visible to
 -- them too; narrow that policy to keep history private.
 --
 -- select policyname, cmd, roles, qual

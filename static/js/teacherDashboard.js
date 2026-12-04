@@ -67,6 +67,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
 
             // Fetch Teaching Loads
+            showSchoolYearOf(profile?.class_program);
             const activeSchoolYear = getActiveSchoolYear();
             const { data: teachingLoads, error: teachingError } = await window.supabaseClient
                 .from('teaching_loads')
@@ -142,6 +143,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             const totalTeachingHours = (totalTeachingMinutes / 60);
             const totalAncillaryHours = (ancillaryDuties || []).reduce((sum, duty) => sum + parseFloat(duty.hours_per_week || 0), 0);
             const totalWorkloadHours = (totalTeachingHours + totalAncillaryHours);
+            window.dashboardWorkloadTotals = { teachingHours: totalTeachingHours, ancillaryHours: totalAncillaryHours };
             const workloadHours = document.getElementById('burnoutWorkloadHours');
             if (workloadHours) workloadHours.textContent = `${totalWorkloadHours.toFixed(1)} hrs/week`;
 
@@ -205,10 +207,6 @@ function setupClassProgramUpload(userId) {
         uploadBtn.style.background = '';
         uploadBtn.style.color = '';
         uploadBtn.innerHTML = `<i class="fas fa-cloud-upload-alt"></i> Upload Program`;
-
-        fileDisplay.textContent = 'No file chosen';
-        fileDisplay.style.color = '#64748b';
-        fileDisplay.style.fontWeight = 'normal';
     }
 
     fileInput.addEventListener('change', () => {
@@ -231,43 +229,51 @@ function setupClassProgramUpload(userId) {
         }
 
         const selectedFile = fileInput.files[0];
-        if (!selectedFile.name.toLowerCase().endsWith('.xlsx')) {
-            alert('Please choose an .xlsx file following the DepEd Standard Class Program layout.');
+        const kind = window.classProgramFileKind(selectedFile);
+        if (!kind) {
+            alert(window.classProgramUnsupportedMessage(selectedFile));
             resetButtonState();
             return;
         }
 
         uploadBtn.disabled = true;
-        uploadBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Uploading...`;
+        uploadBtn.innerHTML = kind === 'photo'
+            ? `<i class="fas fa-spinner fa-spin"></i> Reading photo...`
+            : `<i class="fas fa-spinner fa-spin"></i> Reading file...`;
 
         try {
-            const schoolYear = getActiveSchoolYear();
-            const [teachingCountResult, ancillaryCountResult] = await Promise.all([
-                window.supabaseClient.from('teaching_loads').select('teacher_id', { count: 'exact', head: true })
-                    .eq('teacher_id', userId).eq('school_year', schoolYear),
-                window.supabaseClient.from('ancillary_duties').select('teacher_id', { count: 'exact', head: true })
-                    .eq('teacher_id', userId).eq('school_year', schoolYear)
-            ]);
-            if (teachingCountResult.error) throw teachingCountResult.error;
-            if (ancillaryCountResult.error) throw ancillaryCountResult.error;
+            const grid = await window.readClassProgramFile(selectedFile, (percent) => {
+                uploadBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Reading photo... ${percent}%`;
+            });
+            const draft = window.extractClassProgram(grid);
+            const defaultSchoolYear = getActiveSchoolYear();
 
-            if ((teachingCountResult.count > 0 || ancillaryCountResult.count > 0) && !window.confirm(
-                `A class program already exists for SY ${schoolYear}. Uploading will replace this school year's workload records. The current version will be saved under Previous uploads, where you can print or restore it. Records from other school years are not changed. Continue?`
-            )) {
+            let currentDuties = [];
+            if (!draft.ancillaryDuties) {
+                const { data, error } = await window.supabaseClient
+                    .from('ancillary_duties')
+                    .select('duty_title, hours_per_week')
+                    .eq('teacher_id', userId)
+                    .eq('school_year', draft.schoolYear || defaultSchoolYear);
+                if (error) throw error;
+                currentDuties = data || [];
+            }
+
+            uploadBtn.innerHTML = `<i class="fas fa-eye"></i> Reviewing...`;
+            const reviewed = await window.openClassProgramReview(draft, {
+                fileName: selectedFile.name,
+                quality: grid.quality,
+                currentDuties,
+                defaultSchoolYear
+            });
+            if (!reviewed) {
                 resetButtonState();
                 return;
             }
 
-            const extractedData = await processExcelClassProgram(selectedFile);
-            if (!extractedData) {
-                throw new Error('The spreadsheet could not be read. Check that it is a valid .xlsx class program and try again.');
-            }
-            const result = await parseAndUploadESF7(selectedFile, userId, schoolYear);
-            if (!extractedData.isWorkloadTemplate) {
-                await applyExtractedProgramToDashboard(extractedData);
-            }
+            uploadBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Saving...`;
+            const result = await saveClassProgram(selectedFile, userId, reviewed);
 
-            // Success UI Feedback
             uploadBtn.innerHTML = `<i class="fas fa-check-circle"></i> Uploaded!`;
             uploadBtn.style.background = '#059669';
             uploadBtn.style.color = '#ffffff';
@@ -277,10 +283,10 @@ function setupClassProgramUpload(userId) {
             fileDisplay.style.fontWeight = '600';
 
             const archiveNotice = result.storageWarning
-                ? `\nThe workload was imported, but the spreadsheet could not be archived: ${result.storageWarning}`
+                ? `\nThe class program was saved, but the file could not be archived: ${result.storageWarning}`
                 : '';
             const historyNotice = result.snapshotSaved ? '\nYour previous version was saved under Previous uploads.' : '';
-            alert(`Class program updated for SY ${schoolYear}: ${result.teachingCount} teaching loads and ${result.ancillaryCount} ancillary duties imported.${historyNotice}${archiveNotice}`);
+            alert(`Class program saved for SY ${reviewed.schoolYear}: ${result.teachingCount} teaching loads and ${result.ancillaryCount} ancillary duties.${historyNotice}${archiveNotice}`);
             setTimeout(() => window.location.reload(), 900);
 
         } catch (err) {
@@ -360,7 +366,7 @@ async function loadClassProgramHistory(userId) {
                 const link = document.createElement('a');
                 link.className = 'btn-outline btn-small';
                 link.href = signed.signedUrl;
-                link.innerHTML = '<i class="fas fa-download"></i> Spreadsheet';
+                link.innerHTML = '<i class="fas fa-download"></i> Original file';
                 actionsCell.appendChild(link);
             }
         }
@@ -412,158 +418,21 @@ async function loadClassProgramHistory(userId) {
     }
 }
 
+// The dashboard shows one school year: the saved class program's, or the
+// current one (a school year starts in June).
 function getActiveSchoolYear() {
-    return document.getElementById('dashSYVal')?.textContent.trim() || '2026-2027';
+    const shown = document.getElementById('dashSYVal')?.textContent.trim() || '';
+    if (/\d{4}\s*-\s*\d{4}/.test(shown)) return shown;
+    const now = new Date();
+    const startYear = now.getMonth() >= 5 ? now.getFullYear() : now.getFullYear() - 1;
+    return `${startYear}-${startYear + 1}`;
 }
 
-// Process Excel File (.xlsx / .xls) with SheetJS
-async function processExcelClassProgram(file) {
-    return new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            try {
-                if (typeof XLSX === 'undefined') {
-                    console.warn("SheetJS XLSX library is missing.");
-                    resolve(null);
-                    return;
-                }
-                const data = new Uint8Array(e.target.result);
-                const workbook = XLSX.read(data, { type: 'array' });
-                const isWorkloadTemplate = workbook.SheetNames.some(name => name.toLowerCase() === 'workload data');
-                const firstSheetName = workbook.SheetNames.find(name => name.toLowerCase() === 'workload data') || workbook.SheetNames[0];
-                const worksheet = workbook.Sheets[firstSheetName];
-                const jsonRows = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
-
-                let extracted = {
-                    section: '',
-                    room: '',
-                    schoolYear: '',
-                    male: 0,
-                    female: 0,
-                    total: 0,
-                    coreHours: 22,
-                    ancillaryHours: 5,
-                    totalLogged: 27,
-                    scheduleMatrix: [],
-                    isWorkloadTemplate
-                };
-
-                let matrixRows = [];
-                let headerFound = false;
-
-                jsonRows.forEach(row => {
-                    const rowStr = Array.isArray(row) ? row.join(' ') : String(row);
-
-                    // Section matching
-                    if (!extracted.section) {
-                        const secMatch = rowStr.match(/(?:Section|Grade)[:\s]+([A-Za-z0-9\s\-]+)/i) || rowStr.match(/(Grade\s+[0-9]+\s*-\s*[A-Za-z0-9]+)/i);
-                        if (secMatch) extracted.section = secMatch[1].trim();
-                    }
-
-                    // Room matching
-                    if (!extracted.room) {
-                        const roomMatch = rowStr.match(/(?:Room|Rm\.?)[:\s]+([A-Za-z0-9\s]+)/i);
-                        if (roomMatch) extracted.room = roomMatch[1].trim();
-                    }
-
-                    // School Year matching
-                    if (!extracted.schoolYear) {
-                        const syMatch = rowStr.match(/(?:School\s+Year|S\.?Y\.?)[:\s]+([0-9]{4}\s*-\s*[0-9]{4})/i);
-                        if (syMatch) extracted.schoolYear = syMatch[1].trim();
-                    }
-
-                    // Demographics matching
-                    if (!extracted.male) {
-                        const maleMatch = rowStr.match(/(?:Male|Boys)[:\s]+([0-9]+)/i);
-                        if (maleMatch) extracted.male = parseInt(maleMatch[1], 10);
-                    }
-
-                    if (!extracted.female) {
-                        const femaleMatch = rowStr.match(/(?:Female|Girls)[:\s]+([0-9]+)/i);
-                        if (femaleMatch) extracted.female = parseInt(femaleMatch[1], 10);
-                    }
-
-                    if (!extracted.total) {
-                        const totalMatch = rowStr.match(/(?:Total|Enrolment|Enrollment)[:\s]+([0-9]+)/i);
-                        if (totalMatch) extracted.total = parseInt(totalMatch[1], 10);
-                    }
-
-                    // Principal Name extraction
-                    if (!extracted.principalName) {
-                        const prMatch = rowStr.match(/(?:Approved\s+by|Approved|Principal)[:\s]+([A-Za-z\.\s\-]+)/i);
-                        if (prMatch) {
-                            const nameStr = prMatch[1].trim();
-                            if (nameStr && !nameStr.toLowerCase().includes('school principal') && !nameStr.toLowerCase().includes('principal i')) {
-                                extracted.principalName = nameStr;
-                            }
-                        }
-                    }
-
-                    // Schedule Table Parsing
-                    if (Array.isArray(row) && row.length >= 3) {
-                        const rowText = row.join(' ').toLowerCase();
-                        if (rowText.includes('time') && (rowText.includes('monday') || rowText.includes('mon'))) {
-                            headerFound = true;
-                            return;
-                        }
-
-                        if (headerFound) {
-                            const timeCol = String(row[0] || row[1] || '').trim();
-                            if (timeCol && (timeCol.includes(':') || timeCol.match(/[0-9]/))) {
-                                const minCol = parseInt(row[1], 10) || 60;
-                                const monSubj = String(row[2] || '').trim();
-                                const tueSubj = String(row[3] || monSubj).trim();
-                                const wedSubj = String(row[4] || monSubj).trim();
-                                const thuSubj = String(row[5] || monSubj).trim();
-                                const friSubj = String(row[6] || monSubj).trim();
-
-                                if (monSubj) {
-                                    matrixRows.push({
-                                        time: timeCol,
-                                        min: minCol,
-                                        mon: monSubj,
-                                        tue: tueSubj,
-                                        wed: wedSubj,
-                                        thu: thuSubj,
-                                        fri: friSubj
-                                    });
-                                }
-                            }
-                        }
-                    }
-                });
-
-                // Fallbacks if not explicitly found in file
-                if (!extracted.section) extracted.section = 'Grade 2 - A';
-                if (!extracted.room) extracted.room = 'Room 204';
-                if (!extracted.schoolYear) extracted.schoolYear = '2026 - 2027';
-                if (!extracted.male) extracted.male = 22;
-                if (!extracted.female) extracted.female = 20;
-                extracted.total = extracted.total || (extracted.male + extracted.female);
-
-                if (matrixRows.length > 0) {
-                    extracted.scheduleMatrix = matrixRows;
-                } else if (!isWorkloadTemplate) {
-                    extracted.scheduleMatrix = [
-                        { time: '07:30 - 08:30 AM', min: 60, mon: 'English', tue: 'English', wed: 'English', thu: 'English', fri: 'English' },
-                        { time: '08:30 - 09:30 AM', min: 60, mon: 'Mathematics', tue: 'Mathematics', wed: 'Mathematics', thu: 'Mathematics', fri: 'Mathematics' },
-                        { time: '09:30 - 09:45 AM', min: 15, mon: 'Recess', tue: 'Recess', wed: 'Recess', thu: 'Recess', fri: 'Recess' },
-                        { time: '09:45 - 10:45 AM', min: 60, mon: 'Science', tue: 'Science', wed: 'Science', thu: 'Science', fri: 'Science' },
-                        { time: '10:45 - 11:45 AM', min: 60, mon: 'Filipino', tue: 'Filipino', wed: 'Filipino', thu: 'Filipino', fri: 'Filipino' },
-                        { time: '01:00 - 02:00 PM', min: 60, mon: 'Araling Panlipunan', tue: 'Araling Panlipunan', wed: 'Araling Panlipunan', thu: 'Araling Panlipunan', fri: 'Araling Panlipunan' },
-                        { time: '02:00 - 03:00 PM', min: 60, mon: 'MAPEH', tue: 'MAPEH', wed: 'MAPEH', thu: 'MAPEH', fri: 'MAPEH' }
-                    ];
-                }
-
-                resolve(extracted);
-            } catch (err) {
-                console.error("Excel parse error:", err);
-                resolve(null);
-            }
-        };
-        reader.onerror = () => resolve(null);
-        reader.readAsArrayBuffer(file);
-    });
+// Workload queries run before the timetable is drawn, so show the saved
+// program's school year first.
+function showSchoolYearOf(classProgram) {
+    const syEl = document.getElementById('dashSYVal');
+    if (syEl && classProgram?.schoolYear) syEl.textContent = classProgram.schoolYear;
 }
 
 async function applyExtractedProgramToDashboard(data) {
@@ -574,22 +443,25 @@ async function applyExtractedProgramToDashboard(data) {
     const roomEl = document.getElementById('dashRoomVal');
     const syEl = document.getElementById('dashSYVal');
 
-    if (secEl) secEl.textContent = data.section || 'Grade 2 - A';
-    if (roomEl) roomEl.textContent = data.room || 'Room 204';
-    if (syEl) syEl.textContent = data.schoolYear || '2026 - 2027';
+    if (secEl) secEl.textContent = data.section || 'Not set';
+    if (roomEl) roomEl.textContent = data.room || 'Not set';
+    if (syEl && data.schoolYear) syEl.textContent = data.schoolYear;
 
-    // Update Weekly Task Breakdown Hours
-    const coreHoursEl = document.getElementById('dashCoreHoursVal');
-    if (coreHoursEl) coreHoursEl.textContent = (data.coreHours || 0) + ' hrs';
-    const ancHoursEl = document.getElementById('dashAncillaryHoursVal');
-    if (ancHoursEl) ancHoursEl.textContent = (data.ancillaryHours || 0) + ' hrs';
-    const totLoggedEl = document.getElementById('dashTotalLoggedHoursVal');
-    if (totLoggedEl) totLoggedEl.textContent = (data.totalLogged || 0) + ' hrs';
+    // Weekly Task Breakdown: the saved workload rows, or the timetable itself
+    // when there are none yet.
+    const totals = window.dashboardWorkloadTotals || { teachingHours: 0, ancillaryHours: 0 };
+    const timetableMinutes = window.deriveTeachingLoads(data.scheduleMatrix, '')
+        .reduce((sum, load) => sum + load.minutes_per_week, 0);
+    const coreHours = totals.teachingHours || timetableMinutes / 60;
+    const formatHours = (hours) => `${Math.round(hours * 10) / 10} hrs`;
+    setDashboardText('dashCoreHoursVal', formatHours(coreHours));
+    setDashboardText('dashAncillaryHoursVal', formatHours(totals.ancillaryHours));
+    setDashboardText('dashTotalLoggedHoursVal', formatHours(coreHours + totals.ancillaryHours));
 
     // Update Schedule Preview Header Badge
     const schedMetaEl = document.getElementById('dashboard-schedule-meta');
     if (schedMetaEl && (data.section || data.room)) {
-        schedMetaEl.textContent = `${data.section || 'Grade 2 - A'} | ${data.room || 'Room 204'} | Self-Contained Advisory`;
+        schedMetaEl.textContent = [data.section, data.room, 'Self-Contained Advisory'].filter(Boolean).join(' | ');
     }
 
     // Render Schedule Matrix Preview
@@ -635,11 +507,11 @@ async function applyExtractedProgramToDashboard(data) {
     const bBar = document.getElementById('dashBoysBar');
     const gBar = document.getElementById('dashGirlsBar');
 
-    const male = data.male || 22;
-    const female = data.female || 20;
+    const male = data.male || 0;
+    const female = data.female || 0;
     const total = male + female;
-    const boysPct = Math.round((male / (total || 1)) * 100);
-    const girlsPct = 100 - boysPct;
+    const boysPct = total ? Math.round((male / total) * 100) : 0;
+    const girlsPct = total ? 100 - boysPct : 0;
 
     if (totEl) totEl.textContent = total;
     if (boysEl) boysEl.textContent = male;
@@ -649,10 +521,7 @@ async function applyExtractedProgramToDashboard(data) {
     if (bBar) bBar.style.width = `${boysPct}%`;
     if (gBar) gBar.style.width = `${girlsPct}%`;
 
-    // Filter out Recess from core teaching subjects count & calculations
-    const scheduleMatrix = data.scheduleMatrix || [];
-    const academicSubjects = scheduleMatrix.filter(row => !(row.mon || '').toLowerCase().includes('recess'));
-    const subjectCount = academicSubjects.length || 6;
+    const subjectCount = window.deriveTeachingLoads(data.scheduleMatrix, '').length;
 
     const coreTitleEl = document.getElementById('dashCoreSubjectsTitle');
     const subjQuickStatEl = document.getElementById('dashSubjectsCount');
@@ -662,27 +531,6 @@ async function applyExtractedProgramToDashboard(data) {
     }
     if (subjQuickStatEl) {
         subjQuickStatEl.textContent = subjectCount;
-    }
-
-    try {
-        const jsonStr = JSON.stringify(data);
-
-
-        const { data: { session } } = await window.supabaseClient.auth.getSession();
-        if (session) {
-            localStorage.setItem(`kandili_extracted_class_program_${session.user.id}`, jsonStr);
-
-            // Sync to Supabase profiles database table
-            await window.supabaseClient
-                .from('profiles')
-                .update({ 
-                    advisory_class: data.section || null,
-                    class_program: data
-                })
-                .eq('id', session.user.id);
-        }
-    } catch(e){
-        console.warn("Storage sync notice:", e);
     }
 }
 
@@ -698,7 +546,7 @@ function renderWorkloadFromClassProgram(data) {
     const emptyStateHtml = `
         <tr>
             <td colspan="7" style="text-align: center; padding: 1.5rem; color: #64748b;">
-                No workload records found. Choose a class program spreadsheet (.xlsx) above and click <strong>Upload Program</strong> to populate your schedule.
+                No workload records found. Choose your class program (spreadsheet or clear photo) above and click <strong>Upload Program</strong> to populate your schedule.
             </td>
         </tr>`;
 
@@ -708,7 +556,7 @@ function renderWorkloadFromClassProgram(data) {
         return;
     }
 
-    const section = data.section || 'Grade 2 - A';
+    const section = data.section || '-';
     const dayColumns = [
         { key: 'mon', label: 'MON' },
         { key: 'tue', label: 'TUE' },
@@ -717,19 +565,18 @@ function renderWorkloadFromClassProgram(data) {
         { key: 'fri', label: 'FRI' }
     ];
 
-    const nonTeachingKeywords = ['flag ceremony', 'health break', 'recess'];
     const isNonTeaching = (name) => {
         if (!name || typeof name !== 'string') return true;
         const lower = name.trim().toLowerCase();
         if (!lower) return true;
-        return nonTeachingKeywords.some(keyword => lower.includes(keyword));
+        return window.NON_TEACHING_KEYWORDS.some(keyword => lower.includes(keyword));
     };
 
     const subjectsMap = {};
     let grandTotalMinutes = 0;
 
     data.scheduleMatrix.forEach(row => {
-        const rowMin = parseInt(row.min, 10) || 60;
+        const rowMin = window.scheduleRowMinutes(row);
         const rowTime = row.time || '';
 
         dayColumns.forEach(day => {
@@ -1376,11 +1223,12 @@ async function initTeacherDashboard() {
         // Fetch User Profile
         const { data: profile, error: profileError } = await window.supabaseClient
             .from('profiles')
-            .select('first_name, last_name, department')
+            .select('first_name, last_name, department, class_program')
             .eq('id', userId)
             .single();
         if (profileError) throw profileError;
 
+        showSchoolYearOf(profile?.class_program);
         if (profile) {
             const welcomeText = document.getElementById('dashboardWelcomeHeading') || document.querySelector('.welcome-header h1');
             if (welcomeText) {
@@ -1427,7 +1275,7 @@ function renderOfficialWorkloadTable(teachingLoads, ancillaryDuties) {
         tableBody.innerHTML = `
             <tr>
                 <td colspan="7" style="text-align: center; padding: 1.5rem; color: #64748b;">
-                    No workload records found. Choose a class program spreadsheet (.xlsx) above and click <strong>Upload Program</strong> to populate your schedule.
+                    No workload records found. Choose your class program (spreadsheet or clear photo) above and click <strong>Upload Program</strong> to populate your schedule.
                 </td>
             </tr>`;
         return;

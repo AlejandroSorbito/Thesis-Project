@@ -1,104 +1,40 @@
 /**
- * Parses an eSF7 Spreadsheet (XLSX/CSV) and uploads structured workloads to Supabase
+ * Saves a class program the teacher has reviewed (see classProgramImport.js):
+ * backs up the current version, archives the uploaded file, replaces this
+ * school year's workload rows and updates the profile.
  */
-async function parseAndUploadESF7(file, teacherId, schoolYear = '2026-2027') {
-    if (!file || !teacherId) {
-        throw new Error("Missing file or target teacher ID.");
+async function saveClassProgram(file, teacherId, reviewed) {
+    const { schoolYear, classProgram, keepCurrentProgram } = reviewed;
+    const scope = { teacher_id: teacherId, school_year: schoolYear };
+    const teachingLoads = reviewed.teachingLoads.map((load) => ({ ...load, ...scope }));
+    const ancillaryDuties = reviewed.ancillaryDuties.map((duty) => ({ ...duty, ...scope }));
+
+    // Save the current version first. This must run before the new file is
+    // archived so the backup links to the old file.
+    const previous = await window.saveClassProgramSnapshot(teacherId, schoolYear, 'replaced');
+
+    const filePath = `${teacherId}/${Date.now()}_${file.name}`;
+    const { error: storageError } = await window.supabaseClient.storage
+        .from('esf7-files').upload(filePath, file);
+    if (storageError) console.error('Could not archive the uploaded file:', storageError);
+
+    // Replacement is scoped to this teacher and school year.
+    await window.replaceWorkloadRecords(teacherId, schoolYear, teachingLoads, ancillaryDuties, previous);
+
+    // A Workload Data sheet has no timetable, so the saved one stays.
+    if (!keepCurrentProgram) {
+        const { error } = await window.supabaseClient
+            .from('profiles')
+            .update({ class_program: classProgram, advisory_class: classProgram.section || null })
+            .eq('id', teacherId);
+        if (error) throw error;
+        localStorage.setItem(`kandili_extracted_class_program_${teacherId}`, JSON.stringify(classProgram));
     }
 
-    return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-
-        reader.onload = async (e) => {
-            try {
-                if (typeof XLSX === 'undefined') {
-                    throw new Error('The spreadsheet reader is unavailable. Refresh the page and try again.');
-                }
-                const data = new Uint8Array(e.target.result);
-                const workbook = XLSX.read(data, { type: 'array' });
-
-                const dataSheetName = workbook.SheetNames.find(name => name.toLowerCase() === 'workload data');
-                const worksheet = workbook.Sheets[dataSheetName || workbook.SheetNames[0]];
-                const jsonRows = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
-                const headerIndex = jsonRows.findIndex(row => {
-                    const values = row.map(value => String(value).trim().toLowerCase());
-                    return values.some(value => value.includes('subject') || value.includes('duty'))
-                        && values.some(value => value === 'type')
-                        && values.some(value => value.includes('weekly amount') || value.includes('minutes per week'));
-                });
-                const structuredTemplate = Boolean(dataSheetName && headerIndex >= 0);
-                const subjectIndex = structuredTemplate ? jsonRows[headerIndex].findIndex(value => /subject|duty/i.test(String(value))) : 0;
-                const gradeIndex = structuredTemplate ? jsonRows[headerIndex].findIndex(value => /grade|section/i.test(String(value))) : 1;
-                const amountIndex = structuredTemplate ? jsonRows[headerIndex].findIndex(value => /weekly amount|minutes per week/i.test(String(value))) : 2;
-                const typeIndex = structuredTemplate ? jsonRows[headerIndex].findIndex(value => /^type$/i.test(String(value).trim())) : 3;
-
-                const teachingLoads = [];
-                const ancillaryDuties = [];
-
-                jsonRows.slice(structuredTemplate ? headerIndex + 1 : 0).forEach((row, rowOffset) => {
-                    if (!row || row.length < 2) return;
-
-                    const titleOrCategory = row[subjectIndex]?.toString().trim();
-                    const gradeLevel = row[gradeIndex]?.toString().trim() || 'Grade 7';
-                    const value = parseFloat(row[amountIndex]) || 0;
-                    const rowType = row[typeIndex]?.toString().trim().toLowerCase();
-
-                    if (!titleOrCategory && !row[amountIndex] && !rowType) return;
-                    if (structuredTemplate && (!titleOrCategory || value <= 0 || !['teaching', 'ancillary'].includes(rowType))) {
-                        const sheetRowNumber = headerIndex + rowOffset + 2;
-                        throw new Error(`Workload Data row ${sheetRowNumber} is incomplete. Enter a subject or duty, a positive weekly amount, and Type as Teaching or Ancillary.`);
-                    }
-                    if (!titleOrCategory || value <= 0) return;
-
-                    if (rowType === 'ancillary' || titleOrCategory.toLowerCase().includes('ancillary') || titleOrCategory.toLowerCase().includes('coordinator')) {
-                        ancillaryDuties.push({
-                            teacher_id: teacherId,
-                            duty_title: titleOrCategory,
-                            hours_per_week: value,
-                            school_year: schoolYear
-                        });
-                    } else {
-                        teachingLoads.push({
-                            teacher_id: teacherId,
-                            subject_category: titleOrCategory,
-                            grade_level: gradeLevel,
-                            minutes_per_week: Math.round(value),
-                            school_year: schoolYear
-                        });
-                    }
-                });
-
-                if (teachingLoads.length === 0 && ancillaryDuties.length === 0) {
-                    throw new Error('No workload rows were found. Existing records were not changed.');
-                }
-
-                // Save the current version first. This must run before the new
-                // spreadsheet is archived so the backup links to the old file.
-                const previous = await window.saveClassProgramSnapshot(teacherId, schoolYear, 'replaced');
-
-                const filePath = `${teacherId}/${Date.now()}_${file.name}`;
-                const { error: storageError } = await window.supabaseClient.storage
-                    .from('esf7-files').upload(filePath, file);
-                if (storageError) console.error('Could not archive uploaded spreadsheet:', storageError);
-
-                // Replacement is deliberately scoped to this teacher and school year.
-                await window.replaceWorkloadRecords(teacherId, schoolYear, teachingLoads, ancillaryDuties, previous);
-
-                resolve({
-                    success: true,
-                    teachingCount: teachingLoads.length,
-                    ancillaryCount: ancillaryDuties.length,
-                    snapshotSaved: Boolean(previous),
-                    storageWarning: storageError?.message || null
-                });
-
-            } catch (err) {
-                console.error("eSF7 Ingestion Error:", err);
-                reject(err);
-            }
-        };
-
-        reader.onerror = (err) => reject(err);
-        reader.readAsArrayBuffer(file);
-    });
+    return {
+        teachingCount: teachingLoads.length,
+        ancillaryCount: ancillaryDuties.length,
+        snapshotSaved: Boolean(previous),
+        storageWarning: storageError?.message || null
+    };
 }

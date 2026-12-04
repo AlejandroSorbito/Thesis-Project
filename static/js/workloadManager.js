@@ -2,6 +2,14 @@
  * Kandili Workload Analytics Engine
  * Calculates teaching loads, ancillary duties, total weekly hours, and risk classification.
  */
+// Timetable entries that are not teaching time.
+window.NON_TEACHING_KEYWORDS = ['flag ceremony', 'health break', 'recess', 'break', 'lunch'];
+
+// Minutes in one timetable row: the stated minutes, or the length of its time range.
+window.scheduleRowMinutes = function (row) {
+    return parseInt(row.min, 10) || parseTimeToMinutes(row.time)?.durationMins || 0;
+};
+
 /**
  * Core WLU / JDS Calculation Engine (Global)
  * Based on DO 5, s. 2024 & DM 291, s. 2008
@@ -42,12 +50,11 @@ window.calculateWLUDetails = function(teacherProfile) {
         let cpMins = 0;
         if (Array.isArray(cp.scheduleMatrix) && cp.scheduleMatrix.length > 0) {
             const dayKeys = ['mon', 'tue', 'wed', 'thu', 'fri'];
-            const nonTeaching = ['flag ceremony', 'health break', 'recess', 'break', 'lunch'];
             cp.scheduleMatrix.forEach(row => {
-                const rowMin = parseInt(row.min, 10) || 60;
+                const rowMin = window.scheduleRowMinutes(row);
                 dayKeys.forEach(k => {
                     const val = (row[k] || '').trim().toLowerCase();
-                    if (val && !nonTeaching.some(kw => val.includes(kw))) {
+                    if (val && !window.NON_TEACHING_KEYWORDS.some(kw => val.includes(kw))) {
                         cpMins += rowMin;
                     }
                 });

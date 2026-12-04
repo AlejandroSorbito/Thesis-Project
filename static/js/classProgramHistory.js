@@ -29,9 +29,9 @@ async function fetchCurrentWorkload(teacherId, schoolYear) {
     };
 }
 
-// Spreadsheet names start with Date.now(), so the newest file is the one that
+// Uploaded file names start with Date.now(), so the newest file is the one that
 // produced the data currently in the database.
-async function findLatestSpreadsheet(teacherId) {
+async function findLatestUpload(teacherId) {
     const { data, error } = await window.supabaseClient.storage
         .from('esf7-files')
         .list(teacherId, { limit: 1, sortBy: { column: 'name', order: 'desc' } });
@@ -57,7 +57,7 @@ window.saveClassProgramSnapshot = async function (teacherId, schoolYear, reason 
         class_program: current.classProgram,
         teaching_loads: current.teachingLoads,
         ancillary_duties: current.ancillaryDuties,
-        source_file_path: await findLatestSpreadsheet(teacherId),
+        source_file_path: await findLatestUpload(teacherId),
         reason
     });
     if (error) {
