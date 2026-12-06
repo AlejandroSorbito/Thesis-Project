@@ -246,11 +246,11 @@ input[type=range] { flex: 1; cursor: pointer; accent-color: var(--deped-blue); }
 .auth-select-wrap::after {
     position: absolute;
     top: 50%;
-    right: 1rem;
-    width: 0.65rem;
-    height: 0.65rem;
-    border-right: 2px solid #0038a8;
-    border-bottom: 2px solid #0038a8;
+    right: 1.1rem;
+    width: 0.42rem;
+    height: 0.42rem;
+    border-right: 1.5px solid #0038a8;
+    border-bottom: 1.5px solid #0038a8;
     content: "";
     pointer-events: none;
     transform: translateY(-70%) rotate(45deg);
