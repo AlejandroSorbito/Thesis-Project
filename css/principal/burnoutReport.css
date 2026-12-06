@@ -348,7 +348,37 @@ body.report-view-body {
 }
 
 /* PRINT STYLESHEET */
+.report-signatories {
+    display: flex;
+    justify-content: space-between;
+    gap: 3rem;
+    margin-top: 3.5rem;
+    break-inside: avoid;
+}
+
+.report-signatories > div {
+    width: 42%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    font-size: 0.85rem;
+}
+
+.report-signatories span {
+    color: #475569;
+    font-size: 0.78rem;
+}
+
+.signature-line {
+    width: 100%;
+    border-top: 1px solid #111827;
+    margin-bottom: 0.35rem;
+}
+
 @media print {
+    .report-signatories { margin-top: 2.5rem; }
+
     @page {
         size: A4 portrait;
         margin: 12mm;

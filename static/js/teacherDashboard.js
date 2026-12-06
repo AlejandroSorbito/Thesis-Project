@@ -145,7 +145,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             const totalWorkloadHours = (totalTeachingHours + totalAncillaryHours);
             window.dashboardWorkloadTotals = { teachingHours: totalTeachingHours, ancillaryHours: totalAncillaryHours };
             const workloadHours = document.getElementById('burnoutWorkloadHours');
-            if (workloadHours) workloadHours.textContent = `${totalWorkloadHours.toFixed(1)} hrs/week`;
+            if (workloadHours) workloadHours.textContent = `${totalWorkloadHours.toFixed(1)} hrs/week (Teaching ${totalTeachingHours.toFixed(1)} + Ancillary ${totalAncillaryHours.toFixed(1)})`;
 
             // Render Chart.js Analytics
             renderTeacherCharts(totalWorkloadHours, totalTeachingHours, totalAncillaryHours, latestAssessment, deptAvg, deptMin);
@@ -1064,7 +1064,10 @@ async function populateLeaveModalJustification() {
 
         const riskIndex = latestAssessment?.risk_index != null ? latestAssessment.risk_index : null;
         if (riskIndex !== null && exhaustionEl) {
-            exhaustionEl.textContent = `${riskIndex} / 100 Index`;
+            const ee = latestAssessment?.ee_score;
+            exhaustionEl.textContent = ee != null
+                ? `EE ${Math.round(Number(ee) / 54 * 100)}% (${ee}/54) · Risk ${riskIndex}/100`
+                : `Risk ${riskIndex}/100`;
         }
 
         if (badgeEl) {
@@ -1108,6 +1111,12 @@ document.addEventListener('DOMContentLoaded', () => {
         endDate.min = sickLeave ? (startDate.value || '') : (startDate.value > localToday() ? startDate.value : localToday());
         if (startDate.value && startDate.min && startDate.value < startDate.min) startDate.value = startDate.min;
         if (endDate.value && endDate.min && endDate.value < endDate.min) endDate.value = endDate.min;
+        const dateHint = document.getElementById('leaveDateHint');
+        if (dateHint) {
+            dateHint.textContent = sickLeave
+                ? 'Sick leave can be filed for past dates when you return to school.'
+                : 'This leave type must start today or on a future date.';
+        }
     };
     leaveTypeSelect?.addEventListener('change', updateDateConstraints);
     startDate?.addEventListener('change', updateDateConstraints);
@@ -1122,8 +1131,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Default dates to today
         const today = localToday();
-        if (startDate && (!startDate.value || startDate.value < today) && leaveTypeSelect?.value !== 'Sick Leave') startDate.value = today;
-        if (endDate && (!endDate.value || endDate.value < today) && leaveTypeSelect?.value !== 'Sick Leave') endDate.value = today;
+        const sickLeave = leaveTypeSelect?.value === 'Sick Leave';
+        if (startDate && (!startDate.value || (!sickLeave && startDate.value < today))) startDate.value = today;
+        if (endDate && (!endDate.value || (!sickLeave && endDate.value < today))) endDate.value = today;
         updateDateConstraints();
     };
 
@@ -1183,13 +1193,13 @@ document.addEventListener('DOMContentLoaded', () => {
             if (tableBody) {
                 const formattedDate = new Date(startDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
                 const newRow = document.createElement('tr');
-                [formattedDate, leaveType, 'Pending', substitute, reason].forEach((value, index) => {
+                [formattedDate, leaveType, '—', 'Pending', substitute, reason].forEach((value, index) => {
                     const cell = document.createElement('td');
                     cell.textContent = value;
-                    if (index === 2) {
+                    if (index === 3) {
                         cell.innerHTML = '<span class="status-badge status-pending">Pending</span>';
                     }
-                    if (index === 4) cell.style.color = '#64748b';
+                    if (index === 5) cell.style.color = '#64748b';
                     newRow.appendChild(cell);
                 });
                 tableBody.insertBefore(newRow, tableBody.firstChild);

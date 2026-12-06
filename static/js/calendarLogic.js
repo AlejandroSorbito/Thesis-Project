@@ -20,6 +20,7 @@
         userRole = sessionRole.toLowerCase();
         updateUserRoleBadge(userRole);
         updateCategoryDropdown();
+        updateAudienceDropdown();
 
         // Render calendar grid & live header clock immediately with current date
         updateHeaderClock();
@@ -43,6 +44,7 @@
                         sessionStorage.setItem('kandili_user_role', profile.role);
                         updateUserRoleBadge(userRole);
                         updateCategoryDropdown();
+                        updateAudienceDropdown();
                     }
                 }
             }
@@ -89,6 +91,38 @@
             eventTypeSelect.innerHTML = `
                 <option value="personal">Personal Event (Visible only to you)</option>
             `;
+        }
+    }
+
+    // Teachers may only target their own class or themselves; principals and admins keep every option.
+    const TEACHER_AUDIENCES = [
+        { value: 'My Class / Assigned Section', label: 'My Class / Assigned Section' },
+        { value: 'Personal / Self Only', label: 'Personal / Self Only' }
+    ];
+    const PRINCIPAL_AUDIENCES = [
+        { value: 'All Faculty', label: 'All Faculty / School-Wide' },
+        { value: 'Grades 1-3 Primary', label: 'Grades 1-3 Primary' },
+        { value: 'Grades 4-6 Intermediate', label: 'Grades 4-6 Intermediate' },
+        { value: 'Sarah J. Cruz (TCH-012)', label: 'Sarah J. Cruz (TCH-012)' },
+        { value: 'Ancillary Coordinators', label: 'Ancillary Coordinators' },
+        { value: 'My Classroom', label: 'My Classroom (Personal Reminder)' }
+    ];
+
+    function updateAudienceDropdown() {
+        const audienceSelect = document.getElementById('targetAudience');
+        if (!audienceSelect) return;
+
+        const canTargetSchool = userRole === 'principal' || userRole === 'admin';
+        const options = canTargetSchool ? PRINCIPAL_AUDIENCES : TEACHER_AUDIENCES;
+        audienceSelect.innerHTML = '';
+        options.forEach(({ value, label }) => audienceSelect.add(new Option(label, value)));
+        audienceSelect.value = options[0].value;
+
+        const hint = document.getElementById('targetAudienceHint');
+        if (hint) {
+            hint.textContent = canTargetSchool
+                ? 'Principals can schedule for the whole school, a grade level, or a specific teacher.'
+                : 'Teachers can schedule events for their own class or for themselves only.';
         }
     }
 
@@ -344,6 +378,7 @@
         if (addEventBtn && eventForm) {
             addEventBtn.addEventListener('click', () => {
                 updateCategoryDropdown();
+                updateAudienceDropdown();
                 const titleInput = document.getElementById('eventTitle');
                 if (titleInput) titleInput.value = '';
                 const targetDateInput = document.getElementById('eventTargetDate');

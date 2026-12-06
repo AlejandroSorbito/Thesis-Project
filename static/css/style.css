@@ -2208,6 +2208,74 @@ footer {
   color: #64748b;
 }
 
+.site-footer {
+  text-align: left;
+  padding: 2rem 0 1.25rem;
+}
+
+.site-footer__inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+
+.site-footer__brand {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  line-height: 1.4;
+}
+
+.site-footer__brand strong {
+  font-size: 1rem;
+  color: #0f172a;
+}
+
+.site-footer__context {
+  font-size: 0.8rem;
+}
+
+.site-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+}
+
+.site-footer__links a {
+  color: #64748b;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.site-footer__links a:hover {
+  color: var(--deped-blue, #0038A8);
+  text-decoration: underline;
+}
+
+.site-footer__copyright {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e2e8f0;
+  text-align: center;
+  font-size: 0.8rem;
+}
+
+@media (max-width: 768px) {
+  .site-footer__inner {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .site-footer__brand {
+    align-items: center;
+  }
+  .site-footer__links {
+    justify-content: center;
+  }
+}
+
 /* Responsive Landing Page */
 @media (max-width: 768px) {
   .hero-grid {

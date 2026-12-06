@@ -396,37 +396,48 @@
                     <div class="hotlist-row" style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; align-items: start;">
                         
                         <!-- LEFT (2fr): REALLOCATION TABLE -->
-                        <div class="reallocation-card" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.5rem; box-shadow: 0 4px 6px rgba(15, 23, 42, 0.05);">
-                            <h4 style="color: #0038A8; margin-bottom: 0.25rem; font-size: 1.1rem;">
-                                <i class="fas fa-exchange-alt"></i> Recommended Workload Reallocation
-                            </h4>
-                            <p class="reallocation-intro" style="font-size: 0.85rem; color: #475569; margin-bottom: 1.5rem; display: block;">
+                        <div class="reallocation-card">
+                            <!-- Shown only when the plan is printed -->
+                            <div class="realloc-print-header print-only">
+                                <div class="realloc-print-title">Workload Reallocation Plan</div>
+                                <div>School Year <span id="reallocationPrintYear"></span> &middot; Generated <span id="reallocationPrintDate"></span></div>
+                            </div>
+
+                            <div class="reallocation-card-head">
+                                <h4 class="reallocation-title">
+                                    <i class="fas fa-exchange-alt"></i> Recommended Workload Reallocation
+                                </h4>
+                                <div class="realloc-summary" id="reallocationSummary" aria-live="polite"></div>
+                            </div>
+                            <p class="reallocation-intro">
                                 No faculty members currently require workload reallocation.
                             </p>
 
-                            <div class="table-wrapper" style="margin-top: 0; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden;">
-                                <table class="reallocation-table" id="reallocationTable" style="width: 100%; border-collapse: collapse; font-size: 0.9rem; background: #ffffff;">
+                            <div class="table-wrapper realloc-table-wrapper">
+                                <table class="reallocation-table" id="reallocationTable">
                                     <thead>
                                         <tr>
-                                            <th style="background: #f8fafc; padding: 0.85rem 1rem; text-align: left; border-bottom: 2px solid #e2e8f0; color: #475569; font-weight: 600;">Task / Ancillary Duty</th>
-                                            <th style="background: #f8fafc; padding: 0.85rem 1rem; text-align: left; border-bottom: 2px solid #e2e8f0; color: #475569; font-weight: 600;">Current Holder</th>
-                                            <th style="background: #f8fafc; padding: 0.85rem 1rem; text-align: left; border-bottom: 2px solid #e2e8f0; color: #475569; font-weight: 600;">Suggested Transfer</th>
-                                            <th style="background: #f8fafc; padding: 0.85rem 1rem; text-align: left; border-bottom: 2px solid #e2e8f0; color: #475569; font-weight: 600;">Load Impact</th>
-                                            <th style="background: #f8fafc; padding: 0.85rem 1rem; text-align: right; border-bottom: 2px solid #e2e8f0; color: #475569; font-weight: 600;">Action</th>
+                                            <th>Task / Ancillary Duty</th>
+                                            <th>Current Holder</th>
+                                            <th>Suggested Transfer</th>
+                                            <th>Load Impact</th>
+                                            <th>Outcome</th>
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <tr><td colspan="5" style="text-align:center; color:#64748b; padding:2rem;">No reallocation suggestions at this time.</td></tr>
+                                        <tr><td colspan="5" class="realloc-empty">No reallocation suggestions at this time.</td></tr>
                                     </tbody>
                                 </table>
                             </div>
 
-                            <div class="reallocation-actions" style="margin-top: 1.25rem; display: flex; gap: 1rem;">
-                                <button class="reallocation-btn reallocation-btn--apply" id="btnApplyAllSimulations" type="button">
-                                    <i class="fas fa-check-circle"></i> Apply All in Simulator
-                                </button>
+                            <div class="realloc-signatories print-only">
+                                <div><div class="realloc-signature-line"></div><strong>Prepared by</strong><span>School Principal</span></div>
+                                <div><div class="realloc-signature-line"></div><strong>Noted by</strong><span>Public Schools District Supervisor</span></div>
+                            </div>
+
+                            <div class="reallocation-actions no-print">
                                 <button class="reallocation-btn reallocation-btn--report" id="btnExportSimulationReport" type="button">
-                                    <i class="fas fa-file-pdf"></i> Export Reallocation Plan
+                                    <i class="fas fa-print"></i> Print Reallocation Plan
                                 </button>
                             </div>
                         </div>
@@ -533,8 +544,13 @@
 
             <!-- FOOTER -->
             <footer class="app-dashboard-footer no-print">
-                <div class="footer-block">
-                    <span>&copy; 2026 <strong>Kandili Workspace</strong></span>
+                <div class="footer-block footer-brand">
+                    <span><strong>Kandili</strong> &mdash; Teacher Workload Management &amp; Burnout Risk Assessment System</span>
+                    <span class="footer-context">Designed for Philippine Public Elementary Schools (DepEd)</span>
+                </div>
+                <div class="footer-block footer-meta text-right">
+                    <a href="../general/privacy-policy.html">Data Privacy Policy</a>
+                    <span>&copy; 2026 Kandili. All rights reserved.</span>
                 </div>
             </footer>
         </div>

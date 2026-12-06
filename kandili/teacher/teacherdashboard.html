@@ -339,10 +339,17 @@
                                     <div><i class="fas fa-history meta-icon"></i> <strong>Last Assessment:</strong> <span id="burnoutLastAssessment">No assessment recorded</span></div>
                                     <div><i class="fas fa-clock meta-icon text-crimson"></i> <strong>Next Due:</strong> <span class="text-crimson font-bold">Trimester 1 Statutory Window</span> (Overdue)</div>
                                     <div class="burnout-breakdown"><strong>Emotional Exhaustion:</strong> <span id="burnoutEmotionalScore">No score recorded</span></div>
-                                    <div class="burnout-breakdown"><strong>Teaching + Administrative:</strong> <span id="burnoutWorkloadHours">-- hrs/week</span></div>
-                                    <div><strong>Risk Level:</strong> <span id="burnoutRiskLevel">Not yet assessed</span></div>
+                                    <div class="burnout-breakdown"><strong>Weekly Workload (Teaching + Ancillary):</strong> <span id="burnoutWorkloadHours">-- hrs/week</span></div>
+                                    <div>
+                                        <strong>Risk Level:</strong> <span id="burnoutRiskLevel">Not yet assessed</span>
+                                        <span class="risk-info-tip" tabindex="0" role="note" aria-label="How the risk level is set" data-tip="Low: below 50 · Moderate: 50–70 · High: above 70 on the MBI-ES Risk Index from your latest trimester assessment. Weekly Class Program hours are shown beside it as workload context."><i class="fas fa-circle-info"></i></span>
+                                    </div>
                                 </div>
                             </div>
+                            <p class="risk-derivation-note">
+                                <i class="fas fa-info-circle"></i>
+                                Risk level (Low, Moderate, High) comes from your latest trimester MBI-ES assessment. Your weekly Class Program hours are shown beside it so the score can be read against your actual workload.
+                            </p>
                             <details class="risk-calculation-help">
                                 <summary>How is this risk interpreted?</summary>
                                 <p>The MBI-ES Risk Index weights Emotional Exhaustion (50%), Depersonalization (30%), and reverse-scored Personal Accomplishment (20%). Weekly teaching and administrative hours are shown alongside as workload context; they are not added into the MBI score.</p>
@@ -538,8 +545,13 @@
 
             <!-- FOOTER -->
             <footer class="app-dashboard-footer no-print">
-                <div class="footer-block">
-                    <span>&copy; 2026 <strong>Kandili Workspace</strong></span>
+                <div class="footer-block footer-brand">
+                    <span><strong>Kandili</strong> &mdash; Teacher Workload Management &amp; Burnout Risk Assessment System</span>
+                    <span class="footer-context">Designed for Philippine Public Elementary Schools (DepEd)</span>
+                </div>
+                <div class="footer-block footer-meta text-right">
+                    <a href="../general/privacy-policy.html">Data Privacy Policy</a>
+                    <span>&copy; 2026 Kandili. All rights reserved.</span>
                 </div>
             </footer>
         </div>
@@ -893,7 +905,7 @@
                             <strong id="modal-current-load" style="font-size: 0.95rem; color: #0f172a;">—</strong>
                         </div>
                         <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.65rem;">
-                            <span style="font-size: 0.72rem; color: #64748b; display: block;">MBI-ES Exhaustion Index:</span>
+                            <span style="font-size: 0.72rem; color: #64748b; display: block;">MBI-ES Assessment:</span>
                             <strong id="modal-exhaustion-index" style="font-size: 0.95rem; color: #dc2626;">—</strong>
                         </div>
                     </div>
@@ -925,6 +937,7 @@
                         <input type="date" id="leaveEndDate" />
                     </div>
                 </div>
+                <span class="field-hint leave-date-hint" id="leaveDateHint" aria-live="polite">Sick leave can be filed for past dates when you return to school.</span>
 
                 <div class="form-group">
                     <label for="substituteSelect">Proposed Substitute Teacher</label>

@@ -87,6 +87,33 @@
 .risk-calculation-help { margin-top: 1rem; padding: 0.7rem 0.85rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; color: #475569; font-size: 0.8rem; }
 .risk-calculation-help summary { color: #334155; font-weight: 700; cursor: pointer; }
 .risk-calculation-help p { margin: 0.55rem 0 0; line-height: 1.5; }
+.risk-derivation-note { margin: 0.85rem 0 0; color: #64748b; font-size: 0.78rem; line-height: 1.5; }
+.risk-derivation-note i { color: #0038A8; margin-right: 0.25rem; }
+.risk-info-tip { position: relative; display: inline-block; margin-left: 0.3rem; color: #64748b; cursor: help; outline: none; }
+.risk-info-tip:hover, .risk-info-tip:focus-visible { color: #0038A8; }
+.risk-info-tip::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: 260px;
+    padding: 0.55rem 0.7rem;
+    background: #0f172a;
+    color: #f8fafc;
+    font-size: 0.74rem;
+    font-weight: 400;
+    line-height: 1.45;
+    border-radius: 8px;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.2);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.15s ease;
+    z-index: 50;
+}
+.risk-info-tip:hover::after, .risk-info-tip:focus::after { opacity: 1; visibility: visible; }
+.leave-date-hint { display: block; margin: -0.4rem 0 1rem; }
 
 .print-report { display: none; }
 

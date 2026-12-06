@@ -195,14 +195,12 @@
                         <div class="field-row-two">
                             <div class="field-group">
                                 <label for="targetAudience">Target Audience</label>
-                                <select id="targetAudience" name="targetAudience" class="form-control">
-                                    <option value="All Faculty">All Faculty</option>
-                                    <option value="Grades 1-3 Primary">Grades 1-3 Primary</option>
-                                    <option value="Grades 4-6 Intermediate">Grades 4-6 Intermediate</option>
-                                    <option value="Sarah J. Cruz (TCH-012)">Sarah J. Cruz (TCH-012)</option>
-                                    <option value="Ancillary Coordinators">Ancillary Coordinators</option>
-                                    <option value="My Classroom">My Classroom (Personal Reminder)</option>
+                                <!-- Options are set by role in calendarLogic.js; the teacher scope is the safe default. -->
+                                <select id="targetAudience" name="targetAudience" class="form-control" aria-describedby="targetAudienceHint">
+                                    <option value="My Class / Assigned Section" selected>My Class / Assigned Section</option>
+                                    <option value="Personal / Self Only">Personal / Self Only</option>
                                 </select>
+                                <small class="field-hint" id="targetAudienceHint">Teachers can schedule events for their own class or for themselves only.</small>
                             </div>
                             <div class="field-group">
                                 <label for="eventTargetDate">Target Date</label>
@@ -244,8 +242,13 @@
 
             <!-- FOOTER -->
             <footer class="app-dashboard-footer no-print">
-                <div class="footer-block">
-                    <span>&copy; 2026 <strong>Kandili Workspace</strong></span>
+                <div class="footer-block footer-brand">
+                    <span><strong>Kandili</strong> &mdash; Teacher Workload Management &amp; Burnout Risk Assessment System</span>
+                    <span class="footer-context">Designed for Philippine Public Elementary Schools (DepEd)</span>
+                </div>
+                <div class="footer-block footer-meta text-right">
+                    <a href="../general/privacy-policy.html">Data Privacy Policy</a>
+                    <span>&copy; 2026 Kandili. All rights reserved.</span>
                 </div>
             </footer>
         </div>

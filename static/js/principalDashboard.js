@@ -216,6 +216,7 @@ async function loadPrincipalDashboardData() {
         renderDepartmentTracker(deptMap);
         renderHighRiskHotlist(processedTeachers);
         renderPulseCompliancePanel(processedTeachers.length, completedPulseCount, totalRiskScoreSum);
+        renderReallocationPlan(processedTeachers);
 
     } catch (err) {
         console.error("Failed to render principal workspace:", err);
@@ -384,21 +385,30 @@ function renderHighRiskHotlist(teachers) {
             </div>
         `;
     } else {
-        highRisk.forEach(teacher => {
+        const severity = (t) => (t.hasAssessment && t.riskIndex >= 70 ? 2 : 0) + (t.totalJDS > 75 ? 1 : 0);
+        html += '<div class="hotlist-list">';
+        [...highRisk].sort((a, b) => severity(b) - severity(a) || (b.riskIndex || 0) - (a.riskIndex || 0)).forEach(teacher => {
+            const burnoutFlag = teacher.hasAssessment && teacher.riskIndex >= 70;
+            const overloadFlag = teacher.totalJDS > 75;
             html += `
-                <div class="hotlist-item hotlist-item--critical" style="display: flex; justify-content: space-between; align-items: center; padding: 1rem; border-radius: 8px; background: #fff1f2; border: 1px solid #fecdd3; margin-bottom: 0.85rem;">
+                <div class="hotlist-item hotlist-item--critical">
                     <div class="hotlist-item-left">
-                        <span class="hotlist-code" style="font-weight: 800; color: #dc2626; font-size: 1rem; display: block;">${teacher.teacherCode} (${teacher.fullName})</span>
-                        <span class="hotlist-details" style="font-size: 0.82rem; color: #9f1239;">JDS: ${teacher.totalJDS} WLU | Risk Score: ${teacher.hasAssessment ? `${teacher.riskIndex}/100` : 'Unassessed'}</span>
+                        <span class="hotlist-code">${escapeDashboardHtml(teacher.fullName)} <small>${escapeDashboardHtml(teacher.teacherCode)}</small></span>
+                        <span class="hotlist-flags">
+                            ${burnoutFlag ? `<span class="wl-badge wl-badge--overload"><i class="fas fa-heart-crack"></i> High burnout ${teacher.riskIndex}/100</span>` : ''}
+                            ${overloadFlag ? `<span class="wl-badge wl-badge--overload"><i class="fas fa-weight-hanging"></i> Overload ${teacher.totalJDS} WLU</span>` : `<span class="wl-badge wl-badge--neutral">${teacher.totalJDS} WLU</span>`}
+                            ${!teacher.hasAssessment ? '<span class="wl-badge wl-badge--neutral">MBI unassessed</span>' : ''}
+                        </span>
                     </div>
-                    <div class="hotlist-item-right" style="display: flex; gap: 0.5rem;">
-                        <button class="hotlist-btn" onclick="window.location.href='burnout_reports_directory.html?tier=high'" style="padding: 0.4rem 0.8rem; border-radius: 6px; border: 1px solid #fecdd3; background: #ffffff; color: #be123c; font-weight: 600; font-size: 0.82rem; cursor: pointer;">
+                    <div class="hotlist-item-right">
+                        <button class="hotlist-btn" type="button" onclick="window.location.href='burnout_reports_directory.html?tier=high'">
                             <i class="fas fa-file-invoice"></i> Diagnostic
                         </button>
                     </div>
                 </div>
             `;
         });
+        html += '</div>';
     }
 
     html += `
@@ -415,6 +425,131 @@ function renderHighRiskHotlist(teachers) {
 
     hotlistPanel.innerHTML = html;
 }
+
+// Display only: suggests moving ancillary duties from overloaded teachers to
+// underloaded ones, using the WLU weights from calculateWLUDetails.
+const OVERLOAD_WLU = 75;
+const OPTIMAL_CEILING_WLU = 54;
+
+function escapeDashboardHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+}
+
+function workloadBadge(jds) {
+    if (jds > OVERLOAD_WLU) return '<span class="wl-badge wl-badge--overload">Overload</span>';
+    if (jds >= 54) return '<span class="wl-badge wl-badge--high">High</span>';
+    if (jds >= 36) return '<span class="wl-badge wl-badge--optimal">Optimal</span>';
+    return '<span class="wl-badge wl-badge--underload">Underload</span>';
+}
+
+function buildReallocationPlan(teachers) {
+    const donors = teachers
+        .filter((t) => t.totalJDS > OVERLOAD_WLU)
+        .map((t) => ({ teacher: t, projected: t.totalJDS }))
+        .sort((a, b) => b.projected - a.projected);
+    const recipients = teachers
+        .filter((t) => t.totalJDS < 36)
+        .map((t) => ({ teacher: t, projected: t.totalJDS }));
+
+    const suggestions = [];
+    donors.forEach((donor) => {
+        const duties = (donor.teacher.ancillary_duties || [])
+            .map((duty) => {
+                const hours = parseFloat(duty.hours_per_week || duty.hours || 0) || 0;
+                const special = window.isSpecialAssignment(duty);
+                return { title: window.dutyTitle(duty) || 'Ancillary duty', hours, special, wlu: hours * (special ? 2.0 : 1.5) };
+            })
+            .filter((duty) => duty.wlu > 0)
+            .sort((a, b) => b.wlu - a.wlu);
+
+        duties.forEach((duty) => {
+            if (donor.projected <= OVERLOAD_WLU) return;
+            const recipient = recipients
+                .filter((r) => r.projected + duty.wlu <= OPTIMAL_CEILING_WLU)
+                .sort((a, b) => a.projected - b.projected)[0];
+            if (!recipient) return;
+
+            const donorBefore = donor.projected;
+            const recipientBefore = recipient.projected;
+            donor.projected = parseFloat((donor.projected - duty.wlu).toFixed(2));
+            recipient.projected = parseFloat((recipient.projected + duty.wlu).toFixed(2));
+            suggestions.push({ duty, donor: donor.teacher, recipient: recipient.teacher, donorBefore, donorAfter: donor.projected, recipientBefore, recipientAfter: recipient.projected });
+        });
+    });
+
+    return { suggestions, overloadedCount: donors.length, underloadedCount: recipients.length };
+}
+
+function renderReallocationPlan(teachers) {
+    const tableBody = document.querySelector('#reallocationTable tbody');
+    const intro = document.querySelector('.reallocation-intro');
+    const summary = document.getElementById('reallocationSummary');
+    if (!tableBody) return;
+
+    const { suggestions, overloadedCount, underloadedCount } = buildReallocationPlan(teachers);
+
+    if (summary) {
+        summary.innerHTML = `
+            <span class="realloc-chip realloc-chip--overload"><strong>${overloadedCount}</strong> Overloaded</span>
+            <span class="realloc-chip realloc-chip--underload"><strong>${underloadedCount}</strong> Underloaded</span>
+            <span class="realloc-chip realloc-chip--plan"><strong>${suggestions.length}</strong> Suggested transfer${suggestions.length === 1 ? '' : 's'}</span>`;
+    }
+
+    if (intro) {
+        if (overloadedCount === 0) intro.textContent = 'No teacher is above 75 WLU this school year, so no reallocation is needed.';
+        else if (suggestions.length === 0) intro.textContent = underloadedCount === 0
+            ? 'Some teachers are overloaded, but no underloaded teacher is available to take on their ancillary duties.'
+            : 'Some teachers are overloaded, but none of their recorded ancillary duties fit within an underloaded teacher\'s capacity (up to 54 WLU).';
+        else intro.textContent = 'Each row moves one ancillary duty from an overloaded teacher (above 75 WLU) to an underloaded teacher (below 36 WLU), without pushing the receiving teacher past 54 WLU. Suggestions only; no records are changed.';
+    }
+
+    if (suggestions.length === 0) {
+        tableBody.innerHTML = '<tr><td colspan="5" class="realloc-empty">No reallocation suggestions at this time.</td></tr>';
+        return;
+    }
+
+    tableBody.innerHTML = suggestions.map((s) => {
+        const resolved = s.donorAfter <= OVERLOAD_WLU;
+        return `
+        <tr>
+            <td data-label="Task / Ancillary Duty">
+                <span class="realloc-duty">${escapeDashboardHtml(s.duty.title)}</span>
+                <span class="realloc-sub">${s.duty.hours.toFixed(1)} hrs/wk · ${s.duty.wlu.toFixed(1)} WLU${s.duty.special ? ' · Special assignment' : ''}</span>
+            </td>
+            <td data-label="Current Holder">
+                <span class="realloc-name">${escapeDashboardHtml(s.donor.fullName)}</span>
+                <span class="realloc-sub">${escapeDashboardHtml(s.donor.teacherCode)}</span>
+                ${workloadBadge(s.donorBefore)}
+            </td>
+            <td data-label="Suggested Transfer">
+                <span class="realloc-name">${escapeDashboardHtml(s.recipient.fullName)}</span>
+                <span class="realloc-sub">${escapeDashboardHtml(s.recipient.teacherCode)}</span>
+                ${workloadBadge(s.recipientBefore)}
+            </td>
+            <td data-label="Load Impact">
+                <span class="realloc-impact realloc-impact--down"><i class="fas fa-arrow-down"></i> ${s.donorBefore.toFixed(1)} &rarr; ${s.donorAfter.toFixed(1)} WLU</span>
+                <span class="realloc-impact realloc-impact--up"><i class="fas fa-arrow-up"></i> ${s.recipientBefore.toFixed(1)} &rarr; ${s.recipientAfter.toFixed(1)} WLU</span>
+            </td>
+            <td data-label="Outcome" class="realloc-outcome">
+                ${resolved ? '<span class="wl-badge wl-badge--optimal">Overload resolved</span>' : '<span class="wl-badge wl-badge--high">Partial relief</span>'}
+            </td>
+        </tr>`;
+    }).join('');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const printBtn = document.getElementById('btnExportSimulationReport');
+    if (!printBtn) return;
+    printBtn.addEventListener('click', () => {
+        const dateEl = document.getElementById('reallocationPrintDate');
+        if (dateEl) dateEl.textContent = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+        const yearEl = document.getElementById('reallocationPrintYear');
+        if (yearEl && typeof window.currentSchoolYear === 'function') yearEl.textContent = window.currentSchoolYear();
+        document.body.classList.add('print-reallocation');
+        window.print();
+    });
+    window.addEventListener('afterprint', () => document.body.classList.remove('print-reallocation'));
+});
 
 function renderPulseCompliancePanel(totalFaculty, completedCount, totalRiskSum) {
     const pulsePanel = document.querySelector('.pulse-panel');

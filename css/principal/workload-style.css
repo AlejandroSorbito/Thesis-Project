@@ -707,3 +707,209 @@
         padding: 0 0.65rem;
     }
 }
+/* ===== Workload balancing & alerts (Objectives 3 & 4) ===== */
+
+/* Overloaded and underloaded tiers stand out from the middle tiers */
+.risk-card--critical { background: linear-gradient(180deg, #fff5f5 0%, #ffffff 60%); border-color: #fecaca; }
+.risk-card--info { background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 60%); border-color: #bae6fd; }
+.risk-card--critical .risk-card-number { color: #b91c1c; }
+.risk-card--info .risk-card-number { color: #0369a1; }
+.risk-card--critical .risk-card-icon { color: #dc2626; }
+.risk-card--info .risk-card-icon { color: #0284c7; }
+.risk-card--low .risk-card-icon { color: #059669; }
+.risk-card--moderate .risk-card-icon { color: #d97706; }
+.badge-underload { border: 1px solid #7dd3fc; }
+.badge-overload { border: 1px solid #fca5a5; }
+
+/* Shared status badges */
+.wl-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    width: fit-content;
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+}
+.wl-badge--overload { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+.wl-badge--high { background: #fef3c7; color: #b45309; border-color: #fcd34d; }
+.wl-badge--optimal { background: #dcfce7; color: #15803d; border-color: #86efac; }
+.wl-badge--underload { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
+.wl-badge--neutral { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
+
+/* Reallocation card */
+.reallocation-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 6px rgba(15, 23, 42, 0.05);
+    min-width: 0;
+}
+.reallocation-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+}
+.reallocation-title { margin: 0; color: #0038A8; font-size: 1.1rem; }
+.realloc-summary { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.realloc-chip {
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border: 1px solid;
+}
+.realloc-chip strong { font-weight: 800; }
+.realloc-chip--overload { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+.realloc-chip--underload { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
+.realloc-chip--plan { background: #eff6ff; color: #0038A8; border-color: #bfdbfe; }
+.reallocation-intro { margin: 0 0 1.25rem; font-size: 0.85rem; color: #475569; line-height: 1.5; }
+
+.realloc-table-wrapper { border: 1px solid #e2e8f0; border-radius: 8px; overflow-x: auto; }
+.reallocation-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; background: #ffffff; }
+.reallocation-table th {
+    background: #f8fafc;
+    padding: 0.75rem 1rem;
+    text-align: left;
+    border-bottom: 2px solid #e2e8f0;
+    color: #475569;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+}
+.reallocation-table td { padding: 0.85rem 1rem; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+.reallocation-table tbody tr:last-child td { border-bottom: none; }
+.reallocation-table tbody tr:hover td { background: #f8fafc; }
+.reallocation-table td > span { display: block; }
+.reallocation-table td > .wl-badge { display: inline-flex; margin-top: 0.35rem; }
+.realloc-duty, .realloc-name { font-weight: 700; color: #0f172a; }
+.realloc-sub { font-size: 0.75rem; color: #64748b; margin-top: 0.1rem; }
+.realloc-impact { font-size: 0.8rem; font-weight: 700; white-space: nowrap; }
+.realloc-impact + .realloc-impact { margin-top: 0.3rem; }
+.realloc-impact--down { color: #059669; }
+.realloc-impact--up { color: #0369a1; }
+.realloc-empty { text-align: center; color: #64748b; padding: 2rem !important; }
+
+.reallocation-actions { margin-top: 1.25rem; display: flex; gap: 1rem; flex-wrap: wrap; }
+.reallocation-btn--report:hover { background: #eff6ff; border-color: #bfdbfe; }
+
+.realloc-print-header,
+.realloc-signatories { display: none; }
+
+/* Hotlist */
+.hotlist-list { max-height: 360px; overflow-y: auto; padding-right: 0.25rem; }
+.hotlist-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.85rem 1rem;
+    border-radius: 8px;
+    background: #fff;
+    border: 1px solid #fecdd3;
+    border-left: 4px solid #dc2626;
+    margin-bottom: 0.65rem;
+}
+.hotlist-code { display: block; font-weight: 800; color: #0f172a; font-size: 0.95rem; }
+.hotlist-code small { font-weight: 600; color: #64748b; font-size: 0.75rem; margin-left: 0.25rem; }
+.hotlist-flags { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.4rem; }
+.hotlist-btn {
+    padding: 0.4rem 0.8rem;
+    border-radius: 6px;
+    border: 1px solid #fecdd3;
+    background: #ffffff;
+    color: #be123c;
+    font-weight: 600;
+    font-size: 0.82rem;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.hotlist-btn:hover { background: #fff1f2; }
+
+@media (max-width: 640px) {
+    .reallocation-table thead { display: none; }
+    .reallocation-table tr { display: block; padding: 0.75rem 0; border-bottom: 1px solid #e2e8f0; }
+    .reallocation-table td { display: block; border: none; padding: 0.35rem 1rem; }
+    .reallocation-table td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        font-size: 0.68rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: #94a3b8;
+    }
+    .hotlist-item { flex-direction: column; align-items: flex-start; }
+}
+
+/* Print: dashboard chrome never prints; "Print Reallocation Plan" prints only the plan */
+@media print {
+    @page { size: A4 landscape; margin: 12mm; }
+    .no-print,
+    .app-sidebar,
+    .theme-nav,
+    .sidebar-backdrop,
+    .app-dashboard-footer { display: none !important; }
+
+    body.print-reallocation { background: #ffffff !important; }
+    body.print-reallocation .modal-overlay,
+    body.print-reallocation .principal-dashboard-canvas > :not(#section-recommendations),
+    body.print-reallocation #section-recommendations > :not(.hotlist-row),
+    body.print-reallocation #section-recommendations .side-card { display: none !important; }
+    body.print-reallocation .app-shell,
+    body.print-reallocation .app-main-content,
+    body.print-reallocation .principal-dashboard-canvas,
+    body.print-reallocation #section-recommendations { margin: 0 !important; padding: 0 !important; background: #ffffff !important; }
+    body.print-reallocation #section-recommendations .hotlist-row { display: block !important; }
+    body.print-reallocation .reallocation-card {
+        width: 100%;
+        border: none;
+        box-shadow: none;
+        padding: 0;
+        font-family: Arial, sans-serif;
+        color: #111827;
+    }
+    body.print-reallocation .realloc-print-header {
+        display: block;
+        text-align: center;
+        padding-bottom: 8pt;
+        margin-bottom: 10pt;
+        border-bottom: 2px solid #1e3a8a;
+        font-size: 9pt;
+    }
+    .realloc-print-title { font-size: 14pt; font-weight: 700; color: #1e3a8a; margin-bottom: 3pt; }
+    body.print-reallocation .reallocation-title { color: #111827; font-size: 11pt; }
+    body.print-reallocation .reallocation-intro { font-size: 8.5pt; margin-bottom: 8pt; }
+    body.print-reallocation .realloc-table-wrapper { border: none; overflow: visible; }
+    body.print-reallocation .reallocation-table { font-size: 8.5pt; }
+    body.print-reallocation .reallocation-table th,
+    body.print-reallocation .reallocation-table td { border: 1px solid #94a3b8 !important; padding: 4pt 6pt; }
+    body.print-reallocation .reallocation-table th { background: #eff6ff !important; color: #111827; }
+    body.print-reallocation .reallocation-table tr { break-inside: avoid; }
+    body.print-reallocation .reallocation-table tbody tr:hover td { background: none; }
+    body.print-reallocation .wl-badge,
+    body.print-reallocation .realloc-chip,
+    body.print-reallocation .reallocation-table th {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+    body.print-reallocation .realloc-signatories {
+        display: flex;
+        justify-content: space-between;
+        gap: 40pt;
+        margin-top: 36pt;
+        break-inside: avoid;
+    }
+    .realloc-signatories > div { width: 40%; display: flex; flex-direction: column; text-align: center; font-size: 8.5pt; }
+    .realloc-signature-line { border-top: 1px solid #111827; margin-bottom: 4pt; }
+    .realloc-signatories span { color: #475569; }
+}

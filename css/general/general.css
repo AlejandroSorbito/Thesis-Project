@@ -620,11 +620,45 @@ input:focus, select:focus, textarea:focus {
     justify-content: flex-end;
 }
 
+.footer-brand {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.2rem;
+    line-height: 1.4;
+}
+
+.footer-brand strong {
+    color: var(--text-main, #0f172a);
+}
+
+.footer-context {
+    font-size: 0.76rem;
+}
+
+.footer-meta {
+    gap: 1.25rem;
+    flex-wrap: wrap;
+}
+
+.footer-meta a {
+    color: var(--text-muted, #64748b);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.footer-meta a:hover {
+    color: var(--deped-blue, #0038A8);
+    text-decoration: underline;
+}
+
 @media (max-width: 768px) {
     .app-dashboard-footer {
         flex-direction: column;
         text-align: center;
         justify-content: center;
+    }
+    .footer-brand {
+        align-items: center;
     }
     .footer-block.text-right {
         justify-content: center;
@@ -661,4 +695,15 @@ input:focus, select:focus, textarea:focus {
 
 .sidebar-backdrop.active {
     display: block !important;
+}
+
+/* PRINT: navigation, sidebar and footer never print on any dashboard page */
+@media print {
+    .no-print,
+    .app-sidebar,
+    .sidebar-backdrop,
+    .theme-nav,
+    .app-dashboard-footer {
+        display: none !important;
+    }
 }
