@@ -85,17 +85,13 @@ function initPulseCheckinModal() {
     }
 }
 
-// Workload Adjustment Modal & Searchable Select
+// Workload Adjustment Modal (open/close only; the duty list, assignee search
+// and sending live in static/js/teacherRequests.js)
 function initAdjustmentModal() {
     const modal = document.getElementById('requestAdjustmentModal');
     const openBtn = document.getElementById('requestAdjustmentBtn');
     const closeBtn = document.getElementById('adjModalCloseBtn');
     const cancelBtn = document.getElementById('cancelAdjustmentBtn');
-    const submitBtn = document.getElementById('submitAdjustmentBtn');
-
-    const searchInput = document.getElementById('proposedAssigneeInput');
-    const dropdown = document.getElementById('assigneeDropdown');
-    const wrapper = document.querySelector('.searchable-select-wrapper');
 
     if (openBtn) {
         openBtn.addEventListener('click', () => {
@@ -109,41 +105,6 @@ function initAdjustmentModal() {
 
     if (closeBtn) closeBtn.addEventListener('click', () => toggleModal(modal, false));
     if (cancelBtn) cancelBtn.addEventListener('click', () => toggleModal(modal, false));
-
-    if (searchInput && dropdown && wrapper) {
-        searchInput.addEventListener('focus', () => {
-            dropdown.classList.add('open');
-        });
-
-        document.addEventListener('click', (e) => {
-            if (!wrapper.contains(e.target)) {
-                dropdown.classList.remove('open');
-            }
-        });
-
-        dropdown.addEventListener('click', (e) => {
-            const item = e.target.closest('.dropdown-item');
-            if (!item) return;
-            searchInput.value = item.textContent.trim();
-            dropdown.classList.remove('open');
-        });
-    }
-
-    if (submitBtn) {
-        submitBtn.addEventListener('click', () => {
-            const duty = document.getElementById('targetDutySelect')?.value;
-            const assignee = searchInput?.value;
-            const remarks = document.getElementById('justificationTextarea')?.value;
-
-            if (!remarks || remarks.trim() === '') {
-                alert('Please provide justification remarks before submitting.');
-                return;
-            }
-
-            alert(`Adjustment request submitted for ${duty} to ${assignee}.`);
-            toggleModal(modal, false);
-        });
-    }
 }
 
 // Navigation handlers

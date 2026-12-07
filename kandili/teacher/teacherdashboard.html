@@ -337,7 +337,7 @@
                                 </div>
                                 <div class="assessment-meta">
                                     <div><i class="fas fa-history meta-icon"></i> <strong>Last Assessment:</strong> <span id="burnoutLastAssessment">No assessment recorded</span></div>
-                                    <div><i class="fas fa-clock meta-icon text-crimson"></i> <strong>Next Due:</strong> <span class="text-crimson font-bold">Trimester 1 Statutory Window</span> (Overdue)</div>
+                                    <div><i class="fas fa-clock meta-icon text-crimson"></i> <strong>Next Due:</strong> <span id="burnoutNextDue">Checking...</span></div>
                                     <div class="burnout-breakdown"><strong>Emotional Exhaustion:</strong> <span id="burnoutEmotionalScore">No score recorded</span></div>
                                     <div class="burnout-breakdown"><strong>Weekly Workload (Teaching + Ancillary):</strong> <span id="burnoutWorkloadHours">-- hrs/week</span></div>
                                     <div>
@@ -476,7 +476,7 @@
                     <div class="card-title" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
                         <div>
                             <i class="fas fa-graduation-cap text-blue"></i> Learner Assessment &amp; Grades Storage
-                            <span class="card-title-meta">Grade 2 - Section A (Advisory)</span>
+                            <span class="card-title-meta" id="gradesAdvisoryMeta"></span>
                         </div>
                         <div style="display: flex; gap: 0.5rem; align-items: center;">
                             <input type="file" id="gradeFileInput" accept=".xlsx, .xls, .csv" hidden>
@@ -822,51 +822,31 @@
                     <label>Action Type <span class="required-star">*</span></label>
                     <div class="modal-target-info">
                         <span><i class="fas fa-tag"></i> <strong>Role Reassignment</strong></span>
-                        <span class="status-badge status-pending"><i class="fas fa-sync-alt"></i> Recommended</span>
                     </div>
                 </div>
 
                 <div class="form-group">
                     <label for="targetDutySelect">Target Duty <span class="required-star">*</span></label>
                     <select id="targetDutySelect">
-                        <option value="SDRRM Coordinator" selected>SDRRM Coordinator</option>
-                        <option value="Guidance Counselor">Guidance Counselor</option>
-                        <option value="Class Adviser">Class Adviser</option>
-                        <option value="Property Custodian">Property Custodian</option>
-                        <option value="Clinic Teacher">Clinic Teacher</option>
-                        <option value="Library Coordinator">Library Coordinator</option>
-                        <option value="Computer Lab In-Charge">Computer Lab In-Charge</option>
-                        <option value="YES-O Coordinator">YES-O Coordinator</option>
-                        <option value="Girl Scout / Boy Scout Coordinator">Girl Scout / Boy Scout Coordinator</option>
-                        <option value="Other Duty">Other Duty</option>
+                        <option value="">Loading your duties...</option>
                     </select>
-                    <span class="field-hint">Pre-filled with the system's recommendation. Change if needed.</span>
+                    <span class="field-hint">Your ancillary duties for this school year.</span>
                 </div>
 
                 <div class="form-group">
-                    <label for="proposedAssigneeInput">Proposed Assignee <span class="required-star">*</span></label>
+                    <label for="proposedAssigneeInput">Proposed Assignee</label>
                     <div class="searchable-select-wrapper">
                         <input
                             type="text"
                             id="proposedAssigneeInput"
                             class="searchable-select-input"
-                            placeholder="Search staff by name or ID..."
-                            value="Select your Recommended Substitute"
+                            placeholder="Search teachers at your school..."
                             autocomplete="off"
                         />
                         <i class="fas fa-chevron-down searchable-select-arrow"></i>
-                        <div class="searchable-dropdown" id="assigneeDropdown">
-                            <div class="dropdown-item" data-value="TCH-008">Maria L. Reyes</div>
-                            <div class="dropdown-item" data-value="TCH-012">Antonio G. Cruz</div>
-                            <div class="dropdown-item" data-value="TCH-022">Sofia P. Bautista</div>
-                            <div class="dropdown-item" data-value="TCH-031">Miguel A. Dela Cruz</div>
-                            <div class="dropdown-item" data-value="TCH-005">Ana R. Villanueva</div>
-                            <div class="dropdown-item" data-value="TCH-018">Jose D. Ramos</div>
-                            <div class="dropdown-item" data-value="TCH-025">Carmen F. Gonzales</div>
-                            <div class="dropdown-item" data-value="TCH-010">Pedro S. Lopez</div>
-                        </div>
+                        <div class="searchable-dropdown" id="assigneeDropdown"></div>
                     </div>
-                    <span class="field-hint">Pre-filled with the intelligence algorithm's recommendation (TCH-015).</span>
+                    <span class="field-hint">Optional. Leave blank to let your principal decide.</span>
                 </div>
 
                 <div class="form-group">
@@ -951,10 +931,6 @@
                     <label for="substituteSelect">Proposed Substitute Teacher</label>
                     <select id="substituteSelect">
                         <option value="" selected>-- Optional: Select Cover Teacher --</option>
-                        <option value="TCH-015">TCH-015 – Juan M. Santos</option>
-                        <option value="TCH-008">TCH-008 – Maria L. Reyes</option>
-                        <option value="TCH-012">TCH-012 – Antonio G. Cruz</option>
-                        <option value="TCH-022">TCH-022 – Sofia P. Bautista</option>
                     </select>
                     <span class="field-hint">Leave blank if cover teacher is to be assigned by the principal.</span>
                 </div>
@@ -987,6 +963,7 @@
     <script src="../../static/js/teacherDashboard.js"></script>
     <script src="../../static/js/workloadManager.js"></script>
     <script src="../../static/js/classProgramImport.js"></script>
+    <script src="../../static/js/teacherRequests.js"></script>
     <script src="../../static/js/profileCompletionReminder.js"></script>
     <script src="../../js/teacherdashboard-ui.js"></script>
 

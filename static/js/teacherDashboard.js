@@ -52,6 +52,11 @@ document.addEventListener('DOMContentLoaded', async () => {
                     adviserEl.textContent = teacherFullName || 'Teacher';
                 }
 
+                const gradesMeta = document.getElementById('gradesAdvisoryMeta');
+                if (gradesMeta) {
+                    gradesMeta.textContent = profile.advisory_class ? `${profile.advisory_class} (Advisory)` : 'No advisory class set';
+                }
+
                 const subtitleEl = document.getElementById('dashboard-user-subtitle');
                 if (subtitleEl) {
                     const role = profile.role ? profile.role.charAt(0).toUpperCase() + profile.role.slice(1) : 'Teacher';
@@ -1163,11 +1168,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Submit Request Handler
     if (submitBtn) {
-        submitBtn.addEventListener('click', () => {
+        submitBtn.addEventListener('click', async () => {
             const leaveType = document.getElementById('leaveTypeSelect')?.value;
             const startDate = document.getElementById('leaveStartDate')?.value;
             const endDate = document.getElementById('leaveEndDate')?.value;
-            const substitute = document.getElementById('substituteSelect')?.value || '-';
+            const substituteId = document.getElementById('substituteSelect')?.value || '';
             const reason = document.getElementById('leaveReasonTextarea')?.value.trim();
             const today = localToday();
 
@@ -1188,28 +1193,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            // Append new row to Absence Requests table
-            const tableBody = document.getElementById('absenceTableBody');
-            if (tableBody) {
-                const formattedDate = new Date(startDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-                const newRow = document.createElement('tr');
-                [formattedDate, leaveType, '—', 'Pending', substitute, reason].forEach((value, index) => {
-                    const cell = document.createElement('td');
-                    cell.textContent = value;
-                    if (index === 3) {
-                        cell.innerHTML = '<span class="status-badge status-pending">Pending</span>';
-                    }
-                    if (index === 5) cell.style.color = '#64748b';
-                    newRow.appendChild(cell);
-                });
-                tableBody.insertBefore(newRow, tableBody.firstChild);
+            // Sent to the principal as a message (static/js/teacherRequests.js)
+            submitBtn.disabled = true;
+            try {
+                const sent = await window.sendLeaveRequest({ leaveType, startDate, endDate, substituteId, reason });
+                if (!sent) return;
+                document.getElementById('leaveReasonTextarea').value = '';
+                closeLeaveModal();
+            } finally {
+                submitBtn.disabled = false;
             }
-
-            alert('Absence request submitted successfully and is pending admin review!');
-            
-            // Reset form and close
-            document.getElementById('leaveReasonTextarea').value = '';
-            closeLeaveModal();
         });
     }
 });
@@ -1464,6 +1457,7 @@ async function loadLatestBurnoutAssessment(userId) {
         if (error) throw error;
 
         const latest = assessments?.[0];
+        showNextAssessmentDue(latest?.created_at);
         if (!latest) return;
         const risk = Number(latest.risk_index);
         const riskLevel = { high: 'High', moderate: 'Moderate', low: 'Low' }[window.riskTierFromIndex(risk)];
@@ -1475,6 +1469,29 @@ async function loadLatestBurnoutAssessment(userId) {
     } catch (error) {
         console.error('Could not load the latest burnout assessment:', error);
     }
+}
+
+// How often the MBI-ES assessment should be retaken (about one trimester).
+const ASSESSMENT_INTERVAL_DAYS = 90;
+
+function showNextAssessmentDue(lastTakenAt) {
+    const element = document.getElementById('burnoutNextDue');
+    if (!element) return;
+    const formatDate = (date) => date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+
+    let text;
+    let overdue = true;
+    if (!lastTakenAt) {
+        text = 'Now (no assessment on record)';
+    } else {
+        const due = new Date(lastTakenAt);
+        due.setDate(due.getDate() + ASSESSMENT_INTERVAL_DAYS);
+        overdue = due <= new Date();
+        text = overdue ? `Overdue since ${formatDate(due)}` : formatDate(due);
+    }
+    element.textContent = text;
+    element.classList.toggle('text-crimson', overdue);
+    element.classList.toggle('font-bold', overdue);
 }
 
 function setDashboardText(id, value) {
