@@ -1,54 +1,86 @@
-const SCHOOL_STORAGE_KEY = 'kandili_master_schools';
+// School registry for the admin dashboard, stored in Supabase (supabase/schools.sql).
+
+// Older versions kept the registry in this browser only.
+const LEGACY_SCHOOL_STORAGE_KEY = 'kandili_master_schools';
+
+let registrySchools = [];
+let registryState = 'loading'; // 'loading' | 'ready' | 'error'
+let registryError = '';
 
 function getStoredSchools() {
-    const stored = localStorage.getItem(SCHOOL_STORAGE_KEY);
-    if (stored === null) {
-        const seedSchools = [
-            {
-                school_id: '115204',
-                school_name: 'Raul O.V. Causing Memorial School',
-                short_code: 'ROVCMS',
-                district: 'District II',
-                division: 'Division of Iloilo Province'
-            },
-            {
-                school_id: '115208',
-                school_name: 'Lopez Jaena Elementary School',
-                short_code: 'LJES',
-                district: 'District I',
-                division: 'Division of Iloilo Province'
-            },
-            {
-                school_id: '115215',
-                school_name: 'San Miguel Elementary School',
-                short_code: 'SMES',
-                district: 'District III',
-                division: 'Division of Iloilo Province'
-            }
-        ];
-        localStorage.setItem(SCHOOL_STORAGE_KEY, JSON.stringify(seedSchools));
-        return seedSchools;
-    }
+    return registrySchools;
+}
 
+// Schools added on this browser before the registry moved to Supabase are
+// uploaded once, then the browser copy is cleared.
+async function migrateLegacySchools(remoteSchools) {
+    const stored = localStorage.getItem(LEGACY_SCHOOL_STORAGE_KEY);
+    if (stored === null) return false;
+    let local;
     try {
-        const schools = JSON.parse(stored);
-        if (!Array.isArray(schools) || !schools.every(school =>
-            school &&
-            /^\d{6}$/.test(school.school_id) &&
-            typeof school.school_name === 'string' &&
-            school.school_name.trim() &&
-            typeof school.short_code === 'string' &&
-            /^[A-Z0-9]{2,12}$/.test(school.short_code) &&
-            typeof school.district === 'string' &&
-            typeof school.division === 'string'
-        )) {
-            throw new TypeError('Stored school registry must contain valid school records.');
-        }
-        return schools;
+        local = JSON.parse(stored);
     } catch (error) {
-        console.error('Unable to read the stored school registry:', error);
-        throw new Error('The saved school registry is invalid. Please repair or clear kandili_master_schools before continuing.');
+        local = null;
     }
+    if (!Array.isArray(local)) {
+        localStorage.removeItem(LEGACY_SCHOOL_STORAGE_KEY);
+        return false;
+    }
+    const missing = local.filter(school =>
+        school && /^\d{6}$/.test(school.school_id) && /^[A-Z0-9]{2,12}$/.test(school.short_code) &&
+        school.school_name && school.district && school.division &&
+        !remoteSchools.some(remote => remote.school_id === school.school_id || remote.short_code === school.short_code)
+    ).map(({ school_id, school_name, short_code, district, division }) => ({ school_id, school_name, short_code, district, division }));
+
+    if (missing.length) {
+        const { error } = await window.supabaseClient.from('schools').insert(missing);
+        if (error) {
+            console.warn('Could not upload schools saved in this browser:', error.message);
+            return false;
+        }
+    }
+    localStorage.removeItem(LEGACY_SCHOOL_STORAGE_KEY);
+    return missing.length > 0;
+}
+
+let registryRefresh = null;
+
+// Overlapping calls share one refresh, so browser-saved schools upload once.
+function refreshSchoolRegistry() {
+    if (!registryRefresh) {
+        registryRefresh = loadSchoolRegistry().finally(() => { registryRefresh = null; });
+    }
+    return registryRefresh;
+}
+
+async function loadSchoolRegistry() {
+    let result = await window.fetchSchools();
+    if (!result.error && await migrateLegacySchools(result.schools)) {
+        result = await window.fetchSchools();
+    }
+    if (result.error) {
+        registryState = 'error';
+        registryError = result.error;
+        registrySchools = [];
+    } else {
+        registryState = 'ready';
+        registryError = '';
+        registrySchools = result.schools;
+    }
+    renderAdminSchoolNodes();
+    window.dispatchEvent(new CustomEvent('kandili:schools-updated'));
+}
+
+function renderRegistryMessage(text) {
+    const schoolsTable = document.getElementById('adminSchoolsTableBody');
+    if (!schoolsTable) return;
+    const row = document.createElement('tr');
+    const cell = document.createElement('td');
+    cell.colSpan = 6;
+    cell.className = 'text-center';
+    cell.textContent = text;
+    row.appendChild(cell);
+    schoolsTable.replaceChildren(row);
 }
 
 function syncSchoolProfiles(schools) {
@@ -92,6 +124,15 @@ function syncSchoolProfiles(schools) {
 }
 
 function renderAdminSchoolNodes() {
+    if (registryState === 'loading') {
+        renderRegistryMessage('Loading schools...');
+        return;
+    }
+    if (registryState === 'error') {
+        renderRegistryMessage(`Could not load the school list: ${registryError}`);
+        return;
+    }
+
     const schoolFilter = document.getElementById('adminSchoolFilter');
     const schoolsTable = document.getElementById('adminSchoolsTableBody');
     const schools = getStoredSchools();
@@ -244,100 +285,57 @@ async function saveNewSchool(event) {
         return;
     }
 
-    let schools;
-    try {
-        schools = getStoredSchools();
-    } catch (error) {
-        alert(error.message);
-        return;
-    }
-    const duplicate = schools.some(existing =>
+    const duplicate = getStoredSchools().some(existing =>
         existing.school_id === school.school_id ||
-        existing.short_code.toUpperCase() === school.short_code
+        existing.short_code.toUpperCase() === school.short_code ||
+        existing.school_name.toLowerCase() === school.school_name.toLowerCase()
     );
     if (duplicate) {
-        alert('That School ID or Acronym / Code is already registered.');
+        alert('That School ID, name or code is already registered.');
         return;
     }
 
-    schools.push(school);
+    if (saveButton) saveButton.disabled = true;
+    let error;
     try {
-        localStorage.setItem(SCHOOL_STORAGE_KEY, JSON.stringify(schools));
-    } catch (error) {
-        console.error('Unable to persist the school registry locally:', error);
-        alert('The school could not be saved to this browser. Check available storage and try again.');
+        ({ error } = await window.supabaseClient.from('schools').insert([school]));
+    } catch (err) {
+        error = err;
+    } finally {
+        if (saveButton) saveButton.disabled = false;
+    }
+    if (error) {
+        console.error('Could not add school:', error);
+        alert(error.message
+            ? `The school was not saved: ${error.message}`
+            : 'The school was not saved. Check your connection and try again.');
         return;
     }
 
-    schoolData[school.short_code] = {
-        code: school.short_code,
-        schoolName: school.school_name,
-        fullName: `${school.school_name} (${school.short_code})`,
-        schoolId: school.school_id,
-        district: school.district,
-        division: school.division,
-        location: `${school.district}, ${school.division}`,
-        principal: 'Not assigned',
-        learners: '0',
-        facultyCount: '0',
-        primarySec: '0',
-        intermediateSec: '0',
-        sections: [],
-        faculty: []
-    };
-
-    let cloudSyncError = '';
-    if (window.supabaseClient && navigator.onLine) {
-        if (saveButton) saveButton.disabled = true;
-        try {
-            const { error } = await window.supabaseClient
-                .from('schools')
-                .insert([school]);
-            if (error) cloudSyncError = error.message;
-            else window.logActivity?.('school.create', `${school.school_name} (${school.short_code})`);
-        } catch (error) {
-            cloudSyncError = error.message || 'An unexpected network error occurred.';
-        } finally {
-            if (saveButton) saveButton.disabled = false;
-        }
-    }
-
+    window.logActivity?.('school.create', `${school.school_name} (${school.short_code})`);
     currentSelectedSchool = school.short_code;
     form.reset();
     closeSchoolModal();
-    renderAdminSchoolNodes();
-    window.dispatchEvent(new CustomEvent('kandili:schools-updated'));
-
-    if (cloudSyncError) {
-        alert(`School node saved on this device, but Supabase synchronization failed: ${cloudSyncError}`);
-    } else if (!window.supabaseClient || !navigator.onLine) {
-        alert('School node saved on this device. Supabase synchronization was unavailable.');
-    } else {
-        alert(`School node "${school.school_name}" saved and broadcast successfully.`);
-    }
+    await refreshSchoolRegistry();
+    alert(`${school.school_name} was added. It now appears in the school list for everyone.`);
 }
 
-function deleteSchoolNode(schoolId) {
-    const schools = getStoredSchools();
-    const school = schools.find(item => item.school_id === String(schoolId));
+async function deleteSchoolNode(schoolId) {
+    const school = getStoredSchools().find(item => item.school_id === String(schoolId));
     if (!school) return;
-    if (!confirm(`Remove ${school.school_name} (${school.short_code}) from the managed school nodes?`)) return;
+    if (!confirm(`Remove ${school.school_name} (${school.short_code}) from the school list? Existing accounts at this school are not changed.`)) return;
 
-    const remainingSchools = schools.filter(item => item.school_id !== String(schoolId));
-    try {
-        localStorage.setItem(SCHOOL_STORAGE_KEY, JSON.stringify(remainingSchools));
-    } catch (error) {
-        console.error('Unable to update the stored school registry:', error);
-        alert('The school node could not be removed from this browser. Check available storage and try again.');
+    const { error } = await window.supabaseClient.from('schools').delete().eq('school_id', school.school_id);
+    if (error) {
+        console.error('Could not remove school:', error);
+        alert(`The school was not removed: ${error.message}`);
         return;
     }
 
+    window.logActivity?.('school.remove', `${school.school_name} (${school.short_code})`);
     delete schoolData[school.short_code];
-    if (currentSelectedSchool === school.short_code) {
-        currentSelectedSchool = remainingSchools[0]?.short_code || '';
-    }
-    renderAdminSchoolNodes();
-    window.dispatchEvent(new CustomEvent('kandili:schools-updated'));
+    if (currentSelectedSchool === school.short_code) currentSelectedSchool = '';
+    await refreshSchoolRegistry();
 }
 
 window.deleteSchoolNode = deleteSchoolNode;
@@ -359,10 +357,5 @@ document.addEventListener('DOMContentLoaded', () => {
     codeInput?.addEventListener('input', () => setSchoolCodeUppercase(codeInput));
     form?.addEventListener('submit', saveNewSchool);
 
-    try {
-        renderAdminSchoolNodes();
-    } catch (error) {
-        console.error('Unable to initialize school nodes:', error);
-        alert(error.message);
-    }
+    refreshSchoolRegistry();
 });

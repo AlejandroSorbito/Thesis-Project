@@ -1,46 +1,29 @@
-function renderRegisteredSchoolOptions() {
+// The school list comes from Supabase. If it can't be loaded, the options
+// already in register.html stay.
+async function renderRegisteredSchoolOptions() {
     const schoolSelect = document.getElementById('school');
-    const stored = localStorage.getItem('kandili_master_schools');
-    if (!schoolSelect || stored === null) return;
+    if (!schoolSelect || typeof window.fetchSchools !== 'function') return;
 
-    let schools;
-    try {
-        schools = JSON.parse(stored);
-    } catch (error) {
-        console.error('Unable to read the registered school list:', error);
-        return;
-    }
+    const { schools, error } = await window.fetchSchools();
+    if (error || !schools.length) return;
 
-    if (!Array.isArray(schools)) {
-        console.error('The registered school list must be a JSON array.');
-        return;
-    }
-
+    const previous = schoolSelect.value;
     const placeholder = document.createElement('option');
     placeholder.value = '';
     placeholder.disabled = true;
-    placeholder.selected = true;
     placeholder.textContent = 'Select School...';
     schoolSelect.replaceChildren(placeholder);
 
     schools.forEach(school => {
-        if (typeof school.school_name !== 'string' || !school.school_name.trim()) return;
         const option = document.createElement('option');
         option.value = school.school_name;
-        option.textContent = school.short_code
-            ? `${school.school_name} (${school.short_code})`
-            : school.school_name;
+        option.textContent = `${school.school_name} (${school.short_code})`;
         schoolSelect.appendChild(option);
     });
+    schoolSelect.value = schools.some(school => school.school_name === previous) ? previous : '';
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-    renderRegisteredSchoolOptions();
-    window.addEventListener('storage', event => {
-        if (event.key === 'kandili_master_schools') renderRegisteredSchoolOptions();
-    });
-    window.addEventListener('kandili:schools-updated', renderRegisteredSchoolOptions);
-});
+document.addEventListener('DOMContentLoaded', renderRegisteredSchoolOptions);
 
 const registerForm = document.getElementById('registerForm');
 

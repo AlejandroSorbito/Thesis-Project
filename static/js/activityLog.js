@@ -11,7 +11,8 @@ window.ACTIVITY_TYPES = {
     'password.change': { title: 'Password changed', category: 'update', icon: 'fa-key', important: true },
     'account.create': { title: 'User account created', category: 'admin', icon: 'fa-user-plus', important: true },
     'account.edit': { title: 'Teacher profile edited', category: 'admin', icon: 'fa-user-pen' },
-    'school.create': { title: 'School registered', category: 'admin', icon: 'fa-school', important: true }
+    'school.create': { title: 'School registered', category: 'admin', icon: 'fa-school', important: true },
+    'school.remove': { title: 'School removed', category: 'admin', icon: 'fa-school-circle-xmark', important: true }
 };
 
 // Never throws: a failed log entry must not undo or block the action itself.
