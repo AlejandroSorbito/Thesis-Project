@@ -4,7 +4,8 @@
 -- from when they register. Run this once in the Supabase SQL editor.
 --
 -- Anyone can read the list (the registration page is used before signing in).
--- Only admins can add or remove schools. Teachers and principals keep the
+-- Only admins can add or remove schools (get_my_role() already exists in the
+-- database and is used by the other tables' policies). Teachers and principals keep the
 -- school name on their profile (profiles.school), so removing a school here
 -- does not change existing accounts.
 
@@ -29,17 +30,13 @@ drop policy if exists "schools: admins add" on public.schools;
 create policy "schools: admins add"
     on public.schools for insert
     to authenticated
-    with check (exists (
-        select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin'
-    ));
+    with check (public.get_my_role() = 'admin');
 
 drop policy if exists "schools: admins remove" on public.schools;
 create policy "schools: admins remove"
     on public.schools for delete
     to authenticated
-    using (exists (
-        select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin'
-    ));
+    using (public.get_my_role() = 'admin');
 
 -- No update policy: to correct a school, remove it and add it again.
 
