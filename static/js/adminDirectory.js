@@ -75,55 +75,57 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
+        if (!teacherCode) {
+            alert('This teacher has no teacher code, so their profile cannot be found.');
+            return;
+        }
+
+        // Save first; the table only changes once the database confirms it.
+        let updated;
+        try {
+            const { data, error } = await window.supabaseClient
+                .from('profiles')
+                .update({
+                    first_name: firstName,
+                    last_name: lastName,
+                    department: department,
+                    grade_level: gradeLevel
+                })
+                .eq('teacher_code', teacherCode)
+                .select('id');
+            if (error) throw error;
+            updated = data || [];
+        } catch (err) {
+            console.error('Failed to save teacher profile:', err);
+            alert(`The teacher profile was not saved: ${err.message || 'network error'}`);
+            return;
+        }
+        if (!updated.length) {
+            alert('The teacher profile was not saved: you may not have permission to edit it, or the teacher no longer exists.');
+            return;
+        }
+
         const targetButton = document.querySelector(`.btn-edit-profile[data-code="${teacherCode}"]`);
         const row = targetButton?.closest('tr');
-
         if (row) {
             const nameCell = row.querySelector('.cell-name strong');
-            const emailCell = row.querySelector('.sub-text');
             const deptCell = row.children[2];
             const assignmentCell = row.children[3];
-
             if (nameCell) nameCell.textContent = `${lastName}, ${firstName}`;
-            if (emailCell) emailCell.textContent = email;
             if (deptCell) deptCell.textContent = department;
             if (assignmentCell) assignmentCell.textContent = ancillary || gradeLevel;
-
             if (targetButton) {
                 targetButton.dataset.firstname = firstName;
                 targetButton.dataset.lastname = lastName;
-                targetButton.dataset.email = email;
                 targetButton.dataset.dept = department;
                 targetButton.dataset.grade = gradeLevel;
                 targetButton.dataset.ancillary = ancillary;
             }
         }
 
-        try {
-            if (window.supabaseClient && teacherCode) {
-                const { error } = await window.supabaseClient
-                    .from('profiles')
-                    .update({
-                        first_name: firstName,
-                        last_name: lastName,
-                        department: department,
-                        grade_level: gradeLevel
-                    })
-                    .eq('teacher_code', teacherCode);
-
-                if (error) {
-                    console.warn('Profile update warning:', error.message);
-                } else {
-                    window.logActivity?.('account.edit', `${lastName}, ${firstName} (${teacherCode})`);
-                }
-            }
-
-            alert('Teacher profile updated successfully.');
-            closeModal();
-        } catch (err) {
-            console.error('Failed to save teacher profile:', err);
-            alert('An unexpected error occurred while updating the teacher profile.');
-        }
+        window.logActivity?.('account.edit', `${lastName}, ${firstName} (${teacherCode})`);
+        alert('Teacher profile updated.');
+        closeModal();
     });
 
     // Deferred to end so the search filter listener is already attached.

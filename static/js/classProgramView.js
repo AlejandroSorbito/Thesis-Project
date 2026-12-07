@@ -44,9 +44,13 @@ async function loadTeacher(userId, teacherId) {
     return { teacher, error: error?.message, isOwn: true };
 }
 
-// The school's principal, unless the uploaded file named one.
+// The school's principal, unless the uploaded file named one. Teachers can't
+// read other profiles, so the name comes from my_school_principal_name()
+// (supabase/security_fixes.sql); principals can also look it up directly.
 async function principalNameFor(teacher, program) {
     if (program.principalName) return program.principalName;
+    const { data: name, error } = await window.supabaseClient.rpc('my_school_principal_name');
+    if (!error && name) return name;
     if (!teacher.school) return '';
     const { data } = await window.supabaseClient
         .from('profiles')
