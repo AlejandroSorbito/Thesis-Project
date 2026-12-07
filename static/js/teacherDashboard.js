@@ -144,7 +144,6 @@ document.addEventListener('DOMContentLoaded', async () => {
             const totalAncillaryHours = (ancillaryDuties || []).reduce((sum, duty) => sum + parseFloat(duty.hours_per_week || 0), 0);
             const totalWorkloadHours = (totalTeachingHours + totalAncillaryHours);
             window.dashboardWorkloadTotals = { teachingHours: totalTeachingHours, ancillaryHours: totalAncillaryHours };
-            window.dashboardWLU = window.calculateWLUDetails({ teaching_loads: teachingLoads || [], ancillary_duties: ancillaryDuties || [] });
             const workloadHours = document.getElementById('burnoutWorkloadHours');
             if (workloadHours) workloadHours.textContent = `${totalWorkloadHours.toFixed(1)} hrs/week (Teaching ${totalTeachingHours.toFixed(1)} + Ancillary ${totalAncillaryHours.toFixed(1)})`;
 
@@ -651,15 +650,15 @@ function updateWSIUI(wsi) {
     let riskFillColor = '#10b981';
     let riskIcon = 'fa-check-circle';
 
-    if (wsi.riskLevel === 'Severe Strain') {
+    if (wsi.riskLevel === 'Critical Risk') {
         riskBadgeStyle = 'background:#fee2e2; color:#991b1b; border:1px solid #f87171;';
         riskFillColor = '#991b1b';
         riskIcon = 'fa-circle-radiation';
-    } else if (wsi.riskLevel === 'High Strain') {
+    } else if (wsi.riskLevel === 'High Risk') {
         riskBadgeStyle = 'background:#fef2f2; color:#b91c1c; border:1px solid #fecaca;';
         riskFillColor = '#dc2626';
         riskIcon = 'fa-exclamation-triangle';
-    } else if (wsi.riskLevel === 'Moderate Strain') {
+    } else if (wsi.riskLevel === 'Moderate Risk') {
         riskBadgeStyle = 'background:#fffbeb; color:#b45309; border:1px solid #fde68a;';
         riskFillColor = '#f59e0b';
         riskIcon = 'fa-exclamation-circle';
@@ -1465,7 +1464,6 @@ async function loadLatestBurnoutAssessment(userId) {
         if (error) throw error;
 
         const latest = assessments?.[0];
-        renderDualMatrixFlag(latest);
         if (!latest) return;
         const risk = Number(latest.risk_index);
         const riskLevel = { high: 'High', moderate: 'Moderate', low: 'Low' }[window.riskTierFromIndex(risk)];
@@ -1477,32 +1475,6 @@ async function loadLatestBurnoutAssessment(userId) {
     } catch (error) {
         console.error('Could not load the latest burnout assessment:', error);
     }
-}
-
-// The teacher's own Dual-Interpretation Matrix flag (workloadManager.js).
-// Runs after loadWorkload(), which sets window.dashboardWLU for this school year.
-function renderDualMatrixFlag(latestAssessment) {
-    const box = document.getElementById('burnoutMatrixFlag');
-    if (!box || typeof window.classifyDualMatrix !== 'function') return;
-
-    const wlu = window.dashboardWLU || window.calculateWLUDetails({});
-    const burnout = window.classifyBurnoutStatus({ burnout_assessments: latestAssessment ? [latestAssessment] : [] });
-    const flag = window.classifyDualMatrix(wlu, burnout);
-
-    const workloadText = flag.hasWorkload
-        ? `${wlu.totalJDS} WLU (${flag.highWorkload ? 'high' : 'within range'})`
-        : 'not recorded';
-    const stressText = flag.hasAssessment
-        ? `Risk Index ${Math.round(burnout.riskIndex)}/100 (${flag.highStress ? 'high' : 'not high'})`
-        : 'not assessed';
-
-    box.className = `matrix-flag matrix-flag--${flag.tone}`;
-    box.innerHTML = `
-        <div class="matrix-flag-head"><i class="fas ${flag.icon}"></i> ${flag.label}</div>
-        <p class="matrix-flag-text">${flag.summary} ${flag.advice}</p>
-        <div class="matrix-flag-axes">Workload: ${workloadText} &middot; Stress: ${stressText}</div>
-    `;
-    box.hidden = false;
 }
 
 function setDashboardText(id, value) {

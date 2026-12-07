@@ -173,84 +173,6 @@ window.classifyMbiSubscales = function (ee, dp, pa) {
     };
 };
 
-/**
- * Dual-Interpretation Matrix (manuscript, Chapter 3, Procedure C).
- * Crosses the objective workload level (WLU) with the MBI-ES stress tier:
- *   high workload = High, Maximized or Overload (54 WLU and above)
- *   high stress   = MBI-ES Risk Index of 70 and above
- * Low and moderate stress both count as "not high", as in the manuscript's
- * Hidden Overload / Optimal Balance rows.
- */
-window.MATRIX_HIGH_WORKLOAD_FROM = 54;
-
-window.MATRIX_FLAGS = {
-    critical_risk: {
-        label: 'Critical Risk',
-        tone: 'critical',
-        icon: 'fa-triangle-exclamation',
-        summary: 'High workload and high burnout stress.',
-        advice: 'A workload review and reassignment of some duties is recommended.'
-    },
-    hidden_overload: {
-        label: 'Hidden Overload',
-        tone: 'overload',
-        icon: 'fa-weight-hanging',
-        summary: 'High workload, but stress is not high yet.',
-        advice: 'Lightening the load is recommended before it turns into stress.'
-    },
-    hidden_stress: {
-        label: 'Hidden Stress',
-        tone: 'stress',
-        icon: 'fa-heart-crack',
-        summary: 'High burnout stress although the workload is within range.',
-        advice: 'Workload alone does not explain it; a supportive check-in is recommended.'
-    },
-    optimal_balance: {
-        label: 'Optimal Balance',
-        tone: 'balanced',
-        icon: 'fa-circle-check',
-        summary: 'Workload within range and stress is not high.',
-        advice: 'No action needed.'
-    },
-    needs_assessment: {
-        label: 'Needs Assessment',
-        tone: 'pending',
-        icon: 'fa-clipboard-question',
-        summary: 'No MBI-ES assessment yet, so stress cannot be compared with workload.',
-        advice: 'Take the burnout assessment to complete the matrix.'
-    },
-    needs_workload: {
-        label: 'No Workload Recorded',
-        tone: 'pending',
-        icon: 'fa-file-circle-question',
-        summary: 'No teaching load or duties recorded for this school year.',
-        advice: 'Upload the class program to complete the matrix.'
-    }
-};
-
-// Most urgent first; used to sort lists of teachers.
-window.MATRIX_FLAG_ORDER = ['critical_risk', 'hidden_overload', 'hidden_stress', 'needs_assessment', 'needs_workload', 'optimal_balance'];
-
-/**
- * wlu: result of calculateWLUDetails(); burnout: result of classifyBurnoutStatus().
- * Returns the flag key, its MATRIX_FLAGS entry, and the two axes.
- */
-window.classifyDualMatrix = function (wlu, burnout) {
-    const totalJDS = Number(wlu?.totalJDS) || 0;
-    const hasWorkload = (Number(wlu?.totalHours) || 0) > 0;
-    const highWorkload = hasWorkload && totalJDS >= window.MATRIX_HIGH_WORKLOAD_FROM;
-    const hasAssessment = Boolean(burnout?.hasAssessment);
-    const highStress = hasAssessment && burnout.tier === 'high';
-
-    let key;
-    if (!hasAssessment) key = 'needs_assessment';
-    else if (!hasWorkload) key = 'needs_workload';
-    else if (highWorkload) key = highStress ? 'critical_risk' : 'hidden_overload';
-    else key = highStress ? 'hidden_stress' : 'optimal_balance';
-
-    return { key, ...window.MATRIX_FLAGS[key], highWorkload, highStress, hasWorkload, hasAssessment };
-};
-
 /** "2026 - 2027" or "SY 2026–2027" -> "2026-2027"; '' when there's no year range. */
 window.normaliseSchoolYear = function (text) {
     const match = String(text || '').match(/(\d{4})\s*[-–]\s*(\d{4})/);
@@ -472,13 +394,13 @@ function calculateWSI(data) {
     const weeklyWSI = Math.max(0, dailyWSI * 5);
 
     // Risk Level determination
-    let riskLevel = 'Low Strain';
+    let riskLevel = 'Low Risk';
     if (weeklyWSI > 80) {
-        riskLevel = 'Severe Strain';
+        riskLevel = 'Critical Risk';
     } else if (weeklyWSI >= 61) {
-        riskLevel = 'High Strain';
+        riskLevel = 'High Risk';
     } else if (weeklyWSI >= 41) {
-        riskLevel = 'Moderate Strain';
+        riskLevel = 'Moderate Risk';
     }
 
     return {

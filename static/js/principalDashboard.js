@@ -180,8 +180,7 @@ async function loadPrincipalDashboardData() {
                 riskIndex: burnout.riskIndex,
                 burnoutTier: burnout.tier,
                 burnoutLabel: burnout.label,
-                status: wlu.status,
-                matrix: window.classifyDualMatrix(wlu, burnout)
+                status: wlu.status
             };
         });
 
@@ -361,72 +360,49 @@ function renderDepartmentTracker(deptMap) {
     deptContainer.innerHTML = html;
 }
 
-// Badge style per Dual-Interpretation Matrix tone (css/principal/workload-style.css).
-const MATRIX_BADGE = { critical: 'overload', overload: 'high', stress: 'stress', balanced: 'optimal', pending: 'neutral' };
-// Chart colour per matrix flag.
-const MATRIX_COLOURS = { critical_risk: '#C8102E', hidden_overload: '#d97706', hidden_stress: '#7e22ce', optimal_balance: '#15803d' };
-
-function matrixBadge(matrix) {
-    return `<span class="wl-badge wl-badge--${MATRIX_BADGE[matrix.tone] || 'neutral'}"><i class="fas ${matrix.icon}"></i> ${escapeDashboardHtml(matrix.label)}</span>`;
-}
-
-// Hotlist built from the Dual-Interpretation Matrix (workloadManager.js):
-// Critical Risk, then Hidden Overload, then Hidden Stress.
 function renderHighRiskHotlist(teachers) {
     const hotlistPanel = document.querySelector('.hotlist-panel');
     if (!hotlistPanel) return;
 
-    const counts = {};
-    Object.keys(window.MATRIX_FLAGS).forEach(key => { counts[key] = 0; });
-    teachers.forEach(t => { counts[t.matrix.key] += 1; });
+    const highRisk = teachers.filter(t => (t.hasAssessment && t.riskIndex >= 70) || t.status === 'OVERLOAD' || t.status === 'OVERLOADED');
+    const hiddenStrain = teachers.filter(t => t.hasAssessment && t.riskIndex >= 65 && t.totalJDS <= 54);
 
-    const flaggedKeys = ['critical_risk', 'hidden_overload', 'hidden_stress'];
-    const order = (t) => window.MATRIX_FLAG_ORDER.indexOf(t.matrix.key);
-    const flagged = teachers
-        .filter(t => flaggedKeys.includes(t.matrix.key))
-        .sort((a, b) => order(a) - order(b) || (b.riskIndex || 0) - (a.riskIndex || 0) || b.totalJDS - a.totalJDS);
-
-    const summaryKeys = ['critical_risk', 'hidden_overload', 'hidden_stress', 'optimal_balance'];
     let html = `
-        <div class="hotlist-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+        <div class="hotlist-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
             <h3 style="color: #dc2626; margin: 0; font-size: 1.2rem; font-weight: 700;">
-                <i class="fas fa-exclamation-triangle"></i> Dual-Interpretation Matrix
+                <i class="fas fa-exclamation-triangle"></i> High Risk Teacher Hotlist
             </h3>
             <span style="background: #ffe4e6; color: #881337; border: 1px solid #fecdd3; padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.8rem; font-weight: 700;">
-                ${flagged.length} Alert${flagged.length === 1 ? '' : 's'}
+                ${highRisk.length} Alert${highRisk.length === 1 ? '' : 's'}
             </span>
         </div>
-        <div class="matrix-summary">
-            ${summaryKeys.map(key => `<span class="wl-badge wl-badge--${MATRIX_BADGE[window.MATRIX_FLAGS[key].tone]}">${window.MATRIX_FLAGS[key].label}: ${counts[key]}</span>`).join('')}
-        </div>
-        <p class="matrix-legend-note">Workload counts as high from ${window.MATRIX_HIGH_WORKLOAD_FROM} WLU; stress counts as high from a Risk Index of ${window.RISK_HIGH_FROM}. These are support signals, not a medical diagnosis.</p>
     `;
 
-    if (flagged.length === 0) {
+    if (highRisk.length === 0) {
         html += `
             <div style="padding: 1.25rem; text-align: center; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; color: #15803d; font-size: 0.9rem;">
-                <i class="fas fa-check-circle" style="margin-right: 6px;"></i> No teacher is flagged as Critical Risk, Hidden Overload or Hidden Stress.
+                <i class="fas fa-check-circle" style="margin-right: 6px;"></i> All faculty profiles are operating within safe WLU parameters.
             </div>
         `;
     } else {
+        const severity = (t) => (t.hasAssessment && t.riskIndex >= 70 ? 2 : 0) + (t.totalJDS > 75 ? 1 : 0);
         html += '<div class="hotlist-list">';
-        flagged.forEach(teacher => {
-            const m = teacher.matrix;
-            const target = m.highStress ? 'burnout_reports_directory.html?tier=high' : 'workload_reports_directory.html';
+        [...highRisk].sort((a, b) => severity(b) - severity(a) || (b.riskIndex || 0) - (a.riskIndex || 0)).forEach(teacher => {
+            const burnoutFlag = teacher.hasAssessment && teacher.riskIndex >= 70;
+            const overloadFlag = teacher.totalJDS > 75;
             html += `
                 <div class="hotlist-item hotlist-item--critical">
                     <div class="hotlist-item-left">
                         <span class="hotlist-code">${escapeDashboardHtml(teacher.fullName)} <small>${escapeDashboardHtml(teacher.teacherCode)}</small></span>
                         <span class="hotlist-flags">
-                            ${matrixBadge(m)}
-                            <span class="wl-badge wl-badge--${m.highWorkload ? 'high' : 'neutral'}"><i class="fas fa-weight-hanging"></i> ${teacher.totalJDS} WLU</span>
-                            <span class="wl-badge wl-badge--${m.highStress ? 'overload' : 'neutral'}"><i class="fas fa-heart-pulse"></i> Risk ${Math.round(teacher.riskIndex)}/100</span>
+                            ${burnoutFlag ? `<span class="wl-badge wl-badge--overload"><i class="fas fa-heart-crack"></i> High burnout ${teacher.riskIndex}/100</span>` : ''}
+                            ${overloadFlag ? `<span class="wl-badge wl-badge--overload"><i class="fas fa-weight-hanging"></i> Overload ${teacher.totalJDS} WLU</span>` : `<span class="wl-badge wl-badge--neutral">${teacher.totalJDS} WLU</span>`}
+                            ${!teacher.hasAssessment ? '<span class="wl-badge wl-badge--neutral">MBI unassessed</span>' : ''}
                         </span>
-                        <span class="hotlist-advice">${escapeDashboardHtml(m.advice)}</span>
                     </div>
                     <div class="hotlist-item-right">
-                        <button class="hotlist-btn" type="button" onclick="window.location.href='${target}'">
-                            <i class="fas fa-file-invoice"></i> ${m.highStress ? 'Diagnostic' : 'Workload'}
+                        <button class="hotlist-btn" type="button" onclick="window.location.href='burnout_reports_directory.html?tier=high'">
+                            <i class="fas fa-file-invoice"></i> Diagnostic
                         </button>
                     </div>
                 </div>
@@ -435,23 +411,17 @@ function renderHighRiskHotlist(teachers) {
         html += '</div>';
     }
 
-    const incomplete = counts.needs_assessment + counts.needs_workload;
-    if (incomplete > 0) {
-        const parts = [];
-        if (counts.needs_assessment) parts.push(`${counts.needs_assessment} without an MBI-ES assessment`);
-        if (counts.needs_workload) parts.push(`${counts.needs_workload} without a recorded workload`);
-        html += `
-        <div class="hotlist-hidden-flag" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.85rem 1rem; display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; margin-top: 1rem;">
+    html += `
+        <div class="hotlist-hidden-flag" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.85rem 1rem; display: flex; justify-content: space-between; align-items: center; margin-top: 1rem;">
             <div class="hidden-flag-content" style="font-size: 0.83rem; color: #334155;">
-                <i class="fas fa-flag" style="color: #64748b; margin-right: 0.4rem;"></i>
-                <strong>Not yet in the matrix:</strong> ${incomplete} teacher${incomplete === 1 ? '' : 's'} (${parts.join(', ')}).
+                <i class="fas fa-flag" style="color: #d97706; margin-right: 0.4rem;"></i> 
+                <strong>Hidden Strain Flag:</strong> ${hiddenStrain.length} Faculty entries report high emotional fatigue despite optimal WLU scores (&le;54 WLU).
             </div>
-            <button class="hidden-flag-link" onclick="window.location.href='burnout_reports_directory.html'" style="background: transparent; border: none; color: #0038A8; font-weight: 700; font-size: 0.82rem; cursor: pointer; white-space: nowrap;">
+            <button class="hidden-flag-link" onclick="window.location.href='burnout_reports_directory.html?tier=moderate'" style="background: transparent; border: none; color: #0038A8; font-weight: 700; font-size: 0.82rem; cursor: pointer;">
                 Inspect Roster &rarr;
             </button>
         </div>
-        `;
-    }
+    `;
 
     hotlistPanel.innerHTML = html;
 }
@@ -671,24 +641,22 @@ async function renderPrincipalCharts(teachers, metrics) {
         }
     }
 
-    // Scatter: the Dual-Interpretation Matrix (workload WLU vs. MBI-ES Risk Index)
+    // Scatter: Workload vs. Exhaustion
     const scatterCanvas = document.getElementById('workloadChart');
     if (scatterCanvas) {
         if (workloadChartInstance) workloadChartInstance.destroy();
 
         const scatterPoints = [];
         (teachers || []).forEach(t => {
-            if (MATRIX_COLOURS[t.matrix?.key]) {
+            if (t.hasAssessment && t.riskIndex != null) {
                 scatterPoints.push({
-                    x: t.totalJDS || 0,
+                    x: t.totalLoadHrs || 0,
                     y: t.riskIndex,
-                    colour: MATRIX_COLOURS[t.matrix.key],
-                    flag: t.matrix.label,
+                    isHighRisk: t.riskIndex >= 70,
                     name: t.fullName || 'Teacher'
                 });
             }
         });
-        const xMax = Math.max(90, ...scatterPoints.map(p => Math.ceil(p.x / 10) * 10 + 10));
 
         if (!teachers || teachers.length === 0 || scatterPoints.length === 0) {
             scatterCanvas.parentElement.innerHTML = `<div style="display:flex; align-items:center; justify-content:center; height:100%; min-height:220px; color:#94a3b8; font-size:0.9rem; font-weight:500;">No data available yet.</div>`;
@@ -700,7 +668,7 @@ async function renderPrincipalCharts(teachers, metrics) {
                         label: 'Teachers',
                         data: scatterPoints,
                         backgroundColor: function(context) {
-                            return context.raw?.colour || '#0038A8';
+                            return context.raw?.isHighRisk ? '#C8102E' : '#0038A8';
                         },
                         pointRadius: 7,
                         pointHoverRadius: 9
@@ -715,53 +683,20 @@ async function renderPrincipalCharts(teachers, metrics) {
                             callbacks: {
                                 label: function(ctx) {
                                     const pt = ctx.raw;
-                                    return `${pt.name}: ${pt.x} WLU | Risk Index ${pt.y} (${pt.flag})`;
+                                    return `${pt.name}: ${pt.x} hrs/wk | Risk Index: ${pt.y}${pt.isHighRisk ? ' (High Risk)' : ''}`;
                                 }
                             }
                         }
                     },
                     scales: {
-                        y: { title: { display: true, text: 'Burnout Risk Index (MBI-ES)' }, min: 0, max: 100 },
-                        x: { title: { display: true, text: 'Workload (WLU / week)' }, min: 0, max: xMax }
+                        y: { title: { display: true, text: 'Burnout Risk Index' }, min: 0, max: 100 },
+                        x: { title: { display: true, text: 'Total Workload (Hours / Week)' }, beginAtZero: true }
                     }
-                },
-                plugins: [matrixQuadrantPlugin]
+                }
             });
         }
     }
 }
-
-// Draws the matrix's dividing lines (high workload / high stress) and names
-// each quadrant on the scatter chart.
-const matrixQuadrantPlugin = {
-    id: 'matrixQuadrants',
-    afterDraw(chart) {
-        const { ctx, chartArea: area, scales: { x, y } } = chart;
-        if (!area) return;
-        const xLine = x.getPixelForValue(window.MATRIX_HIGH_WORKLOAD_FROM);
-        const yLine = y.getPixelForValue(window.RISK_HIGH_FROM);
-        ctx.save();
-        ctx.strokeStyle = '#94a3b8';
-        ctx.setLineDash([6, 4]);
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(xLine, area.top); ctx.lineTo(xLine, area.bottom);
-        ctx.moveTo(area.left, yLine); ctx.lineTo(area.right, yLine);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.font = '700 11px sans-serif';
-        const label = (text, colour, px, py, align) => {
-            ctx.fillStyle = colour;
-            ctx.textAlign = align;
-            ctx.fillText(text, px, py);
-        };
-        label('Hidden Stress', MATRIX_COLOURS.hidden_stress, area.left + 6, area.top + 14, 'left');
-        label('Critical Risk', MATRIX_COLOURS.critical_risk, area.right - 6, area.top + 14, 'right');
-        label('Optimal Balance', MATRIX_COLOURS.optimal_balance, area.left + 6, area.bottom - 6, 'left');
-        label('Hidden Overload', MATRIX_COLOURS.hidden_overload, area.right - 6, area.bottom - 6, 'right');
-        ctx.restore();
-    }
-};
 
 function renderPrincipalFacultyTable(teachers) {
     const tableBody = document.querySelector('#facultyTableBody');

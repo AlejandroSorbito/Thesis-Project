@@ -740,12 +740,6 @@
 .wl-badge--optimal { background: #dcfce7; color: #15803d; border-color: #86efac; }
 .wl-badge--underload { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
 .wl-badge--neutral { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
-.wl-badge--stress { background: #f3e8ff; color: #7e22ce; border-color: #d8b4fe; }
-
-/* Dual-Interpretation Matrix hotlist */
-.matrix-summary { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.5rem; }
-.matrix-legend-note { margin: 0 0 1rem; font-size: 0.78rem; color: #64748b; line-height: 1.4; }
-.hotlist-advice { display: block; margin-top: 0.35rem; font-size: 0.78rem; color: #475569; }
 
 /* Reallocation card */
 .reallocation-card {
