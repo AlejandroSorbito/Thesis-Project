@@ -788,12 +788,20 @@
                 <ul class="review-loads" id="reviewLoads"></ul>
 
                 <h3 class="review-heading">Ancillary duties</h3>
-                <p class="field-hint" id="reviewDutySource"></p>
-                <table class="review-table review-table--duties">
-                    <thead><tr><th>Duty</th><th>Hours per week</th><th></th></tr></thead>
-                    <tbody id="reviewDutyRows"></tbody>
-                </table>
-                <button class="btn-outline btn-small" id="reviewAddDutyBtn" type="button"><i class="fas fa-plus"></i> Add duty</button>
+                <fieldset class="review-duty-choice">
+                    <legend>Do you have ancillary duties this school year? <span class="review-required">Required</span></legend>
+                    <label><input type="radio" name="reviewHasDuties" value="yes"> Yes, I have ancillary duties</label>
+                    <label><input type="radio" name="reviewHasDuties" value="no"> No, I have none</label>
+                </fieldset>
+                <div id="reviewDutyEditor" hidden>
+                    <p class="field-hint" id="reviewDutySource"></p>
+                    <table class="review-table review-table--duties">
+                        <thead><tr><th>Duty</th><th>Hours per week</th><th></th></tr></thead>
+                        <tbody id="reviewDutyRows"></tbody>
+                    </table>
+                    <button class="btn-outline btn-small" id="reviewAddDutyBtn" type="button"><i class="fas fa-plus"></i> Add duty</button>
+                </div>
+                <p class="review-duty-status" id="reviewDutyStatus" aria-live="polite"></p>
             </div>
             <div class="modal-actions">
                 <button class="btn-outline" id="reviewCancelBtn" type="button">Cancel</button>

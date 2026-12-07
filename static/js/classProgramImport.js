@@ -467,6 +467,13 @@ function escapeHtml(value) {
     return String(value ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 }
 
+// "N/A", "n/a", "None", "Not applicable", "wala"... typed where a duty name goes.
+const NO_DUTY_TEXT = new Set(['na', 'none', 'notapplicable', 'nil', 'nothing', 'wala', 'walanaman']);
+function isNoDutyText(text) {
+    const letters = String(text || '').toLowerCase().replace(/[^a-z]/g, '');
+    return !letters || NO_DUTY_TEXT.has(letters);
+}
+
 function gradeLevelFromSection(section) {
     return section.match(/Grade\s+\d+/i)?.[0] || section;
 }
@@ -537,11 +544,24 @@ window.openClassProgramReview = function (draft, { fileName, quality, currentDut
     draft.scheduleMatrix.forEach(addScheduleRow);
     if (noTimetable) addScheduleRow();
 
+    // The teacher must answer Yes or No, so the duties can't be skipped.
+    const prefilledDuties = draft.ancillaryDuties || currentDuties || [];
+    const dutyEditor = byId('reviewDutyEditor');
+    const dutyStatus = byId('reviewDutyStatus');
+    const choiceInputs = [...modal.querySelectorAll('input[name="reviewHasDuties"]')];
+    choiceInputs.forEach((input) => { input.checked = false; });
+    dutyEditor.hidden = true;
     dutiesBody.innerHTML = '';
-    (draft.ancillaryDuties || currentDuties || []).forEach(addDutyRow);
-    byId('reviewDutySource').textContent = draft.ancillaryDuties
-        ? 'From the Workload Data sheet.'
-        : 'Your current ancillary duties, kept unless you change them.';
+    prefilledDuties.forEach(addDutyRow);
+    byId('reviewDutySource').textContent = !prefilledDuties.length
+        ? 'Add each duty and its hours per week.'
+        : draft.ancillaryDuties
+            ? 'From the Workload Data sheet. Check them and add any that are missing.'
+            : 'Your current ancillary duties. Check them and add any that are missing.';
+
+    function dutyChoice() {
+        return choiceInputs.find((input) => input.checked)?.value || null;
+    }
 
     function readSchedule() {
         return [...scheduleBody.rows].map((tr) => {
@@ -553,11 +573,32 @@ window.openClassProgramReview = function (draft, { fileName, quality, currentDut
         }).filter((row) => row.time || DAY_KEYS.some((day) => row[day]));
     }
 
-    function readDuties() {
+    function dutyRows() {
         return [...dutiesBody.rows].map((tr) => ({
             duty_title: tr.querySelector('[data-key="duty_title"]').value.trim(),
             hours_per_week: parseFloat(tr.querySelector('[data-key="hours_per_week"]').value) || 0
-        })).filter((duty) => duty.duty_title && duty.hours_per_week > 0);
+        })).filter((duty) => duty.duty_title || duty.hours_per_week);
+    }
+
+    function readDuties() {
+        if (dutyChoice() !== 'yes') return [];
+        return dutyRows().filter((duty) => !isNoDutyText(duty.duty_title) && duty.hours_per_week > 0);
+    }
+
+    // Returns a message when the duty answer can't be saved yet, otherwise null.
+    function dutyProblem() {
+        const choice = dutyChoice();
+        if (!choice) return 'Answer Yes or No to continue.';
+        if (choice === 'no') return null;
+        const rows = dutyRows();
+        if (rows.some((duty) => duty.duty_title && isNoDutyText(duty.duty_title))) {
+            return 'If you have no ancillary duties, choose "No, I have none" instead of typing N/A.';
+        }
+        if (rows.some((duty) => !duty.duty_title || duty.hours_per_week <= 0)) {
+            return 'Each duty needs a name and its hours per week.';
+        }
+        if (!rows.length) return 'Add at least one duty, or choose "No, I have none".';
+        return null;
     }
 
     function currentLoads() {
@@ -579,7 +620,28 @@ window.openClassProgramReview = function (draft, { fileName, quality, currentDut
         byId('reviewSchoolYearHint').textContent = schoolYear
             ? `Saving replaces your class program for SY ${schoolYear}. The current one is kept under Previous uploads.`
             : 'Enter the school year as YYYY-YYYY, e.g. 2026-2027.';
-        saveBtn.disabled = !schoolYear || (!loads.length && !readDuties().length);
+        const choice = dutyChoice();
+        dutyEditor.hidden = choice !== 'yes';
+        const problem = dutyProblem();
+        const duties = readDuties();
+        let status = problem || '';
+        if (!problem && choice === 'no') {
+            status = prefilledDuties.length
+                ? `No ancillary duties will be saved for this school year. Your current ${prefilledDuties.length === 1 ? 'duty' : 'duties'} (${prefilledDuties.map((duty) => duty.duty_title).join(', ')}) will be removed.`
+                : 'No ancillary duties will be saved for this school year.';
+        } else if (!problem) {
+            const hours = duties.reduce((sum, duty) => sum + duty.hours_per_week, 0);
+            status = `${duties.length} ${duties.length === 1 ? 'duty' : 'duties'}, ${hours.toFixed(1)} hrs/week.`;
+        }
+        dutyStatus.textContent = status;
+        dutyStatus.classList.toggle('is-problem', Boolean(problem));
+
+        saveBtn.disabled = !schoolYear || Boolean(problem) || (!loads.length && !duties.length);
+    }
+
+    function onChoiceChange() {
+        if (dutyChoice() === 'yes' && !dutiesBody.rows.length) addDutyRow();
+        refresh();
     }
 
     function onTableClick(e) {
@@ -611,6 +673,7 @@ window.openClassProgramReview = function (draft, { fileName, quality, currentDut
             addRowBtn.removeEventListener('click', onAddRow);
             addDutyBtn.removeEventListener('click', onAddDuty);
             saveBtn.removeEventListener('click', onSave);
+            choiceInputs.forEach((input) => input.removeEventListener('change', onChoiceChange));
             closers.forEach((btn) => btn.removeEventListener('click', onCancel));
             modal.classList.remove('active');
             document.body.style.overflow = '';
@@ -644,6 +707,8 @@ window.openClassProgramReview = function (draft, { fileName, quality, currentDut
                     coreHours: round(teachingMinutes / 60),
                     ancillaryHours: round(ancillaryHours),
                     totalLogged: round(teachingMinutes / 60 + ancillaryHours),
+                    // The teacher's explicit answer, so "none" isn't mistaken for "skipped".
+                    ancillaryAnswer: { hasDuties: dutyChoice() === 'yes', answeredAt: new Date().toISOString() },
                     scheduleMatrix: schedule
                 },
                 keepCurrentProgram: draft.isWorkloadTemplate && !schedule.length
@@ -655,6 +720,7 @@ window.openClassProgramReview = function (draft, { fileName, quality, currentDut
         addRowBtn.addEventListener('click', onAddRow);
         addDutyBtn.addEventListener('click', onAddDuty);
         saveBtn.addEventListener('click', onSave);
+        choiceInputs.forEach((input) => input.addEventListener('change', onChoiceChange));
         closers.forEach((btn) => btn.addEventListener('click', onCancel));
 
         refresh();

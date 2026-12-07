@@ -130,7 +130,8 @@ async function loadClassProgramPage() {
     teachingNote.className = over > 0 ? 'stat-note stat-note--bad' : 'stat-note stat-note--good';
 
     setText('statAncillaryHours', `${(wlu.ancillaryHours + wlu.assignmentHours).toFixed(1)} hrs/week`);
-    setText('statAncillaryNote', duties.map(window.dutyTitle).filter(Boolean).join(', ') || 'None recorded');
+    const noDutiesNote = program.ancillaryAnswer?.hasDuties === false ? 'None (confirmed by the teacher)' : 'None recorded';
+    setText('statAncillaryNote', duties.map(window.dutyTitle).filter(Boolean).join(', ') || noDutiesNote);
 
     setText('programSchoolYear', schoolYear);
     renderTimetable(program.scheduleMatrix);
