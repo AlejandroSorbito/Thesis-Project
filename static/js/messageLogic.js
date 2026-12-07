@@ -117,7 +117,38 @@ window.closeMessageModal = function() {
     if (modal) modal.style.display = 'none';
 };
 
-// Populate Recipients Dropdown (Only Registered Users in Same School / Admins see all)
+function escapeMessageHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+}
+
+// People the signed-in user may message, from message_contacts()
+// (supabase/message_contacts.sql): their school, anyone they have exchanged
+// messages with, or everyone for admins. Loaded once per page.
+let messageContactsPromise = null;
+function loadMessageContacts() {
+    if (!messageContactsPromise) {
+        messageContactsPromise = window.supabaseClient.rpc('message_contacts').then(({ data, error }) => {
+            if (error) {
+                console.error('Could not load message contacts:', error.message);
+                return [];
+            }
+            return data || [];
+        });
+    }
+    return messageContactsPromise;
+}
+
+function roleTitle(role) {
+    const value = (role || '').toLowerCase();
+    return value === 'principal' ? 'Principal' : value === 'admin' ? 'Administrator' : 'Teacher';
+}
+
+function contactName(contact) {
+    const name = `${contact.first_name || ''} ${contact.last_name || ''}`.trim();
+    return name || `${roleTitle(contact.role)}'s Office`;
+}
+
+// Populate Recipients Dropdown
 async function populateRecipientDropdown() {
     try {
         const select = document.getElementById('recipient');
@@ -126,56 +157,18 @@ async function populateRecipientDropdown() {
         const { data: { session } } = await window.supabaseClient.auth.getSession();
         if (!session) return;
 
-        // Fetch current user profile to check their school and role
-        const { data: currentProfile } = await window.supabaseClient
-            .from('profiles')
-            .select('role, school, assigned_institution')
-            .eq('id', session.user.id)
-            .single();
-
-        const currentUserSchool = currentProfile?.school || currentProfile?.assigned_institution;
-        const isAdmin = (currentProfile?.role || '').toLowerCase() === 'admin';
-
-        // Query registered user profiles except self
-        let query = window.supabaseClient
-            .from('profiles')
-            .select('id, first_name, last_name, role, department, school, assigned_institution')
-            .neq('id', session.user.id);
-
-        // If not admin, restrict to users in the same school
-        if (!isAdmin && currentUserSchool) {
-            query = query.eq('school', currentUserSchool);
-        }
-
-        const { data: profiles, error } = await query;
-
-        if (error) {
-            console.error("Error loading profiles for recipient dropdown:", error.message);
-            return;
-        }
+        const contacts = await loadMessageContacts();
 
         // Reset to default placeholder
         select.innerHTML = `<option value="">-- Select Recipient --</option>`;
 
-        if (profiles && profiles.length > 0) {
-            window.globalProfilesCache = window.globalProfilesCache || {};
-            profiles.forEach(p => {
-                window.globalProfilesCache[p.id] = p;
-                const fullName = `${p.first_name || ''} ${p.last_name || ''}`.trim();
-                const schoolName = p.school || p.assigned_institution || '';
-                const roleLower = (p.role || '').toLowerCase();
-                const roleTitle = roleLower === 'principal' ? 'Principal' : (roleLower === 'admin' ? 'Administrator' : 'Teacher');
-
-                let displayName;
-                if (fullName) {
-                    displayName = schoolName ? `${fullName} (${schoolName})` : `${fullName} (${roleTitle})`;
-                } else {
-                    displayName = schoolName ? `${roleTitle}'s Office (${schoolName})` : `${roleTitle}'s Office`;
-                }
-
+        if (contacts.length > 0) {
+            contacts.forEach(contact => {
                 const opt = document.createElement('option');
-                opt.value = p.id;
-                opt.textContent = displayName;
+                opt.value = contact.id;
+                opt.textContent = contact.school
+                    ? `${contactName(contact)} (${roleTitle(contact.role)}, ${contact.school})`
+                    : `${contactName(contact)} (${roleTitle(contact.role)})`;
                 select.appendChild(opt);
             });
         } else {
@@ -222,61 +215,18 @@ async function loadMessages(tab = 'inbox') {
             return;
         }
 
-        // Fetch all user profiles for display
-        const { data: userProfiles, error: pError } = await window.supabaseClient
-            .from('profiles')
-            .select('id, first_name, last_name, role, department');
-
-        if (pError) {
-            console.error("Error fetching sender profiles:", pError.message);
-        }
-
+        const contacts = await loadMessageContacts();
         const profileMap = {};
-        const allProfiles = userProfiles || [];
-
-        if (window.globalProfilesCache) {
-            Object.values(window.globalProfilesCache).forEach(cp => {
-                if (!allProfiles.some(p => p.id === cp.id)) {
-                    allProfiles.push(cp);
-                }
-            });
-        }
-
-        allProfiles.forEach(p => {
-            const fullName = `${p.first_name || ''} ${p.last_name || ''}`.trim();
-            const roleLower = (p.role || '').toLowerCase();
-            const roleTitle = roleLower === 'principal' ? 'Principal' : (roleLower === 'admin' ? 'Administrator' : 'Teacher');
-
-            if (fullName.length > 0) {
-                profileMap[p.id] = `${fullName} (${roleTitle})`;
-            } else if (p.email) {
-                profileMap[p.id] = `${p.email} (${roleTitle})`;
-            } else {
-                profileMap[p.id] = `${roleTitle}'s Office`;
-            }
+        contacts.forEach(contact => {
+            profileMap[contact.id] = `${contactName(contact)} (${roleTitle(contact.role)})`;
         });
-
-        // Find principal name from database or local cache for inbox messages
-        const savedPrincipalName = localStorage.getItem('kandili_principal_name');
-        const principalProfile = allProfiles.find(p => (p.role || '').toLowerCase() === 'principal');
-        
-        let foundPrincipalName = "";
-        if (principalProfile && (principalProfile.first_name || principalProfile.last_name)) {
-            foundPrincipalName = `${principalProfile.first_name || ''} ${principalProfile.last_name || ''}`.trim();
-            try { localStorage.setItem('kandili_principal_name', foundPrincipalName); } catch(e){}
-        } else if (savedPrincipalName) {
-            foundPrincipalName = savedPrincipalName;
-        }
-
-        const defaultPrincipalName = foundPrincipalName ? `${foundPrincipalName} (Principal)` : "Jim Hawkins (Principal)";
 
         messageList.innerHTML = '';
 
         // Render Message Cards
         messages.forEach(msg => {
             const personId = tab === 'inbox' ? msg.sender_id : msg.recipient_id;
-            const defaultName = tab === 'inbox' ? defaultPrincipalName : "Faculty Member";
-            const personName = profileMap[personId] || defaultName;
+            const personName = profileMap[personId] || 'Unknown user';
             const prefix = tab === 'inbox' ? 'From: ' : 'To: ';
             const formattedTime = new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
             const formattedDate = new Date(msg.created_at).toLocaleDateString([], { month: 'short', day: 'numeric' });
@@ -286,10 +236,10 @@ async function loadMessages(tab = 'inbox') {
             item.style.cssText = 'cursor: pointer; padding: 1rem; border-radius: 8px; margin-bottom: 0.75rem; border: 1px solid #e2e8f0; background: #ffffff; transition: all 0.15s ease;';
             item.innerHTML = `
                 <div class="message-meta" style="width: 100%; display: flex; justify-content: space-between; align-items: center;">
-                    <strong style="color: #0f172a; font-size: 0.95rem;">${prefix}${personName}</strong>
+                    <strong style="color: #0f172a; font-size: 0.95rem;">${prefix}${escapeMessageHtml(personName)}</strong>
                     <span style="font-size: 0.78rem; color: #64748b;">${formattedDate} | ${formattedTime}</span>
                 </div>
-                <p style="margin-top: 0.4rem; color: #334155; white-space: pre-line; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.4; font-size: 0.9rem;">${msg.content}</p>
+                <p style="margin-top: 0.4rem; color: #334155; white-space: pre-line; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.4; font-size: 0.9rem;">${escapeMessageHtml(msg.content)}</p>
                 <div style="margin-top: 0.5rem; font-size: 0.78rem; color: #0038A8; font-weight: 600;"><i class="fas fa-eye"></i> Click to read full message</div>
             `;
 
