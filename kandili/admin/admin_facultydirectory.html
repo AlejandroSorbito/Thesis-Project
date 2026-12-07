@@ -33,7 +33,7 @@
         </div>
         <div class="theme-nav__actions">
             <span class="theme-nav__date"><i class="far fa-calendar-alt"></i></span>
-            <button class="theme-nav__refresh" type="button"><i class="fas fa-sync-alt"></i> Refresh</button>
+            <button class="theme-nav__refresh" type="button" id="navRefreshBtn"><i class="fas fa-sync-alt"></i> Refresh</button>
         </div>
     </header>
 
@@ -47,20 +47,23 @@
             
             <!-- Toolbar & Search Filters -->
             <div class="admin-directory-toolbar">
-                <input type="text" id="directorySearchInput" class="search-bar" placeholder="Search teacher by name, code, or email...">
-                <select class="filter-select" id="departmentFilter">
-                    <option value="">All Departments</option>
-                    <option value="English">English</option>
-                    <option value="Mathematics">Mathematics</option>
-                    <option value="Science">Science</option>
-                    <option value="Filipino">Filipino</option>
+                <input type="search" id="directorySearchInput" class="search-bar" placeholder="Search by name, teacher code, school or department..." aria-label="Search faculty">
+                <select class="filter-select" id="schoolFilter" aria-label="Filter by school">
+                    <option value="">All Schools</option>
                 </select>
-                <select class="filter-select" id="statusFilter">
-                    <option value="">All Statuses</option>
-                    <option value="Active">Active</option>
-                    <option value="Pending">Pending</option>
+                <select class="filter-select" id="departmentFilter" aria-label="Filter by department">
+                    <option value="">All Departments</option>
+                </select>
+                <select class="filter-select" id="statusFilter" aria-label="Filter by workload status">
+                    <option value="">All Workload Statuses</option>
+                    <option value="OVERLOAD">Overload</option>
+                    <option value="MAXIMIZED">Maximized</option>
+                    <option value="HIGH">High</option>
+                    <option value="OPTIMAL">Optimal</option>
+                    <option value="UNDERLOAD">Underload</option>
                 </select>
             </div>
+            <p class="directory-count" id="directoryCount" aria-live="polite"></p>
         </div>
 
         <!-- Faculty Data Table -->
@@ -69,64 +72,16 @@
                 <thead>
                     <tr>
                         <th>Teacher Code</th>
-                        <th>Name & Email</th>
+                        <th>Name &amp; School</th>
                         <th>Department</th>
                         <th>Role / Assignment</th>
-                        <th>Teaching Load</th>
-                        <th>Status</th>
+                        <th>Weekly Load</th>
+                        <th>Workload Status</th>
                         <th>Action</th>
                     </tr>
                 </thead>
-                <tbody>
-                    <!-- Sample Row 1 -->
-                    <tr>
-                        <td class="cell-id">TCH2026-001</td>
-                        <td class="cell-name">
-                            <strong>Kafka, Ma. Lyn</strong>
-                            <span class="sub-text">m.kafka@school.edu.ph</span>
-                        </td>
-                        <td>English</td>
-                        <td>Grade 5 & 6 Lead</td>
-                        <td><strong class="text-blue-dark">28.0 hrs</strong></td>
-                        <td><span class="table-badge badge-orange">High Load</span></td>
-                        <td>
-                            <button class="btn-edit-profile" type="button"
-                                    data-code="TCH2026-001" 
-                                    data-firstname="Ma. Lyn" 
-                                    data-lastname="Kafka" 
-                                    data-email="m.kafka@school.edu.ph" 
-                                    data-dept="English" 
-                                    data-grade="Grade 5" 
-                                    data-ancillary="Reading Coordinator">
-                                <i class="fas fa-user-edit"></i> Edit Profile
-                            </button>
-                        </td>
-                    </tr>
-
-                    <!-- Sample Row 2 -->
-                    <tr>
-                        <td class="cell-id">TCH2026-003</td>
-                        <td class="cell-name">
-                            <strong>Mcfly, Marty</strong>
-                            <span class="sub-text">m.mcfly@school.edu.ph</span>
-                        </td>
-                        <td>English</td>
-                        <td>Grade 4 Subject Teacher</td>
-                        <td><strong class="text-blue-dark">20.0 hrs</strong></td>
-                        <td><span class="table-badge badge-green">Optimal</span></td>
-                        <td>
-                            <button class="btn-edit-profile" type="button"
-                                    data-code="TCH2026-003" 
-                                    data-firstname="Marty" 
-                                    data-lastname="Mcfly" 
-                                    data-email="m.mcfly@school.edu.ph" 
-                                    data-dept="English" 
-                                    data-grade="Grade 4" 
-                                    data-ancillary="Reading Club Adviser">
-                                <i class="fas fa-user-edit"></i> Edit Profile
-                            </button>
-                        </td>
-                    </tr>
+                <tbody id="directoryTableBody">
+                    <tr><td colspan="7" class="directory-message">Loading faculty...</td></tr>
                 </tbody>
             </table>
         </div>
@@ -139,59 +94,63 @@
             <div class="modal-header">
                 <div>
                     <span class="modal-subtitle">System Administration</span>
-                    <h2><i class="fas fa-user-gear"></i> Edit Teacher Information</h2>
+                    <h2 id="editProfileTitle"><i class="fas fa-user-gear"></i> Edit Faculty Information</h2>
                 </div>
                 <button class="modal-close-icon" id="closeEditProfileModal">&times;</button>
             </div>
             
            <div class="modal-body">
     <div class="modal-notice">
-        Updates made here will immediately reflect on the teacher's profile across Kandili.
+        Changes are saved to this person's profile and show across Kandili. Their sign-in email can't be changed here.
     </div>
 
     <!-- Basic Profile Fields -->
     <div class="section-title">Profile Details</div>
     <div class="form-row">
         <div class="form-group">
-            <label>First Name <span class="required-star">*</span></label>
+            <label for="editFirstName">First Name <span class="required-star">*</span></label>
             <input type="text" id="editFirstName">
         </div>
         <div class="form-group">
-            <label>Last Name <span class="required-star">*</span></label>
+            <label for="editLastName">Last Name <span class="required-star">*</span></label>
             <input type="text" id="editLastName">
         </div>
     </div>
 
     <div class="form-row">
         <div class="form-group">
-            <label>Email Address <span class="required-star">*</span></label>
-            <input type="email" id="editEmail">
+            <label for="editSchool">School <span class="required-star">*</span></label>
+            <select id="editSchool"></select>
         </div>
         <div class="form-group">
-            <label>Teacher Code</label>
+            <label for="editTeacherCode">Teacher Code</label>
             <input type="text" id="editTeacherCode" readonly class="readonly-field">
         </div>
+    </div>
+    <div class="form-group">
+        <label for="editRole">Role</label>
+        <input type="text" id="editRole" readonly class="readonly-field">
     </div>
     <!-- Employment Stats / Details -->
     <div class="section-title">Employment Details</div>
     <div class="form-row">
         <div class="form-group">
-            <label>DepEd Employee ID</label>
+            <label for="editEmployeeId">DepEd Employee ID</label>
             <input type="text" id="editEmployeeId" placeholder="e.g. 4930281">
         </div>
         <div class="form-group">
-            <label>Plantilla Item No.</label>
+            <label for="editPlantillaItem">Plantilla Item No.</label>
             <input type="text" id="editPlantillaItem" placeholder="e.g. OSEC-DECSB-TCH1-2021">
         </div>
     </div>
 
     <div class="form-row">
         <div class="form-group">
-            <label>PRC License No.</label>
+            <label for="editPrcLicense">PRC License No.</label>
             <input type="text" id="editPrcLicense" placeholder="e.g. 1234567">
         </div>
         <div class="form-group">
-            <label>Employment Status</label>
+            <label for="editEmploymentStatus">Employment Status</label>
             <select id="editEmploymentStatus">
                 <option value="">Select Status</option>
                 <option value="Permanent">Permanent</option>
@@ -203,32 +162,37 @@
     </div>
 
     <div class="form-group">
-        <label>Years in Service</label>
+        <label for="editYearsInService">Years in Service</label>
         <input type="number" id="editYearsInService" min="0" placeholder="e.g. 5">
     </div>
 
     <!-- Instructional & Teaching Details -->
     <div class="section-title">Teaching &amp; Academic Details</div>
     <div class="form-group">
-        <label>Assigned Institution</label>
+        <label for="editAssignedInstitution">Assigned Institution</label>
         <input type="text" id="editAssignedInstitution" placeholder="e.g. Central Elementary School">
     </div>
 
     <div class="form-row">
         <div class="form-group">
-            <label>Grade Level / Department</label>
-            <input type="text" id="editGradeDepartment" placeholder="e.g. Grade 4 / Primary">
+            <label for="editGradeLevel">Grade Level</label>
+            <input type="text" id="editGradeLevel" placeholder="e.g. Grade 4">
         </div>
         <div class="form-group">
-            <label>Advisory Class</label>
-            <input type="text" id="editAdvisoryClass" placeholder="e.g. Grade 4 - Sampaguita">
+            <label for="editDepartment">Department</label>
+            <input type="text" id="editDepartment" placeholder="e.g. Mathematics">
         </div>
+    </div>
+
+    <div class="form-group">
+        <label for="editAdvisoryClass">Advisory Class</label>
+        <input type="text" id="editAdvisoryClass" placeholder="e.g. Grade 4 - Sampaguita">
     </div>
 
     <!-- Professional Qualifications -->
     <div class="section-title">Qualifications</div>
     <div class="form-group">
-        <label>Highest Educational Attainment</label>
+        <label for="editHighestEducation">Highest Educational Attainment</label>
         <select id="editHighestEducation">
             <option value="">Select Attainment</option>
             <option value="Bachelor's Degree">Bachelor's Degree</option>
@@ -248,6 +212,8 @@
     </div>
 
     <!-- External Script File -->
+    <script src="../../static/js/workloadManager.js"></script>
+    <script src="../../static/js/schoolRegistry.js"></script>
     <script src="../../static/js/adminDirectory.js"></script>
 </body>
 </html>

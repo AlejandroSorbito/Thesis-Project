@@ -278,7 +278,7 @@ async function loadFacultyDirectory() {
                             <button
                                 class="dropdown-item btn-edit-profile"
                                 type="button"
-                                onclick="window.location.href='admin_facultydirectory.html?search=${encodeURIComponent(tCode)}'"
+                                onclick="window.location.href='admin_facultydirectory.html?id=${encodeURIComponent(profile.id || '')}'"
                                 data-profile-id="${profile.id || ''}"
                                 data-code="${tCode}"
                                 data-firstname="${profile.first_name || ''}"
