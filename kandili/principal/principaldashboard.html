@@ -354,17 +354,19 @@
                 <section id="section-charts-trajectory" class="charts-row" style="margin-top: 2rem;">
                     <div class="chart-card">
                         <div class="chart-header">
-                            <h4 class="chart-title"><i class="fas fa-circle" style="color: #0038A8; font-size: 0.6rem;"></i> Workload vs. Exhaustion</h4>
-                            <div class="chart-legend" style="font-size: 0.85rem;">
-                                <span style="color: #0038A8; margin-right: 10px;">● Teacher</span>
-                                <span style="color: #C8102E;">■ High Risk</span>
+                            <h4 class="chart-title"><i class="fas fa-circle" style="color: #0038A8; font-size: 0.6rem;"></i> Workload vs. Burnout Risk</h4>
+                            <div class="chart-legend" style="font-size: 0.8rem;">
+                                <span style="color: #C8102E; margin-right: 8px;">● Critical Risk</span>
+                                <span style="color: #d97706; margin-right: 8px;">● Hidden Overload</span>
+                                <span style="color: #7e22ce; margin-right: 8px;">● Hidden Stress</span>
+                                <span style="color: #15803d;">● Optimal Balance</span>
                             </div>
                         </div>
                         <div class="chart-body" style="background: none; border: none;">
                             <canvas id="workloadChart"></canvas>
                         </div>
                         <div class="chart-footer chart-footer--split">
-                            <span style="color: #94a3b8;">&mdash; R.A. 4670 Mandated Max (40 hrs)</span>
+                            <span style="color: #94a3b8;">Dashed lines: 54 WLU (high workload) and Risk Index 70 (high stress)</span>
                             <button class="module-btn module-btn--outline" id="btnExportChartData" style="width: auto; padding: 0.4rem 1rem;" type="button">
                                 <i class="fas fa-download"></i> Export Data
                             </button>

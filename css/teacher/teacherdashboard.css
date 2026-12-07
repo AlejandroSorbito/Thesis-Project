@@ -458,3 +458,27 @@
     .print-signatories strong { font-size: 8pt; }
     .print-signatories span { min-height: 12pt; margin-top: 2pt; font-size: 8pt; }
 }
+
+/* Dual-Interpretation Matrix flag (Burnout Analytics card) */
+.matrix-flag {
+    margin: 1rem 0 0.75rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid #cbd5e1;
+    border-left-width: 4px;
+    border-radius: 8px;
+    background: #f8fafc;
+    color: #334155;
+}
+.matrix-flag[hidden] { display: none; }
+.matrix-flag-head { font-weight: 800; font-size: 0.95rem; display: flex; align-items: center; gap: 0.45rem; }
+.matrix-flag-text { margin: 0.35rem 0 0.3rem; font-size: 0.85rem; line-height: 1.45; }
+.matrix-flag-axes { font-size: 0.78rem; color: #64748b; }
+.matrix-flag--critical { background: #fef2f2; border-color: #fca5a5; border-left-color: #b91c1c; }
+.matrix-flag--critical .matrix-flag-head { color: #b91c1c; }
+.matrix-flag--overload { background: #fffbeb; border-color: #fcd34d; border-left-color: #d97706; }
+.matrix-flag--overload .matrix-flag-head { color: #b45309; }
+.matrix-flag--stress { background: #faf5ff; border-color: #d8b4fe; border-left-color: #7e22ce; }
+.matrix-flag--stress .matrix-flag-head { color: #7e22ce; }
+.matrix-flag--balanced { background: #f0fdf4; border-color: #86efac; border-left-color: #15803d; }
+.matrix-flag--balanced .matrix-flag-head { color: #15803d; }
+.matrix-flag--pending .matrix-flag-head { color: #475569; }
