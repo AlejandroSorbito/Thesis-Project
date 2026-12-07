@@ -177,17 +177,8 @@
         return `${hrs} hr${hrs === '1' ? '' : 's'}`;
     }
 
-    // Fetch Events from Supabase (with automatic sample & localStorage fallback)
+    // Events from Supabase, plus ones saved only in this browser.
     async function fetchCalendarEvents() {
-        const yearStr = currentDate.getFullYear();
-        const monthStr = String(currentDate.getMonth() + 1).padStart(2, '0');
-
-        const defaultSampleEvents = [
-            { id: 'sample-1', date: `${yearStr}-${monthStr}-05`, title: 'Division Academic Evaluation', type: 'schoolwide', time: '08:00 AM - 11:30 AM (3.5 hrs)', target: 'All Faculty' },
-            { id: 'sample-2', date: `${yearStr}-${monthStr}-14`, title: 'Grade Level Learning Action Cell (LAC)', type: 'schoolwide', time: '01:00 PM - 03:00 PM (2 hrs)', target: 'Grade 2 Teachers' },
-            { id: 'sample-3', date: `${yearStr}-${monthStr}-22`, title: 'Parent-Teacher Conference (PTC)', type: 'personal', time: '09:00 AM - 11:00 AM (2 hrs)', target: 'Grade 2 - Sampaguita' }
-        ];
-
         let localCustom = [];
         try {
             const stored = localStorage.getItem('kandili_custom_events');
@@ -200,12 +191,11 @@
             if (delStored) deletedIds = JSON.parse(delStored);
         } catch(e){}
 
-        const activeSamples = defaultSampleEvents.filter(e => !deletedIds.includes(String(e.id)));
         const activeCustom = localCustom.filter(e => !deletedIds.includes(String(e.id)));
 
         try {
             if (!window.supabaseClient) {
-                eventsList = [...activeSamples, ...activeCustom];
+                eventsList = activeCustom;
                 return;
             }
 
@@ -215,7 +205,7 @@
                 .order('start_time', { ascending: true });
 
             if (error || !events || events.length === 0) {
-                eventsList = [...activeSamples, ...activeCustom];
+                eventsList = activeCustom;
                 return;
             }
 
@@ -250,7 +240,7 @@
 
         } catch (err) {
             console.warn("Calendar events fetch notice:", err.message);
-            eventsList = [...activeSamples, ...activeCustom];
+            eventsList = activeCustom;
         }
     }
 
@@ -506,7 +496,7 @@
         // Remove locally immediately & update UI
         eventsList = eventsList.filter(e => String(e.id) !== String(eventId));
 
-        // Persist deletion in localStorage so custom & sample events don't return on refresh
+        // Persist deletion in localStorage so browser-only events don't return on refresh
         try {
             let customEvents = JSON.parse(localStorage.getItem('kandili_custom_events') || '[]');
             customEvents = customEvents.filter(e => String(e.id) !== String(eventId));
@@ -522,7 +512,7 @@
         renderCalendar();
 
         // Background Supabase delete if applicable
-        if (window.supabaseClient && userId && !String(eventId).startsWith('evt-') && !String(eventId).startsWith('sample-')) {
+        if (window.supabaseClient && userId && !String(eventId).startsWith('evt-')) {
             try {
                 await window.supabaseClient
                     .from('events')
