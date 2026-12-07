@@ -1071,7 +1071,7 @@ async function populateLeaveModalJustification() {
         }
 
         if (badgeEl) {
-            if (riskIndex !== null && riskIndex > 70) {
+            if (riskIndex !== null && window.riskTierFromIndex(riskIndex) === 'high') {
                 badgeEl.textContent = 'Elevated Burnout Risk';
                 badgeEl.style.display = 'inline-block';
                 badgeEl.style.background = '#fee2e2';
@@ -1378,7 +1378,7 @@ async function printWorkloadReport(userId, { teachingLoads, ancillaryDuties, sch
     const fullName = [profile.first_name, profile.middle_name, profile.last_name].filter(Boolean).join(' ') || 'Not available';
     const school = profile.school || profile.assigned_institution || 'Not set';
     const riskLevel = assessment
-        ? (Number(assessment.risk_index) > 70 ? 'High' : Number(assessment.risk_index) >= 50 ? 'Moderate' : 'Low')
+        ? { high: 'High', moderate: 'Moderate', low: 'Low' }[window.riskTierFromIndex(assessment.risk_index)]
         : 'Not assessed';
     const setText = (id, value) => {
         const element = document.getElementById(id);
@@ -1466,7 +1466,7 @@ async function loadLatestBurnoutAssessment(userId) {
         const latest = assessments?.[0];
         if (!latest) return;
         const risk = Number(latest.risk_index);
-        const riskLevel = risk > 70 ? 'High' : risk >= 50 ? 'Moderate' : 'Low';
+        const riskLevel = { high: 'High', moderate: 'Moderate', low: 'Low' }[window.riskTierFromIndex(risk)];
         const riskIndex = document.getElementById('burnoutRiskIndex');
         if (riskIndex) riskIndex.innerHTML = `${risk.toFixed(0)}<span class="risk-index-max">/100</span>`;
         setDashboardText('burnoutEmotionalScore', `${Math.round(Number(latest.ee_score) / 54 * 100)}% (${latest.ee_score}/54)`);

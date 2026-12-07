@@ -104,6 +104,18 @@ window.calculateWLUDetails = function(teacherProfile) {
     };
 };
 
+// MBI-ES Risk Index cut-offs, used by every teacher and principal page.
+window.RISK_MODERATE_FROM = 40;
+window.RISK_HIGH_FROM = 70;
+
+// 'high' | 'moderate' | 'low' for a Risk Index (0-100).
+window.riskTierFromIndex = function (riskIndex) {
+    const value = Number(riskIndex);
+    if (value >= window.RISK_HIGH_FROM) return 'high';
+    if (value >= window.RISK_MODERATE_FROM) return 'moderate';
+    return 'low';
+};
+
 /**
  * Unified Burnout Classification Engine (Latest Assessment Only + Unassessed Tier)
  */
@@ -133,10 +145,8 @@ window.classifyBurnoutStatus = function(teacherProfile) {
         ? parseFloat(latest.risk_index)
         : Math.round(((ee || 0) / 54) * 50 + ((dp || 0) / 30) * 30 + ((48 - (pa || 0)) / 48) * 20);
 
-    let tier = 'low';
-    let label = 'LOW RISK';
-    if (riskIndex >= 70) { tier = 'high'; label = 'HIGH RISK'; }
-    else if (riskIndex >= 40) { tier = 'moderate'; label = 'MODERATE RISK'; }
+    const tier = window.riskTierFromIndex(riskIndex);
+    const label = { high: 'HIGH RISK', moderate: 'MODERATE RISK', low: 'LOW RISK' }[tier];
 
     return {
         hasAssessment: true,

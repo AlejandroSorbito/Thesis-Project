@@ -50,11 +50,12 @@ function updateMetricCards(latest, logs) {
     if (riskNum) riskNum.textContent = latest.risk_index;
 
     if (riskBadge) {
-        if (latest.risk_index > 70) {
+        const tier = window.riskTierFromIndex(latest.risk_index);
+        if (tier === 'high') {
             riskBadge.textContent = 'High Risk';
             riskBadge.className = 'status-badge status-overload';
             riskBadge.style.cssText = 'background: #fef2f2; color: #b91c1c; margin-left: auto;';
-        } else if (latest.risk_index >= 50) {
+        } else if (tier === 'moderate') {
             riskBadge.textContent = 'Moderate Risk';
             riskBadge.className = 'status-badge status-pending';
             riskBadge.style.cssText = 'background: #fffbeb; color: #b45309; margin-left: auto;';
@@ -112,10 +113,11 @@ function renderHistoryTable(logs) {
 
         let badgeClass = 'status-active';
         let statusText = 'Low Risk';
-        if (log.risk_index > 70) {
+        const tier = window.riskTierFromIndex(log.risk_index);
+        if (tier === 'high') {
             badgeClass = 'status-overload';
             statusText = 'High Risk';
-        } else if (log.risk_index >= 50) {
+        } else if (tier === 'moderate') {
             badgeClass = 'status-pending';
             statusText = 'Moderate';
         }
@@ -126,7 +128,7 @@ function renderHistoryTable(logs) {
             <td>${log.ee_score} / 54</td>
             <td>${log.dp_score} / 30</td>
             <td>${log.pa_score} / 48</td>
-            <td><strong style="color: ${log.risk_index > 70 ? '#e11d48' : log.risk_index >= 50 ? '#f59e0b' : '#10b981'}">${log.risk_index} / 100</strong></td>
+            <td><strong style="color: ${{ high: '#e11d48', moderate: '#f59e0b', low: '#10b981' }[tier]}">${log.risk_index} / 100</strong></td>
             <td><span class="status-badge ${badgeClass}">${statusText}</span></td>
             <td><button class="btn-outline btn-sm" onclick="window.location.href='teacher_report.html?id=${log.id}'"><i class="fas fa-file-alt"></i> View Report</button></td>
         `;

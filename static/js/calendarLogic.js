@@ -4,6 +4,7 @@
     let selectedDate = new Date();
     let userRole = 'teacher';
     let userId = null;
+    let schoolTeachers = []; // the principal's own teachers, for the audience list
 
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', async () => {
@@ -35,13 +36,14 @@
                     userId = session.user.id;
                     const { data: profile } = await window.supabaseClient
                         .from('profiles')
-                        .select('role')
+                        .select('role, school')
                         .eq('id', userId)
                         .maybeSingle();
 
                     if (profile && profile.role) {
                         userRole = profile.role.toLowerCase();
                         sessionStorage.setItem('kandili_user_role', profile.role);
+                        if (userRole === 'principal') schoolTeachers = await loadSchoolTeachers(profile.school);
                         updateUserRoleBadge(userRole);
                         updateCategoryDropdown();
                         updateAudienceDropdown();
@@ -103,10 +105,29 @@
         { value: 'All Faculty', label: 'All Faculty / School-Wide' },
         { value: 'Grades 1-3 Primary', label: 'Grades 1-3 Primary' },
         { value: 'Grades 4-6 Intermediate', label: 'Grades 4-6 Intermediate' },
-        { value: 'Sarah J. Cruz (TCH-012)', label: 'Sarah J. Cruz (TCH-012)' },
         { value: 'Ancillary Coordinators', label: 'Ancillary Coordinators' },
         { value: 'My Classroom', label: 'My Classroom (Personal Reminder)' }
     ];
+
+    // Teachers at the principal's school, labelled "Name (code)".
+    async function loadSchoolTeachers(school) {
+        if (!school) return [];
+        const { data, error } = await window.supabaseClient
+            .from('profiles')
+            .select('first_name, last_name, teacher_code')
+            .eq('role', 'teacher')
+            .eq('school', school)
+            .order('last_name', { ascending: true });
+        if (error) {
+            console.warn('Could not load teachers for the audience list:', error.message);
+            return [];
+        }
+        return (data || []).map((teacher) => {
+            const name = [teacher.first_name, teacher.last_name].filter(Boolean).join(' ') || 'Unnamed teacher';
+            const label = teacher.teacher_code ? `${name} (${teacher.teacher_code})` : name;
+            return { value: label, label };
+        });
+    }
 
     function updateAudienceDropdown() {
         const audienceSelect = document.getElementById('targetAudience');
@@ -116,13 +137,23 @@
         const options = canTargetSchool ? PRINCIPAL_AUDIENCES : TEACHER_AUDIENCES;
         audienceSelect.innerHTML = '';
         options.forEach(({ value, label }) => audienceSelect.add(new Option(label, value)));
+
+        const teachers = userRole === 'principal' ? schoolTeachers : [];
+        if (teachers.length) {
+            const group = document.createElement('optgroup');
+            group.label = 'A specific teacher';
+            teachers.forEach(({ value, label }) => group.appendChild(new Option(label, value)));
+            audienceSelect.appendChild(group);
+        }
         audienceSelect.value = options[0].value;
 
         const hint = document.getElementById('targetAudienceHint');
         if (hint) {
-            hint.textContent = canTargetSchool
-                ? 'Principals can schedule for the whole school, a grade level, or a specific teacher.'
-                : 'Teachers can schedule events for their own class or for themselves only.';
+            hint.textContent = !canTargetSchool
+                ? 'Teachers can schedule events for their own class or for themselves only.'
+                : teachers.length
+                    ? 'Schedule for the whole school, a grade level, or a specific teacher.'
+                    : 'Schedule for the whole school or a grade level.';
         }
     }
 
