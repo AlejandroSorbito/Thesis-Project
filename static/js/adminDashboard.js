@@ -201,6 +201,10 @@ function generateSecurePassword() {
     return combined.join('');
 }
 
+function escapeAdminHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+}
+
 // FACULTY DIRECTORY & WORKLOAD LOADING
 async function loadFacultyDirectory() {
     try {
@@ -214,8 +218,8 @@ async function loadFacultyDirectory() {
                 department,
                 grade_level,
                 teacher_code,
-                teaching_loads ( minutes_per_week ),
-                ancillary_duties ( hours_per_week )
+                teaching_loads ( * ),
+                ancillary_duties ( * )
             `)
             .or('role.eq.teacher,role.eq.principal');
 
@@ -234,40 +238,45 @@ async function loadFacultyDirectory() {
         let optimalCount = 0;
         let underloadedCount = 0;
 
-        profiles.forEach((profile, index) => {
-            const teachingMins = profile.teaching_loads?.reduce((sum, item) => sum + (item.minutes_per_week || 0), 0) || 0;
-            const teachingHrs = teachingMins / 60;
-            const ancillaryHrs = profile.ancillary_duties?.reduce((sum, item) => sum + parseFloat(item.hours_per_week || 0), 0) || 0;
-            
-            const totalWorkloadHrs = (teachingHrs + ancillaryHrs).toFixed(1);
+        // Same WLU score and levels as every other page (workloadManager.js),
+        // for this school year. Principals' workload is not tracked.
+        const schoolYear = window.currentSchoolYear();
+        const STATUS_BADGES = {
+            OVERLOAD: ['badge-red', 'Overload'],
+            MAXIMIZED: ['badge-orange', 'Maximized'],
+            HIGH: ['badge-orange', 'High'],
+            OPTIMAL: ['badge-green', 'Optimal'],
+            UNDERLOAD: ['badge-sky', 'Underload']
+        };
 
-            let statusBadge = '';
-            if (totalWorkloadHrs > 30) {
-                statusBadge = `<span class="table-badge badge-red">Overload</span>`;
-                overloadedCount++;
-            } else if (totalWorkloadHrs > 28) {
-                statusBadge = `<span class="table-badge badge-orange">Maximized</span>`;
-                maximizedCount++;
-            } else if (totalWorkloadHrs >= 24) {
-                statusBadge = `<span class="table-badge badge-green">Optimal</span>`;
-                optimalCount++;
-            } else {
-                statusBadge = `<span class="table-badge badge-sky">Underload</span>`;
-                underloadedCount++;
+        profiles.forEach((profile) => {
+            const isTeacher = (profile.role || 'teacher') === 'teacher';
+            let workloadText = '<span class="text-muted">Not tracked</span>';
+            let statusBadge = '<span class="text-muted">Not tracked</span>';
+
+            if (isTeacher) {
+                const wlu = window.calculateWLUDetails(window.forSchoolYear(profile, schoolYear));
+                const [badgeClass, label] = STATUS_BADGES[wlu.status] || ['badge-sky', wlu.status];
+                workloadText = `${wlu.totalHours.toFixed(1)} hrs (${wlu.totalJDS} WLU)`;
+                statusBadge = `<span class="table-badge ${badgeClass}">${label}</span>`;
+                if (wlu.status === 'OVERLOAD') overloadedCount++;
+                else if (wlu.status === 'MAXIMIZED' || wlu.status === 'HIGH') maximizedCount++;
+                else if (wlu.status === 'OPTIMAL') optimalCount++;
+                else underloadedCount++;
             }
 
-            const tCode = profile.teacher_code || `TCH2026-${String(index + 1).padStart(3, '0')}`;
-            const fullName = `${profile.last_name || ''}, ${profile.first_name || 'Faculty'}`;
-            const department = profile.department || 'Not Assigned';
+            const tCode = profile.teacher_code || '—';
+            const fullName = escapeAdminHtml(`${profile.last_name || ''}, ${profile.first_name || 'Faculty'}`);
+            const department = escapeAdminHtml(profile.department || 'Not Assigned');
             const roleText = profile.role ? profile.role.toUpperCase() : 'TEACHER';
 
             const row = document.createElement('tr');
             row.innerHTML = `
-                <td class="text-muted">${tCode}</td>
+                <td class="text-muted">${escapeAdminHtml(tCode)}</td>
                 <td class="font-medium name-cell">${fullName}</td>
                 <td>${roleText}</td>
                 <td>${department}</td>
-                <td class="text-blue-dark">${totalWorkloadHrs} hrs</td>
+                <td class="text-blue-dark">${workloadText}</td>
                 <td>${statusBadge}</td>
                 <td class="action-cell">
                     <div class="action-dropdown-wrapper">
@@ -280,19 +289,8 @@ async function loadFacultyDirectory() {
                                 type="button"
                                 onclick="window.location.href='admin_facultydirectory.html?id=${encodeURIComponent(profile.id || '')}'"
                                 data-profile-id="${profile.id || ''}"
-                                data-code="${tCode}"
-                                data-firstname="${profile.first_name || ''}"
-                                data-lastname="${profile.last_name || ''}"
-                                data-email=""
-                                data-dept="${department}"
-                                data-grade="${profile.grade_level || ''}"
-                                data-ancillary=""
                             >
                                 <i class="fas fa-user-edit"></i> Edit Profile
-                            </button>
-                            <div class="dropdown-divider"></div>
-                            <button class="dropdown-item item-danger" type="button" onclick="confirmRemoveTeacher(this, '${tCode}', '${fullName}', '${profile.id}')">
-                                <i class="fas fa-trash-alt"></i> Remove
                             </button>
                         </div>
                     </div>
@@ -411,19 +409,36 @@ async function renderAdminLoadDistributionChart() {
     if (!distCtx) return;
 
     try {
+        const schoolYear = window.currentSchoolYear();
         const [teachingRes, ancillaryRes] = await Promise.all([
-            window.supabaseClient.from('teaching_loads').select('minutes_per_week'),
-            window.supabaseClient.from('ancillary_duties').select('hours_per_week')
+            window.supabaseClient.from('teaching_loads').select('minutes_per_week').eq('school_year', schoolYear),
+            window.supabaseClient.from('ancillary_duties').select('hours_per_week').eq('school_year', schoolYear)
         ]);
+        if (teachingRes.error || ancillaryRes.error) throw teachingRes.error || ancillaryRes.error;
 
         const totalTeachingMins = teachingRes.data?.reduce((sum, i) => sum + (i.minutes_per_week || 0), 0) || 0;
         const totalTeachingHrs = totalTeachingMins / 60;
         const totalAncillaryHrs = ancillaryRes.data?.reduce((sum, i) => sum + parseFloat(i.hours_per_week || 0), 0) || 0;
+        const calculatedTotal = totalTeachingHrs + totalAncillaryHrs;
 
-        const calculatedTotal = totalTeachingHrs + totalAncillaryHrs || 1;
-        const teachingPercent = Math.round((totalTeachingHrs / calculatedTotal) * 100) || 65;
-        const ancillaryPercent = Math.round((totalAncillaryHrs / calculatedTotal) * 100) || 25;
-        const advisingPercent = Math.max(0, 100 - teachingPercent - ancillaryPercent);
+        if (calculatedTotal === 0) {
+            Chart.getChart(distCtx)?.destroy();
+            distCtx.style.display = 'none';
+            let empty = distCtx.parentElement.querySelector('.chart-empty-note');
+            if (!empty) {
+                empty = document.createElement('p');
+                empty.className = 'chart-empty-note';
+                empty.style.cssText = 'margin: 0; padding: 3rem 1rem; text-align: center; color: #94a3b8; font-size: 0.9rem;';
+                distCtx.parentElement.appendChild(empty);
+            }
+            empty.textContent = `No workload recorded for SY ${schoolYear} yet.`;
+            return;
+        }
+        distCtx.style.display = '';
+        distCtx.parentElement.querySelector('.chart-empty-note')?.remove();
+
+        const teachingPercent = Math.round((totalTeachingHrs / calculatedTotal) * 100);
+        const ancillaryPercent = 100 - teachingPercent;
 
         // Chart.js throws if a canvas is reused without destroying the old chart
         const existingChart = Chart.getChart(distCtx);
@@ -434,10 +449,10 @@ async function renderAdminLoadDistributionChart() {
         adminDistChartInstance = new Chart(distCtx.getContext('2d'), {
             type: 'doughnut',
             data: {
-                labels: ['Teaching Hours', 'Ancillary Duties', 'Advisory / Prep Load'],
+                labels: ['Teaching Hours', 'Ancillary Duties'],
                 datasets: [{
-                    data: [teachingPercent, ancillaryPercent, advisingPercent],
-                    backgroundColor: ['#0038A8', '#facc15', '#94a3b8'],
+                    data: [teachingPercent, ancillaryPercent],
+                    backgroundColor: ['#0038A8', '#facc15'],
                     borderWidth: 0,
                     hoverOffset: 4
                 }]
@@ -606,14 +621,3 @@ document.addEventListener('click', (e) => {
         currentWrapper.classList.toggle('active');
     }
 });
-
-// Remove Teacher Handler
-function confirmRemoveTeacher(btn, teacherCode, teacherName, profileId) {
-    if (confirm(`Are you sure you want to remove ${teacherName} (${teacherCode}) from the directory?`)) {
-        const row = btn.closest('tr');
-        if (row) {
-            row.remove();
-        }
-        alert(`${teacherName} has been removed successfully.`);
-    }
-}

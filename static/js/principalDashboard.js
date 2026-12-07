@@ -168,7 +168,7 @@ async function loadPrincipalDashboardData() {
                 totalRiskScoreSum += burnout.riskIndex;
             }
 
-            const tCode = teacher.teacher_code || `TCH2026-${String(index + 1).padStart(3, '0')}`;
+            const tCode = teacher.teacher_code || '—';
 
             return {
                 ...teacher,
@@ -707,18 +707,21 @@ function renderPrincipalFacultyTable(teachers) {
             tableBody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding: 1.5rem;">No registered faculty profiles found.</td></tr>`;
         } else {
             teachers.forEach(teacher => {
-                let statusBadge = `<span class="status-pending">OPTIMAL</span>`;
-                if (teacher.status === 'OVERLOAD' || teacher.status === 'OVERLOADED') {
-                    statusBadge = `<span class="status-overload">OVERLOADED</span>`;
-                } else if (teacher.status === 'MAXIMIZED' || teacher.status === 'HIGH') {
-                    statusBadge = `<span class="status-active">MAXIMIZED</span>`;
-                }
+                // One badge per WLU level from calculateWLUDetails().
+                const badge = {
+                    OVERLOAD: ['overload', 'Overloaded'],
+                    MAXIMIZED: ['high', 'Maximized'],
+                    HIGH: ['high', 'High'],
+                    OPTIMAL: ['optimal', 'Optimal'],
+                    UNDERLOAD: ['underload', 'Underload']
+                }[teacher.status] || ['neutral', teacher.status || 'Unknown'];
+                const statusBadge = `<span class="wl-badge wl-badge--${badge[0]}">${escapeDashboardHtml(badge[1])}</span>`;
 
                 const row = document.createElement('tr');
                 row.innerHTML = `
-                    <td>${teacher.teacherCode}</td>
-                    <td><span class="admin-teacher-name">${teacher.fullName}</span></td>
-                    <td>${teacher.department || 'General'}</td>
+                    <td>${escapeDashboardHtml(teacher.teacherCode)}</td>
+                    <td><span class="admin-teacher-name">${escapeDashboardHtml(teacher.fullName)}</span></td>
+                    <td>${escapeDashboardHtml(teacher.department || 'General')}</td>
                     <td><span class="admin-load-value">${teacher.totalJDS} WLU (${teacher.totalLoadHrs}h)</span></td>
                     <td>${statusBadge}</td>
                     <td><button class="action-btn action-btn--simulate" onclick="viewTeacherDetail('${teacher.id}')">Review eSF7</button></td>

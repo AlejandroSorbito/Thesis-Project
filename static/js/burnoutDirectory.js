@@ -37,7 +37,7 @@ async function loadBurnoutDirectory() {
         }
 
         teachers.forEach((teacher, index) => {
-            const tCode = teacher.teacher_code || `TCH2026-${String(index + 1).padStart(3, '0')}`;
+            const tCode = teacher.teacher_code || '—';
             const burnout = window.classifyBurnoutStatus(teacher);
 
             const eeText = burnout.hasAssessment && burnout.ee != null ? `${burnout.ee} / 54` : '—';
@@ -65,7 +65,7 @@ async function loadBurnoutDirectory() {
                 <td><span class="score-val">${paText}</span></td>
                 <td>${tierBadge}</td>
                 <td class="text-right" style="text-align: right;">
-                    <a href="burnout_report.html?id=${encodeURIComponent(teacher.id)}&code=${encodeURIComponent(tCode)}" class="btn-view-diagnostic" style="padding:0.4rem 0.8rem; background:#f1f5f9; color:#0f172a; border-radius:6px; text-decoration:none; font-size:0.82rem; font-weight:600;">
+                    <a href="burnout_report.html?id=${encodeURIComponent(teacher.id)}&code=${encodeURIComponent(teacher.teacher_code || "")}" class="btn-view-diagnostic" style="padding:0.4rem 0.8rem; background:#f1f5f9; color:#0f172a; border-radius:6px; text-decoration:none; font-size:0.82rem; font-weight:600;">
                         <i class="fas fa-microscope"></i> View Diagnostic
                     </a>
                 </td>
