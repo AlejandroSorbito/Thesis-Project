@@ -488,6 +488,9 @@ window.openClassProgramReview = function (draft, { fileName, quality, currentDut
     const scheduleBody = byId('reviewScheduleRows');
     const dutiesBody = byId('reviewDutyRows');
     const saveBtn = byId('reviewSaveBtn');
+    const saveReason = byId('reviewSaveReason');
+    let blocker = null;
+    saveBtn.disabled = false;
 
     byId('reviewFileName').textContent = fileName;
 
@@ -636,7 +639,29 @@ window.openClassProgramReview = function (draft, { fileName, quality, currentDut
         dutyStatus.textContent = status;
         dutyStatus.classList.toggle('is-problem', Boolean(problem));
 
-        saveBtn.disabled = !schoolYear || Boolean(problem) || (!loads.length && !duties.length);
+        // The upload button stays clickable; while something is missing it says
+        // what, beside the button, and clicking it jumps to that spot.
+        if (!schoolYear) {
+            blocker = { message: 'Enter the school year (e.g. 2026-2027).', target: byId('reviewSchoolYear') };
+        } else if (problem) {
+            blocker = { message: problem, target: dutyChoice() === 'yes' ? dutyEditor : modal.querySelector('.review-duty-choice') };
+        } else if (!loads.length && !duties.length) {
+            blocker = { message: 'Add your timetable before uploading.', target: scheduleBody };
+        } else {
+            blocker = null;
+        }
+        saveReason.textContent = blocker ? blocker.message : '';
+        saveBtn.classList.toggle('is-blocked', Boolean(blocker));
+        saveBtn.setAttribute('aria-disabled', blocker ? 'true' : 'false');
+    }
+
+    function showBlocker() {
+        const target = blocker.target;
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        target.classList.add('review-attention');
+        setTimeout(() => target.classList.remove('review-attention'), 1600);
+        const focusable = target.matches('input') ? target : target.querySelector('input');
+        focusable?.focus({ preventScroll: true });
     }
 
     function onChoiceChange() {
@@ -683,6 +708,11 @@ window.openClassProgramReview = function (draft, { fileName, quality, currentDut
         function onCancel() { finish(null); }
 
         function onSave() {
+            refresh();
+            if (blocker) {
+                showBlocker();
+                return;
+            }
             const schedule = readSchedule();
             const section = byId('reviewSection').value.trim();
             const male = parseInt(byId('reviewMale').value, 10);

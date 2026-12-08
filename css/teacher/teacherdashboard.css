@@ -354,6 +354,11 @@
 .review-duty-status { margin: 0.25rem 0 0; font-size: 0.82rem; color: var(--text-muted); }
 .review-duty-status.is-problem { color: #b45309; font-weight: 600; }
 #reviewSaveBtn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+#reviewSaveBtn.is-blocked { opacity: 0.6; }
+.review-actions { align-items: center; flex-wrap: wrap; }
+.review-save-reason { margin: 0 auto 0 0; color: #b45309; font-size: 0.85rem; font-weight: 600; }
+.review-save-reason:empty { display: none; }
+.review-attention { outline: 3px solid #f59e0b; outline-offset: 4px; border-radius: 8px; transition: outline-color 0.3s ease; }
 
 /* Modal Custom Elements */
 .modal-container--sm { max-width: 600px; }

@@ -1368,7 +1368,6 @@ async function printWorkloadReport(userId, { teachingLoads, ancillaryDuties, sch
             totalJDS: 0,
             status: 'Not available'
         };
-    const fullName = [profile.first_name, profile.middle_name, profile.last_name].filter(Boolean).join(' ') || 'Not available';
     const school = profile.school || profile.assigned_institution || 'Not set';
     const riskLevel = assessment
         ? { high: 'High', moderate: 'Moderate', low: 'Low' }[window.riskTierFromIndex(assessment.risk_index)]
@@ -1381,13 +1380,12 @@ async function printWorkloadReport(userId, { teachingLoads, ancillaryDuties, sch
     setText('printSchoolName', school);
     setText('printAcademicPeriod', `SY ${schoolYear} | ${document.getElementById('activeAcademicPeriod')?.textContent.split('|')[1]?.trim() || 'Trimester 1'}`);
     setText('printGeneratedDate', new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }));
-    setText('printTeacherName', fullName);
+    setText('printTeacherCode', profile.teacher_code || 'Not assigned');
     setText('printTeacherRole', profile.role || 'Teacher');
     setText('printPlantillaNumber', profile.plantilla_item_no);
-    setText('printEmployeeId', profile.deped_employee_id || profile.teacher_code);
+    setText('printEmployeeId', profile.deped_employee_id);
     setText('printGradeLevel', profile.grade_level || profile.department);
     setText('printTeacherSchool', school);
-    setText('printPreparedBy', fullName);
     setText('printTeachingHours', workload.teachingHours.toFixed(1));
     setText('printAncillaryHours', workload.ancillaryHours.toFixed(1));
     setText('printAssignmentHours', workload.assignmentHours.toFixed(1));

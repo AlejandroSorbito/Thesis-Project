@@ -172,13 +172,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         };
 
         // Populate Profile, Workload, & Metadata Fields
+        // The report identifies the teacher by code only; no name is shown.
         const teacherCode = profile?.teacher_code || '—';
-        const firstName = profile?.first_name || '';
-        const lastName = profile?.last_name || '';
-        const fullName = [firstName, lastName].filter(Boolean).join(' ').trim()
-            || session.user.user_metadata?.full_name
-            || session.user.email
-            || '—';
+        const escapeReport = (value) => String(value ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+        const subjectLabel = teacherCode !== '—' ? `Teacher <strong>${escapeReport(teacherCode)}</strong>` : 'This teacher';
 
         const role = profile?.role ? (profile.role.charAt(0).toUpperCase() + profile.role.slice(1)) : 'Teacher';
         const advisoryClass = profile?.advisory_class || resolvedClassProgram?.section || '';
@@ -199,8 +196,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         setTxt('gridTeacherCode', teacherCode);
         setTxt('reportId', reportId);
         setTxt('reportGeneratedDate', generatedDate);
-        setTxt('facultyName', fullName);
-        setTxt('signaturePreparedBy', fullName);
         setTxt('facultyPosition', positionTitle);
         setTxt('assignedSection', assignedSection);
         setTxt('facultySchool', schoolName);
@@ -347,7 +342,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 summaryHeading.textContent = `Overall Burnout Risk: ${tierInfo.label}`;
             }
             if (summaryText) {
-                summaryText.innerHTML = `Faculty member <strong>${fullName} (${teacherCode})</strong> recorded an overall burnout classification of <strong>${tierInfo.label}</strong> (Risk Index: <strong>${riskIndex}/100</strong>) on <strong>${assessmentDateStr}</strong>, with Personal Accomplishment at <strong>${pa}/48</strong>. Calculated weekly workload: <strong>${workloadHoursLabel} (${wluLabel})</strong> (Teaching: ${teachingHours.toFixed(1)}h, Ancillary: ${ancillaryHours.toFixed(1)}h).`;
+                summaryText.innerHTML = `${subjectLabel} recorded an overall burnout classification of <strong>${tierInfo.label}</strong> (Risk Index: <strong>${riskIndex}/100</strong>) on <strong>${assessmentDateStr}</strong>, with Personal Accomplishment at <strong>${pa}/48</strong>. Calculated weekly workload: <strong>${workloadHoursLabel} (${wluLabel})</strong> (Teaching: ${teachingHours.toFixed(1)}h, Ancillary: ${ancillaryHours.toFixed(1)}h).`;
             }
 
             // Formula Breakdown Notes
@@ -388,7 +383,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             const summaryText = document.getElementById('summaryText');
             if (summaryHeading) summaryHeading.textContent = 'Overall Burnout Risk: UNASSESSED';
             if (summaryText) {
-                summaryText.innerHTML = `Unassessed — no burnout assessment on file for <strong>${fullName} (${teacherCode})</strong>. Complete the MBI-ES assessment to generate diagnostic risk metrics. Current calculated workload: <strong>${workloadHoursLabel} (${wluLabel})</strong>.`;
+                summaryText.innerHTML = `Unassessed — no burnout assessment on file for ${teacherCode !== '—' ? `teacher <strong>${escapeReport(teacherCode)}</strong>` : 'this teacher'}. Complete the MBI-ES assessment to generate diagnostic risk metrics. Current calculated workload: <strong>${workloadHoursLabel} (${wluLabel})</strong>.`;
             }
 
             setTxt('formulaEEText', '—');
