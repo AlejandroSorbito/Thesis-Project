@@ -237,7 +237,7 @@ async function loadSchoolData(schoolKey) {
                     const grade = t.advisory_class || t.grade_level || t.department || 'Unassigned';
                     const isPrimary = /Grade\s*[1-3]/i.test(grade);
                     return {
-                        code: t.teacher_code || `TCH-${String(idx + 1).padStart(3, '0')}`,
+                        code: t.teacher_code || '—',
                         name: [t.first_name, t.last_name].filter(Boolean).join(' ').trim() || 'Faculty Member',
                         grade,
                         model: isPrimary ? 'Self-Contained' : 'Departmentalized'
@@ -293,7 +293,7 @@ async function loadAllSchoolsConsolidated() {
                     const grade = t.advisory_class || t.grade_level || t.department || 'Unassigned';
                     const isPrimary = /Grade\s*[1-3]/i.test(grade);
                     return {
-                        code: t.teacher_code || `TCH-${String(idx + 1).padStart(3, '0')}`,
+                        code: t.teacher_code || '—',
                         name: [t.first_name, t.last_name].filter(Boolean).join(' ').trim() || 'Faculty Member',
                         grade,
                         model: isPrimary ? 'Self-Contained' : 'Departmentalized'

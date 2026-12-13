@@ -72,7 +72,7 @@ async function loadFacultyDirectory() {
             const firstName = teacher.first_name || '';
             const lastName = teacher.last_name || '';
             const fullName = `${firstName} ${lastName}`.trim() || 'Faculty Teacher';
-            const teacherCode = teacher.teacher_code || `TCH-${String(index + 1).padStart(3, '0')}`;
+            const teacherCode = teacher.teacher_code || 'No code yet';
             const grade = teacher.grade_level || 'Grade 2';
             const advisory = teacher.advisory_class || 'Self-Contained';
             const dept = teacher.department || 'General Education';

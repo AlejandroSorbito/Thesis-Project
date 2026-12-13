@@ -22,7 +22,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Setup Drawer Open/Close via body listener
     setupDrawerToggle();
 
-    // Auto-generate teacher code when drawer opens
+    // Principal accounts have no grade level
     setupTeacherCodeGeneration();
 
     // Setup Password Generate button
@@ -69,8 +69,6 @@ function setupDrawerToggle() {
     openTeacherButtons.forEach(button => {
         button.addEventListener('click', () => {
             teacherDrawer.classList.add('active');
-            // Auto-generate teacher code when opening
-            generateTeacherCode();
         });
     });
 
@@ -93,13 +91,9 @@ function setupDrawerToggle() {
     });
 }
 
-// TEACHER CODE AUTO-GENERATION
+// Teacher codes (TCH-0001, ...) are assigned by the database when the profile
+// is created (supabase/teacher_codes.sql), so the form has no code field.
 function setupTeacherCodeGeneration() {
-    const generateCodeBtn = document.getElementById('generateTeacherCodeBtn');
-    if (generateCodeBtn) {
-        generateCodeBtn.addEventListener('click', generateTeacherCode);
-    }
-
     const roleSelect = document.getElementById('userRoleSelect');
     if (roleSelect) {
         roleSelect.addEventListener('change', () => {
@@ -111,48 +105,7 @@ function setupTeacherCodeGeneration() {
                     gradeSelect.value = '';
                 }
             }
-            generateTeacherCode();
         });
-    }
-}
-
-async function generateTeacherCode() {
-    const teacherCodeInput = document.getElementById('teacherCode');
-    if (!teacherCodeInput) return;
-
-    const roleSelect = document.getElementById('userRoleSelect');
-    const selectedRole = roleSelect ? roleSelect.value : 'teacher';
-
-    const currentYear = new Date().getFullYear();
-    const prefix = selectedRole === 'principal' ? `PRN${currentYear}-` : `TCH${currentYear}-`;
-
-    try {
-        const { data: existingCodes, error } = await window.supabaseClient
-            .from('profiles')
-            .select('teacher_code')
-            .not('teacher_code', 'is', null);
-
-        const usedCodes = new Set();
-        if (!error && existingCodes) {
-            existingCodes.forEach(item => {
-                if (item.teacher_code) {
-                    usedCodes.add(item.teacher_code.trim());
-                }
-            });
-        }
-
-        let code;
-        let attempts = 0;
-        do {
-            const suffix = String(Math.floor(Math.random() * 1000)).padStart(3, '0');
-            code = `${prefix}${suffix}`;
-            attempts += 1;
-        } while (usedCodes.has(code) && attempts < 20);
-
-        teacherCodeInput.value = code;
-    } catch (err) {
-        console.error("Failed to generate code:", err);
-        teacherCodeInput.value = `${prefix}${String(Math.floor(Math.random() * 1000)).padStart(3, '0')}`;
     }
 }
 
@@ -167,8 +120,6 @@ function setupPasswordGenerator() {
         if (passwordInput) {
             passwordInput.value = password;
         }
-
-        await generateTeacherCode();
     });
 }
 
@@ -494,7 +445,6 @@ function setupAddTeacherForm() {
         const rawGradeLevel = document.getElementById('teacherGradeLevel')?.value;
         const gradeLevel = selectedRole === 'principal' ? (rawGradeLevel || 'N/A - Principal') : rawGradeLevel;
         const password = document.getElementById('teacherPassword')?.value.trim();
-        const teacherCode = document.getElementById('teacherCode')?.value.trim();
 
         if (!firstName || !lastName || !email || !school || (!gradeLevel && selectedRole !== 'principal') || !password) {
             alert("Please fill in all required fields marked with *.");
@@ -537,7 +487,6 @@ function setupAddTeacherForm() {
                         role: selectedRole,
                         school: school,
                         grade_level: gradeLevel,
-                        teacher_code: teacherCode,
                         department: departmentStr
                     }
                 }
@@ -562,7 +511,6 @@ function setupAddTeacherForm() {
                     .from('profiles')
                     .update({ 
                         role: selectedRole,
-                        teacher_code: teacherCode,
                         school: school,
                         grade_level: gradeLevel,
                         first_name: firstName,
@@ -577,7 +525,7 @@ function setupAddTeacherForm() {
             }
 
             window.logActivity?.('account.create', `${roleLabel}: ${firstName} ${lastName} (${school})`);
-            alert(`${roleLabel} account created successfully!\n\nRole: ${roleLabel}\nName: ${firstName} ${lastName}\nEmail: ${email}\nSchool: ${school}\nAssignment: ${departmentStr}\nUser Code: ${teacherCode}\nPassword: ${password}`);
+            alert(`${roleLabel} account created successfully!\n\nRole: ${roleLabel}\nName: ${firstName} ${lastName}\nEmail: ${email}\nSchool: ${school}\nAssignment: ${departmentStr}${selectedRole === 'teacher' ? '\nTeacher code: assigned automatically' : ''}\nPassword: ${password}`);
 
             document.getElementById('teacherFirstName').value = '';
             document.getElementById('teacherLastName').value = '';
