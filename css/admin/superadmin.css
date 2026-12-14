@@ -540,3 +540,24 @@
     position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
     overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
 }
+
+/* Schools table: search and scrolling for long lists */
+.school-search-row { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+.school-search-row .admin-search-input { flex: 1 1 320px; max-width: 520px; }
+.school-search-count { font-size: 0.8rem; color: #64748b; font-weight: 600; }
+.school-table-scroll { max-height: 420px; overflow-y: auto; }
+.school-table-scroll thead th { position: sticky; top: 0; background: #f8fafc; z-index: 1; }
+.school-node-actions { white-space: nowrap; }
+.school-node-view {
+    margin-right: 0.35rem;
+    padding: 0.4rem 0.7rem;
+    border: 1px solid #bfdbfe;
+    border-radius: 7px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+.school-node-view:hover { background: #dbeafe; }

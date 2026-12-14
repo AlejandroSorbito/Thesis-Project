@@ -150,7 +150,7 @@ function renderAdminSchoolNodes() {
         schools.forEach(school => {
             const option = document.createElement('option');
             option.value = school.short_code;
-            option.textContent = `${school.short_code} — ${school.school_name}`;
+            option.textContent = `${school.school_name} (${school.school_id})`;
             schoolFilter.appendChild(option);
         });
 
@@ -193,7 +193,23 @@ function renderAdminSchoolNodes() {
             row.appendChild(cell);
         });
 
+        row.dataset.search = `${school.school_name} ${school.school_id} ${school.short_code} ${school.district} ${school.division}`.toLowerCase();
         const actionCell = document.createElement('td');
+        actionCell.className = 'school-node-actions';
+        const viewButton = document.createElement('button');
+        viewButton.type = 'button';
+        viewButton.className = 'school-node-view';
+        viewButton.textContent = 'View';
+        viewButton.setAttribute('aria-label', `View ${school.school_name}`);
+        viewButton.addEventListener('click', () => {
+            const filter = document.getElementById('adminSchoolFilter');
+            if (filter) {
+                filter.value = school.short_code;
+                filter.dispatchEvent(new Event('change'));
+            }
+            document.getElementById('demographicsSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+        actionCell.appendChild(viewButton);
         const removeButton = document.createElement('button');
         removeButton.type = 'button';
         removeButton.className = 'school-node-delete';
@@ -358,4 +374,23 @@ document.addEventListener('DOMContentLoaded', () => {
     form?.addEventListener('submit', saveNewSchool);
 
     refreshSchoolRegistry();
+});
+
+// Search box above the schools table: hides rows that do not match.
+document.addEventListener('DOMContentLoaded', () => {
+    const search = document.getElementById('adminSchoolSearch');
+    if (!search) return;
+    const apply = () => {
+        const query = search.value.trim().toLowerCase();
+        let shown = 0;
+        document.querySelectorAll('#adminSchoolsTableBody tr[data-search]').forEach((row) => {
+            const match = !query || row.dataset.search.includes(query);
+            row.hidden = !match;
+            if (match) shown += 1;
+        });
+        const count = document.getElementById('adminSchoolSearchCount');
+        if (count) count.textContent = query ? `${shown} matching` : '';
+    };
+    search.addEventListener('input', apply);
+    window.addEventListener('kandili:schools-updated', apply);
 });

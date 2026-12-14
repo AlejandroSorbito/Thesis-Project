@@ -122,7 +122,13 @@
                         </select>
                     </div>
 
-                    <div class="table-container">
+                    <div class="school-search-row">
+                        <label class="sr-only" for="adminSchoolSearch">Search schools</label>
+                        <input type="search" id="adminSchoolSearch" class="admin-search-input" placeholder="Search by school name, School ID, municipality or division...">
+                        <span class="school-search-count" id="adminSchoolSearchCount" aria-live="polite"></span>
+                    </div>
+
+                    <div class="table-container school-table-scroll">
                         <table class="admin-table">
                             <thead>
                                 <tr>

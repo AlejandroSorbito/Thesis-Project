@@ -14,11 +14,24 @@ async function renderRegisteredSchoolOptions() {
     placeholder.textContent = 'Select School...';
     schoolSelect.replaceChildren(placeholder);
 
+    // Grouped by district / municipality so a long list stays easy to scan.
+    const groups = new Map();
     schools.forEach(school => {
-        const option = document.createElement('option');
-        option.value = school.school_name;
-        option.textContent = `${school.school_name} (${school.short_code})`;
-        schoolSelect.appendChild(option);
+        const division = String(school.division || '').replace(/^Division of /i, '');
+        const label = [school.district, division].filter(Boolean).join(' · ') || 'Other schools';
+        if (!groups.has(label)) groups.set(label, []);
+        groups.get(label).push(school);
+    });
+    [...groups.keys()].sort((a, b) => a.localeCompare(b)).forEach(label => {
+        const group = document.createElement('optgroup');
+        group.label = label;
+        groups.get(label).forEach(school => {
+            const option = document.createElement('option');
+            option.value = school.school_name;
+            option.textContent = `${school.school_name} (School ID ${school.school_id})`;
+            group.appendChild(option);
+        });
+        schoolSelect.appendChild(group);
     });
     schoolSelect.value = schools.some(school => school.school_name === previous) ? previous : '';
 }

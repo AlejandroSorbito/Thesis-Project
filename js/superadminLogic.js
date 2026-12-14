@@ -318,7 +318,7 @@ function initSectionManager() {
         getSchool: () => {
             if (viewingAllSchools) return null;
             const school = schoolData[currentSelectedSchool];
-            return school ? { schoolId: school.schoolId, label: school.code } : null;
+            return school ? { schoolId: school.schoolId, label: school.schoolName || school.code } : null;
         },
         onChange: (sections, error) => {
             if (viewingAllSchools) return;
