@@ -73,9 +73,10 @@ async function loadFacultyDirectory() {
             const lastName = teacher.last_name || '';
             const fullName = `${firstName} ${lastName}`.trim() || 'Faculty Teacher';
             const teacherCode = teacher.teacher_code || 'No code yet';
-            const grade = teacher.grade_level || 'Grade 2';
-            const advisory = teacher.advisory_class || 'Self-Contained';
-            const dept = teacher.department || 'General Education';
+            const grade = teacher.grade_level || 'Grade not set';
+            const advisory = teacher.advisory_class || '';
+            const dept = teacher.department || 'Department not set';
+            const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 
             // Generate clean initials for avatar
             const firstInitial = firstName ? firstName[0].toUpperCase() : 'T';
@@ -85,7 +86,7 @@ async function loadFacultyDirectory() {
 
             // Card search tags
             const tags = `${grade} ${advisory} ${dept} ${teacherCode}`.trim();
-            const roleText = teacher.advisory_class ? `Adviser: ${teacher.advisory_class}` : `${dept} Teacher`;
+            const roleText = teacher.advisory_class ? `Adviser: ${teacher.advisory_class}` : (teacher.department ? `${teacher.department} Teacher` : 'Teacher');
 
             const card = document.createElement('div');
             card.className = 'faculty-card';
@@ -99,11 +100,11 @@ async function loadFacultyDirectory() {
                     <span class="status-indicator online" title="Status: Active"></span>
                 </div>
                 <div class="faculty-info">
-                    <div class="faculty-name">${fullName}</div>
-                    <div class="faculty-role"><i class="fas fa-chalkboard-user"></i> ${roleText}</div>
-                    <div class="faculty-meta"><i class="fas fa-id-badge"></i> ${teacherCode} &bull; ${grade} &bull; ${dept}</div>
+                    <div class="faculty-name">${esc(fullName)}</div>
+                    <div class="faculty-role"><i class="fas fa-chalkboard-user"></i> ${esc(roleText)}</div>
+                    <div class="faculty-meta"><i class="fas fa-id-badge"></i> ${esc(teacherCode)} &bull; ${esc(grade)} &bull; ${esc(dept)}</div>
                 </div>
-                <button class="faculty-action btn-view-program" type="button" onclick="window.location.href='../teacher/classprogram.html?teacherId=${teacher.id}'">
+                <button class="faculty-action btn-view-program" type="button" onclick="window.location.href='../teacher/classprogram.html?teacherId=${encodeURIComponent(teacher.id)}'">
                     <span>View Class Program</span>
                     <i class="fas fa-arrow-right"></i>
                 </button>

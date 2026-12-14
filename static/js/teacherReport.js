@@ -182,8 +182,17 @@ document.addEventListener('DOMContentLoaded', async () => {
         const positionTitle = advisoryClass ? `${role} / Class Adviser` : role;
         const assignedSection = advisoryClass || (profile?.department ? `${profile.department} Department` : '—');
         const schoolName = profile?.school || profile?.assigned_institution || '—';
-        const assessmentCycle = burnout.hasAssessment ? 'Trimester 1 (SY 2026–2027)' : '—';
-        const reportId = teacherCode !== '—' ? `RPT-${teacherCode}-T1` : '—';
+        // The cycle is named after the assessment itself (date and school year).
+        const assessedOn = latestAssessment?.created_at ? new Date(latestAssessment.created_at) : null;
+        const schoolYearOf = (date) => {
+            const start = date.getMonth() >= 5 ? date.getFullYear() : date.getFullYear() - 1;
+            return `${start}-${start + 1}`;
+        };
+        const assessmentCycle = burnout.hasAssessment && assessedOn
+            ? `SY ${schoolYearOf(assessedOn)} · assessed ${assessedOn.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`
+            : '—';
+        const stamp = (assessedOn || new Date()).toISOString().slice(0, 10).replace(/-/g, '');
+        const reportId = teacherCode !== '—' ? `RPT-${teacherCode}-${stamp}` : '—';
         const generatedDate = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
         const assessmentDateStr = latestAssessment?.created_at
             ? new Date(latestAssessment.created_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
