@@ -74,6 +74,7 @@ async function loadPrincipalDashboardData() {
                 overloadedCount: 0
             });
             renderBurnoutSummaryCards([]);
+            renderInstitutionalSummary([], errorMessage);
 
             const tableBody = document.querySelector('#facultyTableBody');
             if (tableBody) {
@@ -108,6 +109,8 @@ async function loadPrincipalDashboardData() {
                 role,
                 teacher_code,
                 school,
+                grade_level,
+                advisory_class,
                 class_program,
                 teaching_loads ( minutes_per_week, school_year ),
                 ancillary_duties ( * ),
@@ -201,6 +204,7 @@ async function loadPrincipalDashboardData() {
 
         // Burnout assessment summary cards
         renderBurnoutSummaryCards(processedTeachers);
+        renderInstitutionalSummary(processedTeachers);
 
         // Render Table & Charts
         renderPrincipalFacultyTable(processedTeachers);
@@ -290,6 +294,102 @@ function renderBurnoutSummaryCards(teachers) {
     if (unassessedEl) unassessedEl.innerText = unassessedCount;
 }
 
+// Schoolwide Institutional Health Summary: average WLU overall and by teaching
+// model (Grades 1-3 self-contained, Grades 4-6 departmentalized), and the
+// average Risk Index. Teachers with no workload this school year are left out
+// of the load averages and counted in the footnote instead.
+function renderInstitutionalSummary(teachers, problem) {
+    const setText = (id, text) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = text;
+    };
+    const setLevel = (id, level) => {
+        const box = document.getElementById(id)?.closest('.health-box');
+        if (!box) return;
+        if (level) box.dataset.level = level;
+        else delete box.dataset.level;
+    };
+    const setValue = (id, main, unit) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = main;
+        if (unit) {
+            const small = document.createElement('small');
+            small.textContent = unit;
+            el.appendChild(small);
+        }
+    };
+    const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+    const badge = document.getElementById('healthBadge');
+    const setBadge = (kind, icon, text) => {
+        if (!badge) return;
+        badge.className = `health-badge health-badge--${kind}`;
+        badge.innerHTML = `<i class="fas ${icon}"></i> `;
+        badge.appendChild(document.createTextNode(text));
+    };
+
+    setText('healthSchoolYear', typeof window.currentSchoolYear === 'function' ? window.currentSchoolYear() : '—');
+
+    if (problem) {
+        ['healthAvgLoad', 'healthPrimaryLoad', 'healthIntermediateLoad', 'healthBurnoutAvg'].forEach((id) => { setValue(id, '—'); setLevel(id, null); });
+        ['healthAvgLoadNote', 'healthPrimaryNote', 'healthIntermediateNote', 'healthBurnoutNote'].forEach((id) => setText(id, problem));
+        setText('healthFootnote', '');
+        setBadge('muted', 'fa-circle-info', 'No data');
+        return;
+    }
+
+    const withLoad = teachers.filter((t) => (t.totalJDS || 0) > 0);
+    const average = (list, key) => list.reduce((sum, t) => sum + (Number(t[key]) || 0), 0) / list.length;
+
+    const describeGroup = (valueId, noteId, group, emptyText) => {
+        if (!group.length) {
+            setValue(valueId, '—');
+            setLevel(valueId, null);
+            setText(noteId, emptyText);
+            return;
+        }
+        const avgWlu = average(group, 'totalJDS');
+        const avgHours = average(group, 'totalLoadHrs');
+        const level = window.workloadLevel(avgWlu);
+        setValue(valueId, avgWlu.toFixed(1), 'WLU');
+        setLevel(valueId, level.key);
+        setText(noteId, `${level.label} · ${avgHours.toFixed(1)} hrs/week on average · ${plural(group.length, 'teacher')}`);
+    };
+
+    describeGroup('healthAvgLoad', 'healthAvgLoadNote', withLoad,
+        teachers.length ? 'No workload records for this school year yet' : 'No teachers registered at your school yet');
+
+    const primary = withLoad.filter((t) => { const g = window.teacherGradeNumber(t); return g !== null && g <= 3; });
+    const intermediate = withLoad.filter((t) => { const g = window.teacherGradeNumber(t); return g !== null && g >= 4; });
+    describeGroup('healthPrimaryLoad', 'healthPrimaryNote', primary, 'No Grades 1–3 teacher with workload records');
+    describeGroup('healthIntermediateLoad', 'healthIntermediateNote', intermediate, 'No Grades 4–6 teacher with workload records');
+
+    const assessed = teachers.filter((t) => t.hasAssessment && Number.isFinite(Number(t.riskIndex)));
+    if (assessed.length) {
+        const avgRisk = average(assessed, 'riskIndex');
+        const tier = window.riskTierFromIndex(avgRisk);
+        const tierLabel = { low: 'Low risk', moderate: 'Moderate risk', high: 'High risk' }[tier];
+        setValue('healthBurnoutAvg', avgRisk.toFixed(1), '/ 100');
+        setLevel('healthBurnoutAvg', tier === 'high' ? 'critical' : tier);
+        setText('healthBurnoutNote', `${tierLabel} · ${assessed.length} of ${plural(teachers.length, 'teacher')} assessed`);
+    } else {
+        setValue('healthBurnoutAvg', '—');
+        setLevel('healthBurnoutAvg', null);
+        setText('healthBurnoutNote', teachers.length ? 'No burnout assessments yet' : 'No teachers registered at your school yet');
+    }
+
+    const noLoad = teachers.length - withLoad.length;
+    const noGrade = withLoad.filter((t) => window.teacherGradeNumber(t) === null).length;
+    const notes = [];
+    if (noLoad) notes.push(`${plural(noLoad, 'teacher')} with no workload records for this school year ${noLoad === 1 ? 'is' : 'are'} not in the load averages.`);
+    if (noGrade) notes.push(`${plural(noGrade, 'teacher')} with no grade level on file ${noGrade === 1 ? 'is' : 'are'} counted in the overall average only.`);
+    setText('healthFootnote', notes.join(' '));
+
+    if (!teachers.length) setBadge('muted', 'fa-circle-info', 'No teachers yet');
+    else if (!noLoad) setBadge('ok', 'fa-check-circle', `All ${plural(teachers.length, 'teacher')} have workload records`);
+    else setBadge('warn', 'fa-triangle-exclamation', `${withLoad.length} of ${teachers.length} have workload records`);
+}
+
 function renderDynamicBannerStats(totalFacultyCount, assessedCount, totalRiskSum) {
     const facultyCountEl = document.querySelector('.welcome-stats-box .stat-val--blue');
     const wellnessEl = document.querySelector('.welcome-stats-box .stat-val--green-light');
@@ -322,25 +422,15 @@ function renderDepartmentTracker(deptMap) {
     } else {
         deptEntries.forEach(([dept, data]) => {
             const avgWLU = parseFloat((data.totalWLU / data.count).toFixed(1));
-            let statusText = 'Optimal';
-            let barColor = '#059669';
-            let percentage = Math.min(100, Math.round((avgWLU / 75) * 100));
-
-            if (avgWLU > 75) {
-                statusText = 'Overloaded';
-                barColor = '#dc2626';
-            } else if (avgWLU >= 66) {
-                statusText = 'Maximized';
-                barColor = '#d97706';
-            } else if (avgWLU >= 54) {
-                statusText = 'High Load';
-                barColor = '#f59e0b';
-            }
+            const level = window.workloadLevel(avgWLU);
+            const statusText = level.label;
+            const barColor = { overload: '#dc2626', maximized: '#d97706', high: '#f59e0b', optimal: '#059669', underload: '#0284c7' }[level.key];
+            const percentage = Math.min(100, Math.round((avgWLU / 75) * 100));
 
             html += `
                 <div class="dept-row" style="margin-bottom: 0.85rem;">
                     <div class="dept-header" style="display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 0.25rem;">
-                        <span class="dept-name" style="font-weight: 600; color: #334155;">${dept}</span>
+                        <span class="dept-name" style="font-weight: 600; color: #334155;">${escapeDashboardHtml(dept)}</span>
                         <span class="dept-score" style="color: ${barColor}; font-weight: 700;">Avg: ${avgWLU} WLU (${statusText})</span>
                     </div>
                     <div class="dept-bar-track" style="background: #f1f5f9; height: 8px; border-radius: 4px; overflow: hidden;">

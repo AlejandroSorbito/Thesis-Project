@@ -315,38 +315,38 @@
 
                 <!-- SECTION 3: INSTITUTIONAL SUMMARY (Clean, direct & teacher-friendly) -->
                 <section id="section-institutional-summary" style="margin-top: 2.5rem;">
-                    <div class="card" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.5rem; box-shadow: 0 4px 6px rgba(15, 23, 42, 0.05);">
-                        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f1f5f9; padding-bottom: 0.85rem; margin-bottom: 1.25rem;">
+                    <div class="card health-summary-card">
+                        <div class="health-summary-head">
                             <div>
-                                <h3 style="margin: 0; font-size: 1.2rem; font-weight: 700; color: #0f172a;">
-                                    <i class="fas fa-landmark" style="color: #0038A8;"></i> Schoolwide Institutional Health Summary
-                                </h3>
-                                <p style="margin: 0.25rem 0 0 0; font-size: 0.85rem; color: #64748b;">
-                                    Overview of faculty balance across elementary teaching models.
-                                </p>
+                                <h3><i class="fas fa-landmark"></i> Schoolwide Institutional Health Summary</h3>
+                                <p>Average workload (WLU) by teaching model and the average burnout Risk Index, for school year <span id="healthSchoolYear">&mdash;</span>.</p>
                             </div>
-                            <span class="badge-subscale-pill" style="background: #ecfdf5; color: #059669; font-weight: 700; font-size: 0.8rem; padding: 0.3rem 0.75rem; border-radius: 999px;">
-                                <i class="fas fa-check-circle"></i> Trimester 1 Evaluated
-                            </span>
+                            <span class="health-badge health-badge--muted" id="healthBadge"><i class="fas fa-spinner fa-spin"></i> Loading</span>
                         </div>
 
-                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
-                            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1rem;">
-                                <span style="font-size: 0.75rem; font-weight: 700; color: #64748b; text-transform: uppercase;">Average Faculty Load</span>
-                                <h4 style="font-size: 1.4rem; font-weight: 800; color: #0f172a; margin: 0.25rem 0;">—</h4>
-                                <small style="color: #64748b; font-weight: 600;">Awaiting assessment data</small>
+                        <div class="health-grid">
+                            <div class="health-box">
+                                <span class="health-box-title">Average Faculty Load</span>
+                                <h4 class="health-box-value" id="healthAvgLoad">&mdash;</h4>
+                                <small class="health-box-note" id="healthAvgLoadNote">Loading workload records...</small>
                             </div>
-                            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1rem;">
-                                <span style="font-size: 0.75rem; font-weight: 700; color: #64748b; text-transform: uppercase;">Grades 1–3 (Self-Contained)</span>
-                                <h4 style="font-size: 1.4rem; font-weight: 800; color: #0f172a; margin: 0.25rem 0;">—</h4>
-                                <small style="color: #64748b;">No active records</small>
+                            <div class="health-box">
+                                <span class="health-box-title">Grades 1&ndash;3 (Self-Contained)</span>
+                                <h4 class="health-box-value" id="healthPrimaryLoad">&mdash;</h4>
+                                <small class="health-box-note" id="healthPrimaryNote">Loading workload records...</small>
                             </div>
-                            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1rem;">
-                                <span style="font-size: 0.75rem; font-weight: 700; color: #64748b; text-transform: uppercase;">Grades 4–6 (Departmental)</span>
-                                <h4 style="font-size: 1.4rem; font-weight: 800; color: #0f172a; margin: 0.25rem 0;">—</h4>
-                                <small style="color: #64748b; font-weight: 600;">No active records</small>
+                            <div class="health-box">
+                                <span class="health-box-title">Grades 4&ndash;6 (Departmental)</span>
+                                <h4 class="health-box-value" id="healthIntermediateLoad">&mdash;</h4>
+                                <small class="health-box-note" id="healthIntermediateNote">Loading workload records...</small>
+                            </div>
+                            <div class="health-box">
+                                <span class="health-box-title">Average Burnout Risk Index</span>
+                                <h4 class="health-box-value" id="healthBurnoutAvg">&mdash;</h4>
+                                <small class="health-box-note" id="healthBurnoutNote">Loading assessments...</small>
                             </div>
                         </div>
+                        <p class="health-footnote" id="healthFootnote"></p>
                     </div>
                 </section>
 

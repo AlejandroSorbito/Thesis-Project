@@ -104,6 +104,30 @@ window.calculateWLUDetails = function(teacherProfile) {
     };
 };
 
+// Workload level for a WLU (JDS) value, using the same cut-offs as
+// calculateWLUDetails. badge is the wl-badge colour to use.
+window.workloadLevel = function (wlu) {
+    const value = Number(wlu) || 0;
+    if (value > 75) return { key: 'overload', label: 'Overload', badge: 'overload' };
+    if (value >= 66) return { key: 'maximized', label: 'Maximized', badge: 'high' };
+    if (value >= 54) return { key: 'high', label: 'High', badge: 'high' };
+    if (value >= 36) return { key: 'optimal', label: 'Optimal', badge: 'optimal' };
+    return { key: 'underload', label: 'Underload', badge: 'underload' };
+};
+
+// Grade (1-6) a teacher handles, from their grade level, advisory class or
+// uploaded class program; null when none of them names a grade.
+window.teacherGradeNumber = function (profile) {
+    const p = profile || {};
+    const cp = p.class_program || {};
+    const sources = [p.grade_level, p.advisory_class, cp.gradeLevel, cp.section];
+    for (const text of sources) {
+        const match = String(text || '').match(/\bgrade\s*([1-6])\b/i) || String(text || '').match(/^\s*([1-6])\s*[-–]/);
+        if (match) return Number(match[1]);
+    }
+    return null;
+};
+
 // MBI-ES Risk Index cut-offs, used by every teacher and principal page.
 window.RISK_MODERATE_FROM = 40;
 window.RISK_HIGH_FROM = 70;

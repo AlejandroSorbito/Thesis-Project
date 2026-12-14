@@ -913,3 +913,61 @@
     .realloc-signature-line { border-top: 1px solid #111827; margin-bottom: 4pt; }
     .realloc-signatories span { color: #475569; }
 }
+
+/* ---------- Schoolwide Institutional Health Summary ---------- */
+.health-summary-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 6px rgba(15, 23, 42, 0.05);
+}
+.health-summary-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    flex-wrap: wrap;
+    border-bottom: 1px solid #f1f5f9;
+    padding-bottom: 0.85rem;
+    margin-bottom: 1.25rem;
+}
+.health-summary-head h3 { margin: 0; font-size: 1.2rem; font-weight: 700; color: #0f172a; }
+.health-summary-head h3 i { color: #0038A8; }
+.health-summary-head p { margin: 0.25rem 0 0; font-size: 0.85rem; color: #64748b; }
+.health-badge {
+    font-weight: 700;
+    font-size: 0.8rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+.health-badge--ok { background: #ecfdf5; color: #059669; }
+.health-badge--warn { background: #fffbeb; color: #b45309; }
+.health-badge--muted { background: #f1f5f9; color: #475569; }
+.health-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+}
+.health-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 1rem;
+}
+.health-box[data-level="underload"] { border-left-color: #0ea5e9; }
+.health-box[data-level="optimal"],
+.health-box[data-level="low"] { border-left-color: #16a34a; }
+.health-box[data-level="high"],
+.health-box[data-level="maximized"],
+.health-box[data-level="moderate"] { border-left-color: #f59e0b; }
+.health-box[data-level="overload"],
+.health-box[data-level="critical"] { border-left-color: #dc2626; }
+.health-box-title { font-size: 0.75rem; font-weight: 700; color: #64748b; text-transform: uppercase; }
+.health-box-value { font-size: 1.4rem; font-weight: 800; color: #0f172a; margin: 0.25rem 0; }
+.health-box-value small { font-size: 0.8rem; font-weight: 700; color: #475569; margin-left: 0.35rem; }
+.health-box-note { color: #64748b; font-weight: 600; line-height: 1.4; }
+.health-footnote { margin: 1rem 0 0; font-size: 0.78rem; color: #64748b; }
+.health-footnote:empty { display: none; }
