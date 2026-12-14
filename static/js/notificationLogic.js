@@ -63,13 +63,18 @@ async function loadNotifications() {
                 card.style.borderLeftColor = '#C8102E';
             }
 
+            // Titles and messages can contain text typed by people (e.g. a
+            // principal's note), so they are set as text, never as HTML.
             card.innerHTML = `
                 <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;">
-                    <strong style="color: #0f172a; font-size: 1rem;">${notif.title}</strong>
-                    <span style="color: #94a3b8; font-size: 0.8rem;">${formattedDate}</span>
+                    <strong style="color: #0f172a; font-size: 1rem;"></strong>
+                    <span style="color: #94a3b8; font-size: 0.8rem;"></span>
                 </div>
-                <p style="color: #475569; margin: 0; font-size: 0.9rem;">${notif.message}</p>
+                <p style="color: #475569; margin: 0; font-size: 0.9rem;"></p>
             `;
+            card.querySelector('strong').textContent = notif.title || '';
+            card.querySelector('span').textContent = formattedDate;
+            card.querySelector('p').textContent = notif.message || '';
             container.appendChild(card);
         });
     } catch (err) {

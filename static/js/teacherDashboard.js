@@ -1193,7 +1193,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            // Sent to the principal as a message (static/js/teacherRequests.js)
+            // Filed for the principal's approval (static/js/teacherRequests.js)
             submitBtn.disabled = true;
             try {
                 const sent = await window.sendLeaveRequest({ leaveType, startDate, endDate, substituteId, reason });

@@ -89,7 +89,7 @@
                 </a>
                 <a href="#absence-requests-section" class="app-sidebar-link">
                     <i class="fas fa-calendar-times"></i>
-                    <span>Absence Requests</span>
+                    <span>My Requests</span>
                 </a>
                 
                 <hr class="sidebar-divider">
@@ -312,7 +312,7 @@
                         <h4><i class="fas fa-bullseye"></i> Targeted Recommendations</h4>
                         <p style="color: #64748b; padding: 1.5rem 0; margin: 0;">No recommendations available yet. Upload your workload and take an assessment to receive targeted advice.</p>
                         <div class="action-row">
-                            <button class="btn-blue" id="requestAdjustmentBtn" type="button">Request Adjustment</button>
+                            <button class="btn-blue" id="requestAdjustmentBtn" type="button">Request Workload Reallocation</button>
                         </div>
                     </div>
                 </div>
@@ -517,26 +517,29 @@
                     </div>
                 </section>
 
-                <!-- ABSENCE REQUESTS -->
+                <!-- MY REQUESTS: leave and workload reallocation, decided by the principal -->
                 <section class="content-card" id="absence-requests-section">
                     <div class="card-title">
-                        <i class="fas fa-calendar-times"></i> Absence Requests
+                        <i class="fas fa-calendar-times"></i> My Requests
+                        <span class="requests-pending-pill" id="myRequestsPending" hidden></span>
                         <button type="button" class="btn-link" id="openLeaveModalBtn"><i class="fas fa-plus"></i> Request Leave</button>
+                        <button type="button" class="btn-link btn-link--tight" id="openReallocationBtn"><i class="fas fa-exchange-alt"></i> Request Reallocation</button>
                     </div>
+                    <p class="card-intro">Leave and workload reallocation requests you have filed. Your principal approves or declines them, and you also get a notification.</p>
                     <div class="data-table-wrapper">
                         <table class="data-table" id="absenceTable">
                             <thead>
                                 <tr>
-                                    <th>Date Requested</th>
-                                    <th>Type</th>
-                                    <th>Clinical Backing</th>
-                                    <th>Status</th>
-                                    <th>Substitute</th>
+                                    <th>Filed</th>
+                                    <th>Request</th>
                                     <th>Details</th>
+                                    <th>Status</th>
+                                    <th>Principal's Note</th>
+                                    <th><span class="sr-only">Actions</span></th>
                                 </tr>
                             </thead>
                             <tbody id="absenceTableBody">
-                                <tr><td colspan="6" style="text-align:center; color:#64748b; padding:2rem;">No absence requests submitted.</td></tr>
+                                <tr><td colspan="6" style="text-align:center; color:#64748b; padding:2rem;">Loading your requests...</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -815,14 +818,14 @@
     <div class="modal-overlay" id="requestAdjustmentModal">
         <div class="modal-container">
             <div class="modal-header">
-                <h2><i class="fas fa-exchange-alt"></i> Request Adjustment</h2>
+                <h2><i class="fas fa-exchange-alt"></i> Request Workload Reallocation</h2>
                 <button class="modal-close-icon" id="adjModalCloseBtn" aria-label="Close modal">&times;</button>
             </div>
             <div class="modal-body">
                 <div class="form-group">
                     <label>Action Type <span class="required-star">*</span></label>
                     <div class="modal-target-info">
-                        <span><i class="fas fa-tag"></i> <strong>Role Reassignment</strong></span>
+                        <span><i class="fas fa-tag"></i> <strong>Move one of my ancillary duties to another teacher</strong></span>
                     </div>
                 </div>
 
@@ -831,7 +834,7 @@
                     <select id="targetDutySelect">
                         <option value="">Loading your duties...</option>
                     </select>
-                    <span class="field-hint">Your ancillary duties for this school year.</span>
+                    <span class="field-hint" id="targetDutyHint">Your ancillary duties for this school year.</span>
                 </div>
 
                 <div class="form-group">
@@ -853,18 +856,18 @@
                 <div class="form-group">
                     <label for="effectiveDateInput">Effective Date <span class="required-star">*</span></label>
                     <input type="date" id="effectiveDateInput" />
-                    <span class="field-hint">Select when this workload shift becomes official.</span>
+                    <span class="field-hint">When you would like the change to start. It only takes effect once your principal approves it.</span>
                 </div>
 
                 <div class="form-group">
                     <label for="justificationTextarea">Justification / Remarks <span class="required-star">*</span></label>
                     <textarea id="justificationTextarea" rows="4" placeholder="Rebalancing ancillary load due to high burnout risk score."></textarea>
-                    <span class="field-hint">Provide a required note explaining the reason for this adjustment.</span>
+                    <span class="field-hint">Required. Your principal sees this together with your current workload and latest burnout result.</span>
                 </div>
 
                 <div class="modal-actions">
                     <button class="btn-outline" id="cancelAdjustmentBtn" type="button"><i class="fas fa-times"></i> Cancel</button>
-                    <button class="btn-primary" id="submitAdjustmentBtn" type="button"><i class="fas fa-paper-plane"></i> Submit Request</button>
+                    <button class="btn-primary" id="submitAdjustmentBtn" type="button"><i class="fas fa-paper-plane"></i> Send to Principal</button>
                 </div>
             </div>
         </div>

@@ -1,33 +1,55 @@
 // Teacher requests on the teacher dashboard: leave requests and workload
-// adjustment requests. Both are sent to the principal of the teacher's school
-// as messages (messages table), so the principal receives them in Messages
-// and the teacher can see whether they have been read.
+// reallocation requests (moving one of the teacher's ancillary duties to a
+// colleague). Requests are saved in teacher_requests
+// (supabase/teacher_requests.sql); the principal of the teacher's school
+// approves or declines them on the principal dashboard, and the teacher
+// follows them in the My Requests table.
 //
-// Colleagues and the principal come from message_contacts()
-// (supabase/message_contacts.sql): people at the teacher's own school.
+// Colleagues come from message_contacts() (supabase/message_contacts.sql):
+// people at the teacher's own school.
 
 (function () {
-    const LEAVE_SUBJECT = 'Leave request';
-    const ADJUSTMENT_SUBJECT = 'Workload adjustment request';
-    // Same subject format as the Messages page (messageLogic.js).
-    const subjectLine = (subject, detail) => `📌 ${subject}${detail ? `: ${detail}` : ''}`;
+    const STATUS = {
+        pending: { label: 'Waiting for principal', css: 'status-pending', icon: 'fa-hourglass-half' },
+        approved: { label: 'Approved', css: 'status-confirmed', icon: 'fa-check' },
+        declined: { label: 'Declined', css: 'status-declined', icon: 'fa-times' },
+        cancelled: { label: 'Cancelled', css: 'status-cancelled', icon: 'fa-ban' }
+    };
+    const OTHER_DUTY = '__other__';
 
     let schoolPeoplePromise = null;
+    let myDuties = [];
 
+    const db = () => window.supabaseClient;
     const normalise = (value) => String(value || '').trim().toLowerCase();
     const personName = (person) => `${person.first_name || ''} ${person.last_name || ''}`.trim() || 'Unnamed teacher';
-    const formatDate = (isoDate) => new Date(`${isoDate}T00:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    const formatDate = (isoDate) => new Date(`${String(isoDate).slice(0, 10)}T00:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    const dateRange = (start, end) => (start === end ? formatDate(start) : `${formatDate(start)} to ${formatDate(end)}`);
+    const dayCount = (start, end) => Math.round((new Date(`${end}T00:00:00`) - new Date(`${start}T00:00:00`)) / 86400000) + 1;
+    const snapshot = (id) => {
+        const text = document.getElementById(id)?.textContent.trim();
+        return text && text !== '—' ? text : null;
+    };
+
+    // Friendly text for a failed request call.
+    function problemText(error) {
+        const message = error?.message || '';
+        if (/teacher_requests|relation .* does not exist|schema cache/i.test(message)) {
+            return 'Requests are not available yet: the requests table has not been set up in the database. Please tell your administrator.';
+        }
+        return message || 'Something went wrong. Please try again.';
+    }
 
     // { userId, principals, teachers, error } for the signed-in teacher's school.
     function loadSchoolPeople() {
         if (!schoolPeoplePromise) {
             schoolPeoplePromise = (async () => {
-                const { data: { session } } = await window.supabaseClient.auth.getSession();
+                const { data: { session } } = await db().auth.getSession();
                 if (!session) return { userId: null, principals: [], teachers: [], error: 'You are not signed in.' };
 
                 const [profileResult, contactsResult] = await Promise.all([
-                    window.supabaseClient.from('profiles').select('school, assigned_institution').eq('id', session.user.id).single(),
-                    window.supabaseClient.rpc('message_contacts')
+                    db().from('profiles').select('school, assigned_institution').eq('id', session.user.id).single(),
+                    db().rpc('message_contacts')
                 ]);
                 if (contactsResult.error) {
                     console.error('Could not load colleagues:', contactsResult.error.message);
@@ -39,7 +61,7 @@
                 return {
                     userId: session.user.id,
                     principals: sameSchool.filter((person) => person.role === 'principal'),
-                    teachers: sameSchool.filter((person) => person.role === 'teacher'),
+                    teachers: sameSchool.filter((person) => person.role === 'teacher' && person.id !== session.user.id),
                     error: mySchool ? null : 'Your profile has no school set.'
                 };
             })();
@@ -47,9 +69,9 @@
         return schoolPeoplePromise;
     }
 
-    // Sends one message to the school's principal. Returns the principal on
-    // success, or null after telling the teacher what went wrong.
-    async function sendToPrincipal(content) {
+    // Checks there is a principal to send the request to. Returns the
+    // principal, or null after telling the teacher why not.
+    async function findPrincipal() {
         const people = await loadSchoolPeople();
         const principal = people.principals[0];
         if (!principal) {
@@ -58,15 +80,17 @@
                 : 'No principal is registered for your school yet, so the request could not be sent. Please ask the administrator to check your school.');
             return null;
         }
-
-        const { error } = await window.supabaseClient
-            .from('messages')
-            .insert({ sender_id: people.userId, recipient_id: principal.id, content });
-        if (error) {
-            alert(`The request could not be sent: ${error.message}`);
-            return null;
-        }
         return principal;
+    }
+
+    async function fileRequest(row) {
+        const { error } = await db().from('teacher_requests').insert(row);
+        if (error) {
+            console.error('Could not file the request:', error.message);
+            alert(`The request could not be sent. ${problemText(error)}`);
+            return false;
+        }
+        return true;
     }
 
     // ---------- Leave requests ----------
@@ -93,123 +117,187 @@
     }
 
     // Called by the leave form in teacherDashboard.js after it has checked the
-    // dates and reason. Returns true when the request was sent.
+    // dates and reason. Returns true when the request was filed.
     window.sendLeaveRequest = async function ({ leaveType, startDate, endDate, substituteId, reason }) {
-        const people = await loadSchoolPeople();
-        const substitute = people.teachers.find((teacher) => teacher.id === substituteId);
-        const days = Math.round((new Date(`${endDate}T00:00:00`) - new Date(`${startDate}T00:00:00`)) / 86400000) + 1;
-        const dates = startDate === endDate ? formatDate(startDate) : `${formatDate(startDate)} to ${formatDate(endDate)}`;
-        const workload = document.getElementById('modal-current-load')?.textContent.trim();
-        const burnout = document.getElementById('modal-exhaustion-index')?.textContent.trim();
-
-        const lines = [
-            subjectLine(LEAVE_SUBJECT, `${leaveType}, ${dates}`),
-            `Type: ${leaveType}`,
-            `Dates: ${dates} (${days} day${days === 1 ? '' : 's'})`,
-            `Proposed substitute: ${substitute ? personName(substitute) : 'None, to be assigned by the principal'}`
-        ];
-        if (workload && workload !== '—') lines.push(`Current workload: ${workload}`);
-        if (burnout && burnout !== '—') lines.push(`Latest burnout check: ${burnout}`);
-        lines.push(`Reason: ${reason}`);
-
-        const principal = await sendToPrincipal(lines.join('\n'));
+        const principal = await findPrincipal();
         if (!principal) return false;
-        alert(`Your leave request was sent to ${personName(principal)}. You can follow it in the Absence Requests table and in Messages.`);
-        await loadAbsenceRequests();
+
+        const filed = await fileRequest({
+            kind: 'leave',
+            leave_type: leaveType,
+            start_date: startDate,
+            end_date: endDate,
+            substitute_id: substituteId || null,
+            reason,
+            workload_snapshot: snapshot('modal-current-load'),
+            burnout_snapshot: snapshot('modal-exhaustion-index')
+        });
+        if (!filed) return false;
+
+        alert(`Your leave request was sent to ${personName(principal)} for approval. You can follow it in My Requests.`);
+        await loadMyRequests();
         return true;
     };
 
-    // Value of a "Label: value" line in a request message.
-    function field(content, label) {
-        const line = content.split('\n').find((text) => text.startsWith(`${label}: `));
-        return line ? line.slice(label.length + 2) : '';
+    // ---------- My Requests table ----------
+
+    function requestSummary(request, people) {
+        const nameOf = (id) => {
+            const person = people.teachers.find((teacher) => teacher.id === id);
+            return person ? personName(person) : null;
+        };
+        if (request.kind === 'leave') {
+            const days = dayCount(request.start_date, request.end_date);
+            const substitute = request.substitute_id ? (nameOf(request.substitute_id) || 'a colleague') : 'none named';
+            return {
+                title: request.leave_type || 'Leave',
+                details: `${dateRange(request.start_date, request.end_date)} (${days} day${days === 1 ? '' : 's'}) · Substitute: ${substitute}`
+            };
+        }
+        const hours = request.duty_hours ? ` (${request.duty_hours} hrs/week)` : '';
+        const assignee = request.proposed_assignee_id ? (nameOf(request.proposed_assignee_id) || 'a colleague') : 'principal to decide';
+        const moved = request.duty_moved_to ? ` · Moved to ${nameOf(request.duty_moved_to) || 'a colleague'}` : '';
+        return {
+            title: 'Workload reallocation',
+            details: `${request.duty_title}${hours} · Proposed: ${assignee}${request.effective_date ? ` · From ${formatDate(request.effective_date)}` : ''}${moved}`
+        };
     }
 
-    // Absence Requests table: the leave requests this teacher has sent.
-    async function loadAbsenceRequests() {
+    async function loadMyRequests() {
         const tableBody = document.getElementById('absenceTableBody');
         if (!tableBody) return;
-        const { data: { session } } = await window.supabaseClient.auth.getSession();
+        const { data: { session } } = await db().auth.getSession();
         if (!session) return;
 
-        const { data: requests, error } = await window.supabaseClient
-            .from('messages')
-            .select('content, created_at, is_read')
-            .eq('sender_id', session.user.id)
-            .like('content', `${subjectLine(LEAVE_SUBJECT)}%`)
-            .order('created_at', { ascending: false });
+        const [{ data: requests, error }, people] = await Promise.all([
+            db().from('teacher_requests').select('*').eq('teacher_id', session.user.id).order('created_at', { ascending: false }),
+            loadSchoolPeople()
+        ]);
 
-        tableBody.innerHTML = '';
         const message = (text, colour = '#64748b') => {
             tableBody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:${colour}; padding:2rem;"></td></tr>`;
             tableBody.querySelector('td').textContent = text;
         };
         if (error) {
-            console.error('Could not load leave requests:', error.message);
-            message('Could not load your absence requests.', '#b91c1c');
+            console.error('Could not load requests:', error.message);
+            message(problemText(error), '#b91c1c');
             return;
         }
+        updatePendingCount((requests || []).filter((r) => r.status === 'pending').length);
         if (!requests || requests.length === 0) {
-            message('No absence requests submitted.');
+            message('You have not filed any leave or reallocation requests.');
             return;
         }
 
+        tableBody.innerHTML = '';
         requests.forEach((request) => {
+            const { title, details } = requestSummary(request, people);
+            const status = STATUS[request.status] || STATUS.pending;
             const row = document.createElement('tr');
-            const cells = [
-                new Date(request.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
-                field(request.content, 'Type') || 'Leave',
-                field(request.content, 'Latest burnout check') || '—',
-                null,
-                field(request.content, 'Proposed substitute') || '—',
-                `${field(request.content, 'Dates')}. ${field(request.content, 'Reason')}`
-            ];
-            cells.forEach((value, index) => {
-                const cell = document.createElement('td');
-                if (index === 3) {
-                    const badge = document.createElement('span');
-                    badge.className = `status-badge ${request.is_read ? 'status-active' : 'status-pending'}`;
-                    badge.textContent = request.is_read ? 'Seen by principal' : 'Sent to principal';
-                    cell.appendChild(badge);
-                } else {
-                    cell.textContent = value;
-                }
-                if (index === 5) cell.style.color = '#64748b';
-                row.appendChild(cell);
-            });
+
+            const filed = document.createElement('td');
+            filed.textContent = formatDate(request.created_at);
+
+            const type = document.createElement('td');
+            const strong = document.createElement('strong');
+            strong.textContent = title;
+            type.appendChild(strong);
+
+            const detail = document.createElement('td');
+            detail.className = 'request-details';
+            detail.textContent = details;
+            const reason = document.createElement('div');
+            reason.className = 'request-reason';
+            reason.textContent = `Reason: ${request.reason}`;
+            detail.appendChild(reason);
+
+            const statusCell = document.createElement('td');
+            const badge = document.createElement('span');
+            badge.className = `status-badge ${status.css}`;
+            badge.innerHTML = `<i class="fas ${status.icon}"></i>`;
+            badge.appendChild(document.createTextNode(status.label));
+            statusCell.appendChild(badge);
+            if (request.decided_at && request.status !== 'pending') {
+                const when = document.createElement('div');
+                when.className = 'request-reason';
+                when.textContent = formatDate(request.decided_at);
+                statusCell.appendChild(when);
+            }
+
+            const note = document.createElement('td');
+            note.textContent = request.decision_note || '—';
+            if (!request.decision_note) note.style.color = '#94a3b8';
+
+            const action = document.createElement('td');
+            if (request.status === 'pending') {
+                const cancel = document.createElement('button');
+                cancel.type = 'button';
+                cancel.className = 'btn-link btn-link--danger';
+                cancel.textContent = 'Cancel';
+                cancel.addEventListener('click', () => cancelRequest(request, cancel));
+                action.appendChild(cancel);
+            }
+
+            row.append(filed, type, detail, statusCell, note, action);
             tableBody.appendChild(row);
         });
     }
 
-    // ---------- Workload adjustment requests ----------
+    function updatePendingCount(count) {
+        const badge = document.getElementById('myRequestsPending');
+        if (!badge) return;
+        badge.textContent = count ? `${count} waiting` : '';
+        badge.hidden = !count;
+    }
+
+    async function cancelRequest(request, button) {
+        const what = request.kind === 'leave' ? 'leave request' : 'reallocation request';
+        if (!window.confirm(`Cancel this ${what}? Your principal will no longer see it as pending.`)) return;
+        button.disabled = true;
+        const { error } = await db().rpc('cancel_teacher_request', { p_request_id: request.id });
+        if (error) {
+            button.disabled = false;
+            alert(`The request could not be cancelled. ${problemText(error)}`);
+            return;
+        }
+        await loadMyRequests();
+    }
+
+    // ---------- Workload reallocation requests ----------
 
     async function fillDutyChoices() {
         const select = document.getElementById('targetDutySelect');
         if (!select) return;
-        const { data: { session } } = await window.supabaseClient.auth.getSession();
+        const { data: { session } } = await db().auth.getSession();
         if (!session) return;
 
         const schoolYear = typeof getActiveSchoolYear === 'function' ? getActiveSchoolYear() : window.currentSchoolYear();
-        const { data: duties, error } = await window.supabaseClient
+        const { data: duties, error } = await db()
             .from('ancillary_duties')
             .select('*')
             .eq('teacher_id', session.user.id)
             .eq('school_year', schoolYear);
         if (error) console.error('Could not load your duties:', error.message);
 
+        myDuties = (duties || []).filter((duty) => window.dutyTitle(duty));
         select.innerHTML = '';
-        (duties || []).forEach((duty) => {
-            const title = window.dutyTitle(duty);
-            if (!title) return;
+        myDuties.forEach((duty) => {
             const option = document.createElement('option');
-            option.value = title;
-            option.textContent = duty.hours_per_week ? `${title} (${duty.hours_per_week} hrs/week)` : title;
+            option.value = duty.id;
+            option.textContent = duty.hours_per_week ? `${window.dutyTitle(duty)} (${duty.hours_per_week} hrs/week)` : window.dutyTitle(duty);
             select.appendChild(option);
         });
         const other = document.createElement('option');
-        other.value = 'Other duty (see remarks)';
-        other.textContent = select.options.length ? 'Other duty (explain in the remarks)' : 'No duties recorded: explain in the remarks';
+        other.value = OTHER_DUTY;
+        other.textContent = myDuties.length ? 'Other duty (explain in the remarks)' : 'No duties recorded: explain in the remarks';
         select.appendChild(other);
+
+        const hint = document.getElementById('targetDutyHint');
+        if (hint) {
+            hint.textContent = myDuties.length
+                ? `Your ancillary duties for school year ${schoolYear}.`
+                : `No ancillary duties are recorded for school year ${schoolYear}. Upload your class program first, or describe the duty in the remarks.`;
+        }
     }
 
     async function fillAssigneeChoices() {
@@ -260,39 +348,47 @@
         });
     }
 
-    async function submitAdjustment(button) {
-        const duty = document.getElementById('targetDutySelect')?.value;
+    async function submitReallocation(button) {
+        const dutyChoice = document.getElementById('targetDutySelect')?.value;
         const effectiveDate = document.getElementById('effectiveDateInput')?.value;
         const remarks = document.getElementById('justificationTextarea')?.value.trim();
         const assigneeInput = document.getElementById('proposedAssigneeInput');
 
-        if (!duty) { alert('Please choose the duty you want adjusted.'); return; }
+        if (!dutyChoice) { alert('Please choose the duty you want moved.'); return; }
         if (!effectiveDate) { alert('Please choose an effective date.'); return; }
-        if (!remarks) { alert('Please provide justification remarks before submitting.'); return; }
+        if (!remarks) { alert('Please explain why the duty should be moved.'); return; }
         if (assigneeInput?.value.trim() && !assigneeInput.dataset.id) {
-            alert('Please pick the proposed assignee from the list, or clear the field to let the principal decide.');
+            alert('Please pick the proposed teacher from the list, or clear the field to let the principal decide.');
             return;
         }
 
-        const people = await loadSchoolPeople();
-        const assignee = people.teachers.find((teacher) => teacher.id === assigneeInput?.dataset.id);
-        const content = [
-            subjectLine(ADJUSTMENT_SUBJECT, duty),
-            `Duty: ${duty}`,
-            `Proposed assignee: ${assignee ? personName(assignee) : 'None, to be decided by the principal'}`,
-            `Effective date: ${formatDate(effectiveDate)}`,
-            `Reason: ${remarks}`
-        ].join('\n');
+        const duty = myDuties.find((item) => item.id === dutyChoice);
+        const schoolYear = typeof getActiveSchoolYear === 'function' ? getActiveSchoolYear() : window.currentSchoolYear();
 
         button.disabled = true;
         try {
-            const principal = await sendToPrincipal(content);
+            const principal = await findPrincipal();
             if (!principal) return;
-            alert(`Your adjustment request was sent to ${personName(principal)}. You can find it in Messages under Sent.`);
+            const filed = await fileRequest({
+                kind: 'reallocation',
+                school_year: schoolYear,
+                duty_id: duty?.id || null,
+                duty_title: duty ? window.dutyTitle(duty) : 'Other duty (see reason)',
+                duty_hours: duty ? Number(duty.hours_per_week) || null : null,
+                proposed_assignee_id: assigneeInput?.dataset.id || null,
+                effective_date: effectiveDate,
+                reason: remarks,
+                workload_snapshot: snapshot('modal-current-load'),
+                burnout_snapshot: snapshot('modal-exhaustion-index')
+            });
+            if (!filed) return;
+
+            alert(`Your reallocation request was sent to ${personName(principal)} for approval. You can follow it in My Requests.`);
             document.getElementById('justificationTextarea').value = '';
             if (assigneeInput) { assigneeInput.value = ''; delete assigneeInput.dataset.id; }
             document.getElementById('requestAdjustmentModal')?.classList.remove('active');
             document.body.style.overflow = '';
+            await loadMyRequests();
         } finally {
             button.disabled = false;
         }
@@ -303,10 +399,19 @@
         fillSubstituteChoices();
         fillAssigneeChoices();
         setupAssigneeSearch();
-        loadAbsenceRequests();
+        loadMyRequests();
+
+        const effective = document.getElementById('effectiveDateInput');
+        if (effective) {
+            const today = new Date();
+            effective.min = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+        }
 
         document.getElementById('requestAdjustmentBtn')?.addEventListener('click', fillDutyChoices);
+        document.getElementById('openReallocationBtn')?.addEventListener('click', () => {
+            document.getElementById('requestAdjustmentBtn')?.click();
+        });
         const submitButton = document.getElementById('submitAdjustmentBtn');
-        submitButton?.addEventListener('click', () => submitAdjustment(submitButton));
+        submitButton?.addEventListener('click', () => submitReallocation(submitButton));
     });
 })();

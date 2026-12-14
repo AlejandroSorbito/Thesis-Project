@@ -463,3 +463,33 @@
     .print-signatories strong { font-size: 8pt; }
     .print-signatories span { min-height: 12pt; margin-top: 2pt; font-size: 8pt; }
 }
+
+/* ---------- My Requests ---------- */
+.status-declined { background: #fee2e2; color: #991b1b; }
+.status-cancelled { background: #f1f5f9; color: #475569; }
+.btn-link--tight { margin-left: 0.75rem; }
+.btn-link--danger { margin-left: 0; color: #b91c1c; padding: 0.25rem 0.5rem; border-radius: 4px; }
+.btn-link--danger:hover { background: #fee2e2; }
+.btn-link--danger:disabled { opacity: 0.5; cursor: wait; }
+.requests-pending-pill {
+    background: #fef3c7;
+    color: #92400e;
+    border-radius: 999px;
+    padding: 0.15rem 0.6rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+.card-intro { margin: -0.25rem 0 1rem; color: #64748b; font-size: 0.88rem; }
+.request-details { color: #334155; max-width: 360px; }
+.request-reason { margin-top: 0.25rem; color: #64748b; font-size: 0.8rem; }
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}

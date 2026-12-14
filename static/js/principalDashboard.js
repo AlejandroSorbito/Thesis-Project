@@ -221,6 +221,9 @@ async function loadPrincipalDashboardData() {
         renderHighRiskHotlist(processedTeachers);
         renderPulseCompliancePanel(processedTeachers.length, completedPulseCount, totalRiskScoreSum);
         renderReallocationPlan(processedTeachers);
+        if (typeof window.renderPrincipalRequests === 'function') {
+            await window.renderPrincipalRequests(processedTeachers);
+        }
 
     } catch (err) {
         console.error("Failed to render principal workspace:", err);
@@ -547,7 +550,7 @@ function buildReallocationPlan(teachers) {
             .map((duty) => {
                 const hours = parseFloat(duty.hours_per_week || duty.hours || 0) || 0;
                 const special = window.isSpecialAssignment(duty);
-                return { title: window.dutyTitle(duty) || 'Ancillary duty', hours, special, wlu: hours * (special ? 2.0 : 1.5) };
+                return { id: duty.id, title: window.dutyTitle(duty) || 'Ancillary duty', hours, special, wlu: hours * (special ? 2.0 : 1.5) };
             })
             .filter((duty) => duty.wlu > 0)
             .sort((a, b) => b.wlu - a.wlu);
@@ -590,11 +593,11 @@ function renderReallocationPlan(teachers) {
         else if (suggestions.length === 0) intro.textContent = underloadedCount === 0
             ? 'Some teachers are overloaded, but no underloaded teacher is available to take on their ancillary duties.'
             : 'Some teachers are overloaded, but none of their recorded ancillary duties fit within an underloaded teacher\'s capacity (up to 54 WLU).';
-        else intro.textContent = 'Each row moves one ancillary duty from an overloaded teacher (above 75 WLU) to an underloaded teacher (below 36 WLU), without pushing the receiving teacher past 54 WLU. Suggestions only; no records are changed.';
+        else intro.textContent = 'Each row moves one ancillary duty from an overloaded teacher (above 75 WLU) to an underloaded teacher (below 36 WLU), without pushing the receiving teacher past 54 WLU. Nothing changes until you press Apply; both teachers are then notified.';
     }
 
     if (suggestions.length === 0) {
-        tableBody.innerHTML = '<tr><td colspan="5" class="realloc-empty">No reallocation suggestions at this time.</td></tr>';
+        tableBody.innerHTML = '<tr><td colspan="6" class="realloc-empty">No reallocation suggestions at this time.</td></tr>';
         return;
     }
 
@@ -623,9 +626,35 @@ function renderReallocationPlan(teachers) {
             <td data-label="Outcome" class="realloc-outcome">
                 ${resolved ? '<span class="wl-badge wl-badge--optimal">Overload resolved</span>' : '<span class="wl-badge wl-badge--high">Partial relief</span>'}
             </td>
+            <td data-label="Action" class="realloc-action no-print">
+                ${s.duty.id ? `<button type="button" class="realloc-apply-btn" data-duty="${escapeDashboardHtml(s.duty.id)}" data-to="${escapeDashboardHtml(s.recipient.id)}" data-title="${escapeDashboardHtml(s.duty.title)}" data-from-name="${escapeDashboardHtml(s.donor.fullName)}" data-to-name="${escapeDashboardHtml(s.recipient.fullName)}"><i class="fas fa-check"></i> Apply</button>` : ''}
+            </td>
         </tr>`;
     }).join('');
 }
+
+// Apply one suggested transfer: moves the duty in the database
+// (move_ancillary_duty in supabase/teacher_requests.sql) and notifies both teachers.
+document.addEventListener('click', async (event) => {
+    const button = event.target.closest('.realloc-apply-btn');
+    if (!button) return;
+    const { duty, to, title, fromName, toName } = button.dataset;
+    if (!window.confirm(`Move "${title}" from ${fromName} to ${toName}? Both teachers will be notified, and their workload is updated right away.`)) return;
+    button.disabled = true;
+    button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Applying';
+    const { error } = await window.supabaseClient.rpc('move_ancillary_duty', { p_duty_id: duty, p_to_teacher: to, p_note: 'Workload reallocation plan' });
+    if (error) {
+        button.disabled = false;
+        button.innerHTML = '<i class="fas fa-check"></i> Apply';
+        const setupMissing = /function .* does not exist|schema cache/i.test(error.message || '');
+        alert(setupMissing
+            ? 'Moving duties is not set up yet. Run supabase/teacher_requests.sql in the Supabase SQL editor.'
+            : `The duty could not be moved: ${error.message}`);
+        return;
+    }
+    window.logActivity?.('reallocation.apply', `${title}: ${fromName} to ${toName}`);
+    await loadPrincipalDashboardData();
+});
 
 document.addEventListener('DOMContentLoaded', () => {
     const printBtn = document.getElementById('btnExportSimulationReport');

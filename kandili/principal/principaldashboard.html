@@ -40,6 +40,11 @@
                     <i class="fas fa-heart-crack"></i>
                     <span>Burnout Risk (MBI)</span>
                 </a>
+                <a href="#section-requests" class="app-sidebar-link">
+                    <i class="fas fa-inbox"></i>
+                    <span>Requests for Approval</span>
+                    <span class="nav-count" id="navRequestsCount" hidden></span>
+                </a>
                 <a href="#section-institutional-summary" class="app-sidebar-link">
                     <i class="fas fa-landmark"></i>
                     <span>Institutional Summary</span>
@@ -314,6 +319,25 @@
                 </section>
 
                 <!-- SECTION 3: INSTITUTIONAL SUMMARY (Clean, direct & teacher-friendly) -->
+                <section id="section-requests" style="margin-top: 2.5rem;">
+                    <div class="card requests-card">
+                        <div class="requests-head">
+                            <div>
+                                <h3><i class="fas fa-inbox"></i> Requests for Approval <span class="requests-count" id="requestsPendingCount">0</span></h3>
+                                <p>Leave and workload reallocation requests from your teachers. Approving a reallocation can move the duty to another teacher; both are notified.</p>
+                            </div>
+                            <div class="requests-tabs" role="tablist" aria-label="Show requests">
+                                <button type="button" class="requests-tab active" role="tab" aria-selected="true" data-requests-view="pending">Pending</button>
+                                <button type="button" class="requests-tab" role="tab" aria-selected="false" data-requests-view="decided">Decided</button>
+                                <button type="button" class="requests-tab" role="tab" aria-selected="false" data-requests-view="all">All</button>
+                            </div>
+                        </div>
+                        <div class="requests-list" id="requestsList" aria-live="polite">
+                            <p class="requests-empty">Loading requests...</p>
+                        </div>
+                    </div>
+                </section>
+
                 <section id="section-institutional-summary" style="margin-top: 2.5rem;">
                     <div class="card health-summary-card">
                         <div class="health-summary-head">
@@ -422,10 +446,11 @@
                                             <th>Suggested Transfer</th>
                                             <th>Load Impact</th>
                                             <th>Outcome</th>
+                                            <th class="no-print"><span class="sr-only">Action</span></th>
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <tr><td colspan="5" class="realloc-empty">No reallocation suggestions at this time.</td></tr>
+                                        <tr><td colspan="6" class="realloc-empty">No reallocation suggestions at this time.</td></tr>
                                     </tbody>
                                 </table>
                             </div>
@@ -583,6 +608,8 @@
     <script src="../../js/sidebarToggle.js"></script>
     <script src="../../static/js/workloadManager.js"></script>
     <script src="../../static/js/profileCompletionReminder.js"></script>
+    <script src="../../static/js/activityLog.js"></script>
+    <script src="../../static/js/principalRequests.js"></script>
     <script src="../../static/js/principalDashboard.js"></script>
 </body>
 </html>
