@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kandili - Account Status</title>
+    <link rel="stylesheet" href="../../static/css/style.css">
+    <style>
+        .pending-details { margin: 0 0 1.5rem; }
+        .pending-details div { padding: 0.65rem 0; border-bottom: 1px solid #e2e8f0; }
+        .pending-details div[hidden] { display: none; }
+        .pending-details dt { font-size: 0.8rem; color: #64748b; }
+        .pending-details dd { margin: 0.15rem 0 0; font-weight: 600; color: #1e293b; overflow-wrap: anywhere; }
+    </style>
+</head>
+<body class="auth-body">
+    <main class="auth-card">
+        <div class="auth-header" aria-live="polite">
+            <h2 id="pendingTitle">Checking your account...</h2>
+            <p id="pendingText"></p>
+        </div>
+        <dl class="pending-details">
+            <div id="pendingNameRow" hidden><dt>Name</dt><dd id="pendingName"></dd></div>
+            <div id="pendingSchoolRow" hidden><dt>School</dt><dd id="pendingSchool"></dd></div>
+            <div id="pendingNoteRow" hidden><dt>Note from the administrator</dt><dd id="pendingNote"></dd></div>
+        </dl>
+        <button type="button" class="btn-primary" id="checkAgainBtn">Check again</button>
+        <div class="footer-text">
+            <p><a href="#" id="logoutLink">Log out</a></p>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../../static/js/supabaseClient.js"></script>
+    <script src="../../static/js/logout.js"></script>
+    <script src="../../static/js/accountPending.js"></script>
+</body>
+</html>

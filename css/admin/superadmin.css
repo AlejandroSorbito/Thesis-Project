@@ -561,3 +561,63 @@
     cursor: pointer;
 }
 .school-node-view:hover { background: #dbeafe; }
+
+/* Principal accounts */
+#principalsSection { margin-bottom: 1.5rem; }
+.principal-filters { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+.principal-filters select { width: auto; min-width: 190px; }
+#principalsSection .toolbar-title-block h3 { margin: 0 0 0.2rem; }
+#principalsSection .toolbar-title-block p { margin: 0; font-size: 0.84rem; color: #64748b; }
+.principal-pending-badge {
+    display: inline-block;
+    margin-left: 0.4rem;
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    background: #fef3c7;
+    color: #92400e;
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+.principal-pending-badge[hidden],
+.principal-decision-warning[hidden],
+.principal-checked-row[hidden] { display: none; }
+.admin-table .principal-accounts-message { padding: 2rem; text-align: center; color: #64748b; }
+.principal-sub { display: block; margin-top: 0.15rem; font-size: 0.78rem; color: #64748b; overflow-wrap: anywhere; }
+.principal-sub.is-warning { color: #b45309; font-weight: 600; }
+.principal-conflict {
+    display: block;
+    margin-top: 0.4rem;
+    padding: 0.4rem 0.6rem;
+    border-radius: 7px;
+    background: #fef2f2;
+    color: #b91c1c;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+.principal-status {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 0.75rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.principal-status.is-pending { background: #fef3c7; color: #92400e; }
+.principal-status.is-active { background: #ecfdf5; color: #047857; }
+.principal-actions { white-space: nowrap; }
+.principal-decision-warning {
+    margin: 0 0 1rem;
+    padding: 0.75rem 0.9rem;
+    border-radius: 8px;
+    background: #fef2f2;
+    color: #b91c1c;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+.principal-checked-row { display: flex; align-items: flex-start; gap: 0.6rem; margin-bottom: 1rem; font-size: 0.88rem; cursor: pointer; }
+.principal-checked-row input { width: auto; margin-top: 0.2rem; }
+#principalReasonLabel { display: block; margin-bottom: 0.35rem; font-size: 0.82rem; font-weight: 600; color: #334155; }
+#principalReason { width: 100%; box-sizing: border-box; resize: vertical; font-family: inherit; }
+.principal-decision-error { min-height: 1.2em; margin: 0.5rem 0; color: #b91c1c; font-size: 0.82rem; font-weight: 600; }

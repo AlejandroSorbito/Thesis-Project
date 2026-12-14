@@ -40,6 +40,13 @@ document.addEventListener('DOMContentLoaded', renderRegisteredSchoolOptions);
 
 const registerForm = document.getElementById('registerForm');
 
+// Principals give their Employee ID so an admin can check who they are.
+document.getElementById('role')?.addEventListener('change', (event) => {
+    const isPrincipal = event.target.value === 'Principal';
+    document.getElementById('employeeIdGroup').hidden = !isPrincipal;
+    document.getElementById('employeeId').required = isPrincipal;
+});
+
 registerForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
 
@@ -85,7 +92,7 @@ registerForm?.addEventListener('submit', async (e) => {
                 middle_name: middleName,
                 last_name: lastName,
                 role: normalizedRole,
-                deped_employee_id: '',
+                deped_employee_id: normalizedRole === 'principal' ? document.getElementById('employeeId').value.trim() : '',
                 plantilla_item_no: '',
                 prc_license_no: '',
                 employment_status: '',
@@ -113,7 +120,9 @@ registerForm?.addEventListener('submit', async (e) => {
     } else if (!data.user?.id) {
         console.error('Registration succeeded without a user ID; the profile completion prompt cannot be scheduled.');
     }
-    alert("Success! Account successfully created. You may now log in.");
+    alert(normalizedRole === 'principal'
+        ? "Account created. An administrator needs to confirm that you are the principal of this school before you can see its records. Log in any time to check the status."
+        : "Success! Account successfully created. You may now log in.");
 
     window.location.href = "login.html";
 });

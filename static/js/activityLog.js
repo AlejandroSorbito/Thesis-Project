@@ -11,6 +11,9 @@ window.ACTIVITY_TYPES = {
     'password.change': { title: 'Password changed', category: 'update', icon: 'fa-key', important: true },
     'account.create': { title: 'User account created', category: 'admin', icon: 'fa-user-plus', important: true },
     'account.edit': { title: 'Teacher profile edited', category: 'admin', icon: 'fa-user-pen' },
+    'principal.approve': { title: 'Principal account approved', category: 'admin', icon: 'fa-user-check', important: true },
+    'principal.decline': { title: 'Principal account declined', category: 'admin', icon: 'fa-user-xmark', important: true },
+    'principal.revoke': { title: 'Principal access removed', category: 'admin', icon: 'fa-user-lock', important: true },
     'school.create': { title: 'School registered', category: 'admin', icon: 'fa-school', important: true },
     'school.remove': { title: 'School removed', category: 'admin', icon: 'fa-school-circle-xmark', important: true }
 };

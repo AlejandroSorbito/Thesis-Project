@@ -4,3 +4,19 @@ if (typeof window.supabaseClient === 'undefined') {
 
     window.supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
 }
+
+// The signed-in user's role and account status. Returns { profile, error }.
+// account_status comes from supabase/principal_approval.sql; until that file
+// is run, only the role is read and every account counts as approved.
+window.loadAccount = async function (userId) {
+    const read = (columns) => window.supabaseClient.from('profiles').select(columns).eq('id', userId).single();
+    let { data, error } = await read('role, account_status');
+    if (error?.code === '42703') ({ data, error } = await read('role'));
+    return { profile: data, error };
+};
+
+// Principals get no access until an admin approves them.
+window.isUnapprovedPrincipal = function (profile) {
+    return (profile?.role || '').trim().toLowerCase() === 'principal'
+        && (profile.account_status || 'active') !== 'active';
+};

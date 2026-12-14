@@ -24,11 +24,7 @@ loginForm.addEventListener('submit', async (e) => {
     }
 
     // Pull verified profile information from security environment
-    const { data: profile, error: profileError } = await window.supabaseClient
-        .from('profiles')
-        .select('role')
-        .eq('id', data.user.id)
-        .single();
+    const { profile, error: profileError } = await window.loadAccount(data.user.id);
 
     if (profileError || !profile) {
         console.error("Could not load profile:", profileError ? profileError.message : "no profile row found");
@@ -43,7 +39,9 @@ loginForm.addEventListener('submit', async (e) => {
     if (normalizedRole === 'admin') {
         targetDashboard = '../admin/admindashboard.html';
     } else if (normalizedRole === 'principal') {
-        targetDashboard = '../principal/principaldashboard.html';
+        targetDashboard = window.isUnapprovedPrincipal(profile)
+            ? 'account-pending.html'
+            : '../principal/principaldashboard.html';
     } else if (normalizedRole === 'teacher') {
         targetDashboard = '../teacher/teacherdashboard.html';
     } else {

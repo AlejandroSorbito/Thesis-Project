@@ -83,14 +83,17 @@ async function loadDirectory() {
     setTableMessage('Loading faculty...');
     byId('directoryCount').textContent = '';
 
-    const [{ data, error }, schoolResult] = await Promise.all([
-        window.supabaseClient
-            .from('profiles')
-            .select(DIRECTORY_COLUMNS)
-            .in('role', ['teacher', 'principal'])
-            .order('last_name', { ascending: true }),
+    const readPeople = (columns) => window.supabaseClient
+        .from('profiles')
+        .select(columns)
+        .in('role', ['teacher', 'principal'])
+        .order('last_name', { ascending: true });
+    const [firstRead, schoolResult] = await Promise.all([
+        readPeople(`account_status, ${DIRECTORY_COLUMNS}`),
         window.fetchSchools()
     ]);
+    // account_status comes from supabase/principal_approval.sql
+    const { data, error } = firstRead.error?.code === '42703' ? await readPeople(DIRECTORY_COLUMNS) : firstRead;
     if (error) {
         console.error('Could not load the faculty directory:', error);
         setTableMessage(`Could not load the faculty directory: ${error.message}`, true);
@@ -146,7 +149,9 @@ function renderDirectory() {
         const assignment = [roleLabel(person.role), person.grade_level, person.advisory_class && `Adviser, ${person.advisory_class}`]
             .filter(Boolean).join(' · ');
         const load = person.weeklyHours == null ? '—' : `${person.weeklyHours.toFixed(1)} hrs`;
-        const badge = person.status
+        const badge = window.isUnapprovedPrincipal(person)
+            ? `<span class="table-badge badge-orange">${person.account_status === 'pending' ? 'Waiting for approval' : 'No access'}</span>`
+            : person.status
             ? `<span class="table-badge ${STATUS_BADGES[person.status] || 'badge-sky'}">${escapeHtml(person.status)}</span>`
             : '<span class="sub-text">Not tracked</span>';
         return `

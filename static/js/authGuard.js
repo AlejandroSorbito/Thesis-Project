@@ -27,16 +27,16 @@ async function checkAuthAndRole(requiredRole) {
 
     const userId = session.user.id;
 
-    // Fetch role from profiles
-    const { data: profile, error: profileError } = await window.supabaseClient
-        .from('profiles')
-        .select('role')
-        .eq('id', userId)
-        .single();
+    const { profile, error: profileError } = await window.loadAccount(userId);
 
     if (profileError || !profile) {
         console.error("Could not verify user profile.");
         window.location.href = getKandiliPath('general', 'login.html');
+        return;
+    }
+
+    if (window.isUnapprovedPrincipal(profile)) {
+        window.location.href = getKandiliPath('general', 'account-pending.html');
         return;
     }
 

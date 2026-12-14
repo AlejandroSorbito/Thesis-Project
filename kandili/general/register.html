@@ -168,6 +168,13 @@
                         <option value="Super Admin" disabled>Super Admin (Invitation Only)</option>
                     </select>
                 </div>
+                <span class="field-subtext">Principal accounts need an administrator's approval before they can be used.</span>
+            </div>
+
+            <div class="form-group" id="employeeIdGroup" hidden>
+                <label for="employeeId">DepEd Employee ID <span class="required-star">*</span></label>
+                <input type="text" id="employeeId" maxlength="30" autocomplete="off">
+                <span class="field-subtext">The administrator uses this to confirm that you are the principal.</span>
             </div>
 
             <button type="submit" class="btn-primary" id="btnSubmitRegistration">Create Account</button>

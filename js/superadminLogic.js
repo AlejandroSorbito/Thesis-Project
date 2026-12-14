@@ -186,14 +186,16 @@ async function loadSchoolData(schoolKey) {
     let assignedPrincipal = 'Not assigned';
     if (window.supabaseClient) {
         try {
-            const { data: profiles, error } = await window.supabaseClient
-                .from('profiles')
-                .select('id, first_name, last_name, role, school, assigned_institution, teacher_code, grade_level, department, advisory_class')
-                .in('role', ['teacher', 'principal']);
+            const columns = 'id, first_name, last_name, role, school, assigned_institution, teacher_code, grade_level, department, advisory_class';
+            const read = (list) => window.supabaseClient.from('profiles').select(list).in('role', ['teacher', 'principal']);
+            let { data: profiles, error } = await read(`${columns}, account_status`);
+            // account_status comes from supabase/principal_approval.sql
+            if (error?.code === '42703') ({ data: profiles, error } = await read(columns));
 
             if (!error && Array.isArray(profiles)) {
                 const schoolTeachers = profiles.filter(p => (p.role || '').toLowerCase() === 'teacher' && matchesSchoolNode(p, data));
-                const schoolPrincipal = profiles.find(p => (p.role || '').toLowerCase() === 'principal' && matchesSchoolNode(p, data));
+                const schoolPrincipal = profiles.find(p => (p.role || '').toLowerCase() === 'principal'
+                    && !window.isUnapprovedPrincipal(p) && matchesSchoolNode(p, data));
 
                 if (schoolPrincipal) {
                     assignedPrincipal = [schoolPrincipal.first_name, schoolPrincipal.last_name].filter(Boolean).join(' ').trim() || 'Not assigned';
@@ -290,11 +292,13 @@ function renderFacultyTable(facultyList) {
         return;
     }
 
+    // People type their own names and grades, so escape them.
+    const safe = (value) => String(value ?? '').replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
     facTable.innerHTML = facultyList.map(f => `
         <tr>
-            <td><strong>${f.code}</strong></td>
-            <td>${f.name}</td>
-            <td>${f.grade}</td>
+            <td><strong>${safe(f.code)}</strong></td>
+            <td>${safe(f.name)}</td>
+            <td>${safe(f.grade)}</td>
             <td>${f.model}</td>
             <td><span class="badge-status-active">Verified</span></td>
         </tr>

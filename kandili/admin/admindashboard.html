@@ -33,6 +33,11 @@
                     <i class="fas fa-school"></i>
                     <span>School Hub &amp; Nodes</span>
                 </a>
+                <a href="#principalsSection" class="app-sidebar-link">
+                    <i class="fas fa-user-check"></i>
+                    <span>Principal Accounts</span>
+                    <span class="principal-pending-badge" id="principalPendingNavBadge" hidden></span>
+                </a>
                 <a href="#demographicsSection" class="app-sidebar-link">
                     <i class="fas fa-chart-pie"></i>
                     <span>Demographics Overview</span>
@@ -145,6 +150,41 @@
                                     <td colspan="6" style="text-align:center; color:#64748b; padding:2rem;">No data available.</td>
                                 </tr>
                             </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- PRINCIPAL ACCOUNTS (supabase/principal_approval.sql) -->
+                <section class="card admin-card-full" id="principalsSection">
+                    <div class="directory-toolbar">
+                        <div class="toolbar-title-block">
+                            <h3><i class="fas fa-user-check text-blue"></i> Principal Accounts <span class="principal-pending-badge" id="principalPendingBadge" hidden></span></h3>
+                            <p>New principals can't see any school's records until you approve them. Check each person against your division's official list of school heads.</p>
+                        </div>
+                        <div class="toolbar-actions principal-filters">
+                            <label class="sr-only" for="principalStatusFilter">Show</label>
+                            <select id="principalStatusFilter" class="admin-search-input">
+                                <option value="all">All accounts</option>
+                                <option value="pending">Waiting for approval</option>
+                                <option value="active">Approved</option>
+                                <option value="declined">Declined or removed</option>
+                            </select>
+                            <label class="sr-only" for="principalAccountSearch">Search principal accounts</label>
+                            <input type="search" id="principalAccountSearch" class="admin-search-input" placeholder="Search name, email or school...">
+                        </div>
+                    </div>
+                    <div class="table-container school-table-scroll">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Person</th>
+                                    <th>School</th>
+                                    <th>Signed Up</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="principalAccountsBody"></tbody>
                         </table>
                     </div>
                 </section>
@@ -362,6 +402,32 @@
         </section>
     </div>
 
+    <div id="principalDecisionModal" class="school-modal-backdrop" role="presentation" aria-hidden="true" style="display: none;">
+        <section class="school-modal" role="dialog" aria-modal="true" aria-labelledby="principalDecisionTitle" aria-describedby="principalDecisionText">
+            <header class="school-modal-header">
+                <div>
+                    <h2 id="principalDecisionTitle"></h2>
+                    <p id="principalDecisionText"></p>
+                </div>
+                <button type="button" class="school-modal-close" id="principalDecisionClose" aria-label="Close dialog">&times;</button>
+            </header>
+            <form id="principalDecisionForm" novalidate>
+                <p class="principal-decision-warning" id="principalDecisionWarning" hidden></p>
+                <label class="principal-checked-row" id="principalCheckedRow">
+                    <input type="checkbox" id="principalChecked">
+                    <span>I checked this person against the official list of school heads.</span>
+                </label>
+                <label for="principalReason" id="principalReasonLabel">Reason</label>
+                <textarea id="principalReason" class="form-control" rows="3" maxlength="500"></textarea>
+                <p class="principal-decision-error" id="principalDecisionError" role="alert"></p>
+                <div class="school-modal-actions">
+                    <button type="button" class="btn-outline" id="principalDecisionCancel">Cancel</button>
+                    <button type="submit" class="btn-primary" id="principalDecisionSubmit">Approve</button>
+                </div>
+            </form>
+        </section>
+    </div>
+
     <!-- Application Script Stack -->
     <script src="../../static/js/supabaseClient.js"></script>
     <script src="../../static/js/activityLog.js"></script>
@@ -370,6 +436,7 @@
     <script src="../../js/sidebarToggle.js"></script>
     <script src="../../static/js/classSections.js"></script>
     <script src="../../js/superadminLogic.js"></script>
+    <script src="../../static/js/principalAccounts.js"></script>
     <script src="../../static/js/schoolRegistry.js"></script>
     <script src="../../static/js/adminSchoolManager.js"></script>
     <script src="../../static/js/workloadManager.js"></script>
