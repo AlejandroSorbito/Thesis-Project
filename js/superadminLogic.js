@@ -1,6 +1,6 @@
 // Admin dashboard: school switcher, demographics and faculty list.
 
-// School Node Profiles (metadata & sections; stats, principal, & faculty loaded live from Supabase)
+// School Node Profiles (metadata; sections, principal and faculty are loaded live from Supabase)
 const schoolData = {
     ROVCMS: {
         code: 'ROVCMS',
@@ -13,16 +13,7 @@ const schoolData = {
         principal: 'Not assigned',
         learners: '0',
         facultyCount: '0',
-        sections: [
-            { grade: 'Grade 1', name: 'Mabini', model: 'Self-Contained Advisory' },
-            { grade: 'Grade 1', name: 'Bonifacio', model: 'Self-Contained Advisory' },
-            { grade: 'Grade 2', name: 'Rizal', model: 'Self-Contained Advisory' },
-            { grade: 'Grade 2', name: 'Del Pilar', model: 'Self-Contained Advisory' },
-            { grade: 'Grade 3', name: 'Luna', model: 'Self-Contained Advisory' },
-            { grade: 'Grade 4', name: 'Diamond', model: 'Departmentalized Delivery' },
-            { grade: 'Grade 5', name: 'Emerald', model: 'Departmentalized Delivery' },
-            { grade: 'Grade 6', name: 'Ruby', model: 'Departmentalized Delivery' }
-        ],
+        sections: [],
         faculty: []
     },
     LJES: {
@@ -36,13 +27,7 @@ const schoolData = {
         principal: 'Not assigned',
         learners: '0',
         facultyCount: '0',
-        sections: [
-            { grade: 'Grade 1', name: 'Sampaguita', model: 'Self-Contained Advisory' },
-            { grade: 'Grade 2', name: 'Camia', model: 'Self-Contained Advisory' },
-            { grade: 'Grade 3', name: 'Ilang-Ilang', model: 'Self-Contained Advisory' },
-            { grade: 'Grade 4', name: 'Narra', model: 'Departmentalized Delivery' },
-            { grade: 'Grade 5', name: 'Molave', model: 'Departmentalized Delivery' }
-        ],
+        sections: [],
         faculty: []
     },
     SMES: {
@@ -56,12 +41,7 @@ const schoolData = {
         principal: 'Not assigned',
         learners: '0',
         facultyCount: '0',
-        sections: [
-            { grade: 'Grade 1', name: 'Aguinaldo', model: 'Self-Contained Advisory' },
-            { grade: 'Grade 2', name: 'Quezon', model: 'Self-Contained Advisory' },
-            { grade: 'Grade 5', name: 'Tandang Sora', model: 'Departmentalized Delivery' },
-            { grade: 'Grade 6', name: 'Lapu-Lapu', model: 'Departmentalized Delivery' }
-        ],
+        sections: [],
         faculty: []
     }
 };
@@ -93,8 +73,7 @@ document.addEventListener('DOMContentLoaded', () => {
     renderManagedSchools();
 
     // Initialize Forms & Search
-    initModelAutoSelector();
-    initSectionCreation();
+    initSectionManager();
     initFacultySearch();
 
     // Initial Render
@@ -121,10 +100,12 @@ function initSchoolFilter() {
     schoolFilter?.addEventListener('change', () => {
         const schoolKey = schoolFilter.value;
         if (schoolKey === 'all') {
+            viewingAllSchools = true;
             loadAllSchoolsConsolidated();
             return;
         }
         if (!schoolData[schoolKey]) return;
+        viewingAllSchools = false;
 
         currentSelectedSchool = schoolKey;
         loadSchoolData(schoolKey);
@@ -155,6 +136,7 @@ async function loadSchoolData(schoolKey) {
     const data = schoolData[schoolKey];
     if (!data) return;
     currentSelectedSchool = schoolKey;
+    viewingAllSchools = false;
 
     const schoolFilter = document.getElementById('adminSchoolFilter');
     if (schoolFilter && schoolFilter.value !== 'all') schoolFilter.value = schoolKey;
@@ -187,33 +169,17 @@ async function loadSchoolData(schoolKey) {
     if (facultyEl) facultyEl.textContent = '0';
     if (princEl) princEl.textContent = 'Loading...';
 
-    // Compute primary (Grades 1-3) and intermediate (Grades 4-6) section counts dynamically
-    const sections = data.sections || [];
-    const primaryCount = sections.filter(s => /Grade\s*[1-3]/i.test(s.grade)).length;
-    const intermediateCount = sections.filter(s => /Grade\s*[4-6]/i.test(s.grade)).length;
-    if (priSecEl) priSecEl.textContent = String(primaryCount);
-    if (intSecEl) intSecEl.textContent = String(intermediateCount);
+    // Section counts are filled in by the section manager once the sections load.
+    if (priSecEl) priSecEl.textContent = '…';
+    if (intSecEl) intSecEl.textContent = '…';
 
     // Update labels in forms and sections
     document.querySelectorAll('.activeSchoolCodeLabel').forEach(el => {
         el.textContent = data.code;
     });
 
-    // Populate Sections Table
-    const secTable = document.getElementById('sectionsTableBody');
-    if (secTable) {
-        if (sections.length === 0) {
-            secTable.innerHTML = `<tr><td colspan="3" style="text-align:center; color:#64748b; padding:1.5rem;">No sections registered for this school node.</td></tr>`;
-        } else {
-            secTable.innerHTML = sections.map(s => `
-                <tr>
-                    <td><strong>${s.grade}</strong></td>
-                    <td>${s.name}</td>
-                    <td><span class="badge-status-active">${s.model}</span></td>
-                </tr>
-            `).join('');
-        }
-    }
+    // Sections of this school (supabase/class_sections.sql)
+    sectionManager?.reload();
 
     // Fetch live faculty count, roster, and assigned principal from Supabase
     let liveFaculty = [];
@@ -272,9 +238,14 @@ async function loadAllSchoolsConsolidated() {
     if (princEl) princEl.textContent = 'Division Wide';
     if (learnersEl) learnersEl.textContent = '0';
 
-    const allSections = Object.values(schoolData).flatMap(s => s.sections || []);
-    if (priSecEl) priSecEl.textContent = String(allSections.filter(s => /Grade\s*[1-3]/i.test(s.grade)).length);
-    if (intSecEl) intSecEl.textContent = String(allSections.filter(s => /Grade\s*[4-6]/i.test(s.grade)).length);
+    // Section counts across all schools for the school year in the section form.
+    if (priSecEl) priSecEl.textContent = '…';
+    if (intSecEl) intSecEl.textContent = '…';
+    sectionManager?.reload();
+    countAllSections().then(({ primary, intermediate }) => {
+        if (priSecEl) priSecEl.textContent = primary;
+        if (intSecEl) intSecEl.textContent = intermediate;
+    });
 
     document.querySelectorAll('.activeSchoolCodeLabel').forEach(el => {
         el.textContent = 'ALL';
@@ -330,43 +301,46 @@ function renderFacultyTable(facultyList) {
     `).join('');
 }
 
-// Auto-Select Model (Grades 1-3 vs 4-6)
-function initModelAutoSelector() {
-    const gradeSelect = document.getElementById('secGrade');
-    const modelInput = document.getElementById('secModel');
+// Sections of the selected school (static/js/classSections.js). With "All
+// District Schools" selected there is no single school, so the form waits.
+let sectionManager = null;
+let viewingAllSchools = false;
 
-    gradeSelect?.addEventListener('change', () => {
-        const val = gradeSelect.value;
-        if (val.includes('Grade 1') || val.includes('Grade 2') || val.includes('Grade 3')) {
-            modelInput.value = 'Self-Contained Advisory (Single Class)';
-        } else {
-            modelInput.value = 'Departmentalized Delivery (Multi-Subject)';
+function initSectionManager() {
+    if (!window.ClassSections) return;
+    sectionManager = window.ClassSections.mount({
+        form: document.getElementById('createSectionForm'),
+        gradeSelect: document.getElementById('secGrade'),
+        nameInput: document.getElementById('secName'),
+        yearInput: document.getElementById('secSchoolYear'),
+        modelInput: document.getElementById('secModel'),
+        tableBody: document.getElementById('sectionsTableBody'),
+        getSchool: () => {
+            if (viewingAllSchools) return null;
+            const school = schoolData[currentSelectedSchool];
+            return school ? { schoolId: school.schoolId, label: school.code } : null;
+        },
+        onChange: (sections, error) => {
+            if (viewingAllSchools) return;
+            const priSecEl = document.getElementById('demoPrimarySec');
+            const intSecEl = document.getElementById('demoIntermediateSec');
+            if (priSecEl) priSecEl.textContent = error ? '—' : String(sections.filter(s => s.grade_level <= 3).length);
+            if (intSecEl) intSecEl.textContent = error ? '—' : String(sections.filter(s => s.grade_level >= 4).length);
         }
     });
 }
 
-// Add Section to Current School
-function initSectionCreation() {
-    const form = document.getElementById('createSectionForm');
-    form?.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const grade = document.getElementById('secGrade').value;
-        const name = document.getElementById('secName').value.trim();
-        const model = document.getElementById('secModel').value;
-
-        if (!name || !schoolData[currentSelectedSchool]) return;
-
-        schoolData[currentSelectedSchool].sections.unshift({
-            grade,
-            name,
-            model
-        });
-
-        alert(`Section "${name}" added to ${currentSelectedSchool}!`);
-        form.reset();
-        document.getElementById('secModel').value = 'Self-Contained Advisory (Single Class)';
-        loadSchoolData(currentSelectedSchool);
-    });
+async function countAllSections() {
+    const year = window.normaliseSchoolYear(document.getElementById('secSchoolYear')?.value) || window.currentSchoolYear();
+    const { data, error } = await window.supabaseClient
+        .from('class_sections')
+        .select('grade_level')
+        .eq('school_year', year);
+    if (error) return { primary: '—', intermediate: '—' };
+    return {
+        primary: String((data || []).filter(s => s.grade_level <= 3).length),
+        intermediate: String((data || []).filter(s => s.grade_level >= 4).length)
+    };
 }
 
 // Faculty Filter Search

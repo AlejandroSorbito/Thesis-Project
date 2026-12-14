@@ -61,6 +61,10 @@
                     <i class="fas fa-triangle-exclamation"></i>
                     <span>High-Risk Hotlist</span>
                 </a>
+                <a href="#section-class-sections" class="app-sidebar-link">
+                    <i class="fas fa-layer-group"></i>
+                    <span>Class Sections</span>
+                </a>
                 <a href="#section-reports" class="app-sidebar-link">
                     <i class="fas fa-folder-open"></i>
                     <span>Faculty Reports</span>
@@ -517,6 +521,57 @@
                 </section>
 
                 <!-- SECTION 7: FACULTY REPORTS MANAGEMENT -->
+                <section id="section-class-sections" style="margin-top: 2.5rem;">
+                    <div class="card sections-card">
+                        <div class="requests-head">
+                            <div>
+                                <h3><i class="fas fa-layer-group"></i> Class Sections <span class="requests-count sections-count" id="principalSectionsCount"></span></h3>
+                                <p class="sections-note" id="principalSectionsNote">Loading your school...</p>
+                            </div>
+                        </div>
+                        <div class="sections-layout">
+                            <form id="createSectionForm" class="sections-form">
+                                <div class="sections-form-row">
+                                    <label for="secGrade">Grade</label>
+                                    <select id="secGrade" required>
+                                        <option value="1">Grade 1</option>
+                                        <option value="2">Grade 2</option>
+                                        <option value="3">Grade 3</option>
+                                        <option value="4">Grade 4</option>
+                                        <option value="5">Grade 5</option>
+                                        <option value="6">Grade 6</option>
+                                    </select>
+                                </div>
+                                <div class="sections-form-row">
+                                    <label for="secName">Section name</label>
+                                    <input type="text" id="secName" placeholder="e.g. Rizal" maxlength="60" required>
+                                </div>
+                                <div class="sections-form-row">
+                                    <label for="secSchoolYear">School year</label>
+                                    <input type="text" id="secSchoolYear" placeholder="e.g. 2026-2027" required>
+                                </div>
+                                <button type="submit" class="btn-primary"><i class="fas fa-plus"></i> Add Section</button>
+                                <p class="sections-hint">Grades 1&ndash;3 are self-contained; Grades 4&ndash;6 are departmentalized.</p>
+                            </form>
+                            <div class="table-wrapper sections-table-wrapper">
+                                <table class="reallocation-table sections-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Grade</th>
+                                            <th>Section</th>
+                                            <th>Delivery Model</th>
+                                            <th><span class="sr-only">Actions</span></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="sectionsTableBody">
+                                        <tr><td colspan="4" class="realloc-empty">Loading sections...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
                 <section id="section-reports" class="content-card principal-reports-card" style="margin-top: 2.5rem;">
                     <div class="reports-header">
                         <div>
@@ -611,5 +666,8 @@
     <script src="../../static/js/activityLog.js"></script>
     <script src="../../static/js/principalRequests.js"></script>
     <script src="../../static/js/principalDashboard.js"></script>
+    <script src="../../static/js/schoolRegistry.js"></script>
+    <script src="../../static/js/classSections.js"></script>
+    <script src="../../static/js/principalSections.js"></script>
 </body>
 </html>

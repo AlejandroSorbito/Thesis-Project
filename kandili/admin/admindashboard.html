@@ -190,7 +190,7 @@
                         <div class="card-header-clean">
                             <div>
                                 <h3><i class="fas fa-plus-circle text-blue"></i> Add Section to <span class="activeSchoolCodeLabel">ROVCMS</span></h3>
-                                <p>Provision a new grade section for the active school.</p>
+                                <p>Add a grade section to the selected school.</p>
                             </div>
                         </div>
 
@@ -199,29 +199,35 @@
                                 <div class="form-group">
                                     <label for="secGrade">Grade Level <span class="required-star">*</span></label>
                                     <select id="secGrade" class="form-control" required>
-                                        <option value="Grade 1">Grade 1 (Single Class Advisory)</option>
-                                        <option value="Grade 2" selected>Grade 2 (Single Class Advisory)</option>
-                                        <option value="Grade 3">Grade 3 (Single Class Advisory)</option>
-                                        <option value="Grade 4">Grade 4 (Multi-Subject Departmental)</option>
-                                        <option value="Grade 5">Grade 5 (Multi-Subject Departmental)</option>
-                                        <option value="Grade 6">Grade 6 (Multi-Subject Departmental)</option>
+                                        <option value="1">Grade 1</option>
+                                        <option value="2">Grade 2</option>
+                                        <option value="3">Grade 3</option>
+                                        <option value="4">Grade 4</option>
+                                        <option value="5">Grade 5</option>
+                                        <option value="6">Grade 6</option>
                                     </select>
                                 </div>
                                 <div class="form-group">
                                     <label for="secName">Section Name <span class="required-star">*</span></label>
-                                    <input type="text" id="secName" class="form-control" placeholder="e.g. Mabini, Rizal, Sampaguita" required />
+                                    <input type="text" id="secName" class="form-control" placeholder="e.g. Mabini, Rizal, Sampaguita" maxlength="60" required />
                                 </div>
                             </div>
 
                             <div class="form-group">
+                                <label for="secSchoolYear">School Year <span class="required-star">*</span></label>
+                                <input type="text" id="secSchoolYear" class="form-control" placeholder="e.g. 2026-2027" required />
+                                <span class="field-hint">The table on the right shows the sections for this school year.</span>
+                            </div>
+
+                            <div class="form-group">
                                 <label for="secModel">Teaching Delivery Model</label>
-                                <input type="text" id="secModel" class="form-control" value="Self-Contained Advisory (Single Class)" readonly />
+                                <input type="text" id="secModel" class="form-control" value="" readonly />
                                 <span class="field-hint">Auto-detected: Grades 1–3 use Self-Contained; Grades 4–6 use Departmentalized.</span>
                             </div>
 
                             <div class="form-actions-right">
                                 <button type="submit" class="btn-primary">
-                                    <i class="fas fa-check"></i> Provision Section
+                                    <i class="fas fa-plus"></i> Add Section
                                 </button>
                             </div>
                         </form>
@@ -232,7 +238,7 @@
                         <div class="card-header-clean">
                             <div>
                                 <h3><i class="fas fa-layer-group text-blue"></i> Existing Sections (<span class="activeSchoolCodeLabel">ROVCMS</span>)</h3>
-                                <p>Current registered sections and class models.</p>
+                                <p>Sections recorded for the school year in the form.</p>
                             </div>
                         </div>
 
@@ -243,11 +249,12 @@
                                         <th>Grade</th>
                                         <th>Section Name</th>
                                         <th>Delivery Model</th>
+                                        <th><span class="sr-only">Actions</span></th>
                                     </tr>
                                 </thead>
                                 <tbody id="sectionsTableBody">
                                     <tr>
-                                        <td colspan="3" style="text-align:center; color:#64748b; padding:2rem;">No data available.</td>
+                                        <td colspan="4" style="text-align:center; color:#64748b; padding:2rem;">Loading sections...</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -355,6 +362,7 @@
     <script src="../../static/js/authGuard.js" data-allowed-roles="admin"></script>
     <script src="../../static/js/logout.js"></script>
     <script src="../../js/sidebarToggle.js"></script>
+    <script src="../../static/js/classSections.js"></script>
     <script src="../../js/superadminLogic.js"></script>
     <script src="../../static/js/schoolRegistry.js"></script>
     <script src="../../static/js/adminSchoolManager.js"></script>
