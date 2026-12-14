@@ -55,3 +55,5 @@
     }
 
 }
+
+.register-card .form-group[hidden] { display: none; }
