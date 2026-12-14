@@ -5,7 +5,7 @@
 const DIRECTORY_COLUMNS = `
     id, role, first_name, last_name, teacher_code, school, assigned_institution,
     department, grade_level, advisory_class, deped_employee_id, plantilla_item_no,
-    prc_license_no, employment_status, years_in_service, educational_attainment,
+    prc_license_no, employment_status, years_in_service, year_started, educational_attainment,
     class_program, teaching_loads ( * ), ancillary_duties ( * )`;
 
 // Form field id -> profiles column, for the fields saved as text.
@@ -191,7 +191,7 @@ function openEditor(id) {
         const field = byId(fieldId);
         if (field) field.value = person[column] ?? '';
     });
-    byId('editYearsInService').value = person.years_in_service ?? '';
+    byId('editYearStarted').value = window.yearStartedInputValue(person);
     byId('editTeacherCode').value = person.teacher_code || 'Not assigned';
     byId('editRole').value = roleLabel(person.role);
     fillSchoolChoices(person.school || '');
@@ -216,13 +216,14 @@ async function saveEditor() {
     });
     updates.school = byId('editSchool').value || null;
 
-    const yearsText = byId('editYearsInService').value.trim();
-    const years = yearsText === '' ? null : Number(yearsText);
-    if (years !== null && (!Number.isInteger(years) || years < 0 || years > 60)) {
-        alert('Years in service must be a whole number from 0 to 60.');
+    const yearStarted = window.readYearStarted(byId('editYearStarted'));
+    if (yearStarted.error) {
+        alert(yearStarted.error);
+        byId('editYearStarted').focus();
         return;
     }
-    updates.years_in_service = years;
+    updates.year_started = yearStarted.year;
+    updates.years_in_service = yearStarted.year === null ? null : window.yearsInServiceFrom(yearStarted.year);
 
     if (!updates.first_name || !updates.last_name) {
         alert('First and last name are required.');

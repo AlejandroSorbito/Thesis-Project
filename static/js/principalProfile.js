@@ -5,7 +5,7 @@ const REQUIRED_HR_FIELDS = [
     'plantilla_item_no',
     'prc_license_no',
     'employment_status',
-    'years_in_service',
+    'year_started',
     'educational_attainment',
     'contact_number'
 ];
@@ -72,7 +72,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         setText('displayPlantilla', profile.plantilla_item_no);
         setText('displayPrcLicense', profile.prc_license_no);
         setText('displayEmploymentStatus', profile.employment_status);
-        setText('displayYearsService', isFilled(profile.years_in_service) ? `${profile.years_in_service} Years` : null);
+        setText('displayYearsService', window.yearStartedLabel(profile));
         setText('displayInstitution', profile.assigned_institution || profile.school);
         setText('displayDivision', profile.division);
         setText('displayDepartment', profile.department);
@@ -118,7 +118,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
         document.getElementById('editInstitution').value = profile.assigned_institution || profile.school || '';
         document.getElementById('editMiddleName').value = profile.middle_name || user.user_metadata?.middle_name || '';
-        document.getElementById('editYearsInService').value = profile.years_in_service ?? '';
+        document.getElementById('editYearStarted').value = window.yearStartedInputValue(profile);
         editModal.classList.add('active');
         document.body.style.overflow = 'hidden';
     }
@@ -144,8 +144,14 @@ document.addEventListener('DOMContentLoaded', async () => {
         Object.entries(EDIT_FIELDS).forEach(([inputId, column]) => {
             updates[column] = document.getElementById(inputId).value.trim();
         });
-        const years = document.getElementById('editYearsInService').value;
-        updates.years_in_service = years ? Number(years) : null;
+        const yearStarted = window.readYearStarted(document.getElementById('editYearStarted'));
+        if (yearStarted.error) {
+            alert(yearStarted.error);
+            document.getElementById('editYearStarted').focus();
+            return;
+        }
+        updates.year_started = yearStarted.year;
+        updates.years_in_service = yearStarted.year === null ? null : window.yearsInServiceFrom(yearStarted.year);
 
         const submitBtn = editForm.querySelector('button[type="submit"]');
         const submitLabel = submitBtn?.innerHTML;

@@ -41,7 +41,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         document.getElementById('display-plantilla').innerText = profile.plantilla_item_no || "Not set";
         document.getElementById('display-prc').innerText = profile.prc_license_no || "Not set";
         document.getElementById('display-status').innerText = profile.employment_status || "Not set";
-        document.getElementById('display-years').innerText = profile.years_in_service !== null && profile.years_in_service !== undefined ? `${profile.years_in_service} Years` : "Not set";
+        document.getElementById('display-years').innerText = window.yearStartedLabel(profile) || "Not set";
         
         document.getElementById('display-institution').innerText = profile.assigned_institution || "Not set";
         document.getElementById('display-division').innerText = profile.division || "Not set";
@@ -68,7 +68,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             profile.plantilla_item_no,
             profile.prc_license_no,
             profile.employment_status,
-            profile.years_in_service,
+            profile.year_started ?? profile.years_in_service,
             profile.educational_attainment,
             profile.contact_number
         ];
@@ -93,7 +93,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         document.getElementById('input-plantilla').value = profile.plantilla_item_no || "";
         document.getElementById('input-prc').value = profile.prc_license_no || "";
         document.getElementById('input-status').value = profile.employment_status || "";
-        document.getElementById('input-years').value = profile.years_in_service || "";
+        document.getElementById('input-year-started').value = window.yearStartedInputValue(profile);
         document.getElementById('input-institution').value = profile.assigned_institution || "";
         document.getElementById('input-division').value = profile.division || "";
         document.getElementById('input-department').value = profile.department || "";
@@ -133,6 +133,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     editForm.addEventListener('submit', async (e) => {
         e.preventDefault();
 
+        const yearStarted = window.readYearStarted(document.getElementById('input-year-started'));
+        if (yearStarted.error) {
+            alert(yearStarted.error);
+            document.getElementById('input-year-started').focus();
+            return;
+        }
+
         // Gather all inputs
         const updatedData = {
             first_name: document.getElementById('input-firstName').value,
@@ -141,7 +148,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             plantilla_item_no: document.getElementById('input-plantilla').value,
             prc_license_no: document.getElementById('input-prc').value,
             employment_status: document.getElementById('input-status').value,
-            years_in_service: document.getElementById('input-years').value ? parseInt(document.getElementById('input-years').value) : null,
+            year_started: yearStarted.year,
+            years_in_service: yearStarted.year === null ? null : window.yearsInServiceFrom(yearStarted.year),
             assigned_institution: document.getElementById('input-institution').value,
             division: document.getElementById('input-division').value,
             department: document.getElementById('input-department').value,

@@ -187,16 +187,16 @@
                                 <input type="text" id="input-status" placeholder="e.g. Permanent">
                             </div>
                             
-                            <!-- Years in Service with Stacked Chevrons -->
+                            <!-- Year started in service; years in service is worked out from it -->
                             <div class="form-group flex-2">
-                                <label for="input-years">Years in Service</label>
+                                <label for="input-year-started">Year Started</label>
                                 <div class="stepper-input-wrapper">
-                                    <input type="number" id="input-years" min="0" value="0" placeholder="0">
+                                    <input type="number" id="input-year-started" data-year-started step="1" inputmode="numeric" placeholder="e.g. 2015">
                                     <div class="stepper-arrow-buttons">
-                                        <button type="button" class="arrow-btn up" id="stepUpBtn" aria-label="Increase years">
+                                        <button type="button" class="arrow-btn up" id="stepUpBtn" aria-label="Later year">
                                             <i class="fas fa-chevron-up"></i>
                                         </button>
-                                        <button type="button" class="arrow-btn down" id="stepDownBtn" aria-label="Decrease years">
+                                        <button type="button" class="arrow-btn down" id="stepDownBtn" aria-label="Earlier year">
                                             <i class="fas fa-chevron-down"></i>
                                         </button>
                                     </div>
@@ -266,7 +266,7 @@
                                         <p id="display-status">Not set</p>
                                     </div>
                                     <div class="stat-item">
-                                        <label>Years in Service</label>
+                                        <label>Year Started</label>
                                         <p id="display-years">Not set</p>
                                     </div>
                                 </div>
@@ -364,30 +364,21 @@
     <script src="../../static/js/authGuard.js" data-allowed-roles="teacher,principal"></script>
     <script src="../../static/js/logout.js"></script>
     <script src="../../js/sidebarToggle.js"></script>
+    <script src="../../static/js/yearStarted.js"></script>
     <script src="../../static/js/teacherProfile.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            // Stepper Arrow Logic
-            const yearInput = document.getElementById('input-years');
-            const upBtn = document.getElementById('stepUpBtn');
-            const downBtn = document.getElementById('stepDownBtn');
-
-            if (yearInput && upBtn) {
-                upBtn.addEventListener('click', () => {
-                    yearInput.value = (parseInt(yearInput.value, 10) || 0) + 1;
-                    yearInput.dispatchEvent(new Event('change'));
-                });
-            }
-
-            if (yearInput && downBtn) {
-                downBtn.addEventListener('click', () => {
-                    const current = parseInt(yearInput.value, 10) || 0;
-                    if (current > 0) {
-                        yearInput.value = current - 1;
-                        yearInput.dispatchEvent(new Event('change'));
-                    }
-                });
-            }
+            // Year started stepper: an empty box starts at this year.
+            const yearInput = document.getElementById('input-year-started');
+            const step = (delta) => {
+                const thisYear = new Date().getFullYear();
+                const current = parseInt(yearInput.value, 10) || thisYear;
+                const next = yearInput.value ? current + delta : thisYear;
+                yearInput.value = Math.min(thisYear, Math.max(window.YEAR_STARTED_MIN || 1950, next));
+                yearInput.dispatchEvent(new Event('change'));
+            };
+            document.getElementById('stepUpBtn')?.addEventListener('click', () => step(1));
+            document.getElementById('stepDownBtn')?.addEventListener('click', () => step(-1));
         });
     </script>
 </body>
