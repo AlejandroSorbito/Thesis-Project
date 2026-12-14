@@ -493,3 +493,36 @@
     white-space: nowrap;
     border: 0;
 }
+
+/* ---------- Learner Assessment & Grades Storage ---------- */
+.grades-title { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+.grades-controls { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; margin-left: auto; }
+.grades-controls .btn-link { margin-left: 0; }
+.grades-controls .btn-sm { padding: 0.35rem 0.85rem; font-size: 0.8rem; }
+.grades-controls .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+.grades-select { padding: 0.35rem 0.65rem; border: 1.5px solid #cbd5e1; border-radius: 6px; font-size: 0.8rem; background: #fff; }
+.grades-status { margin: 0 0 0.5rem; font-size: 0.85rem; color: #475569; }
+.grades-status:empty { display: none; }
+.grades-status--pending { color: #b45309; font-weight: 600; }
+.grades-status--ok { color: #047857; font-weight: 600; }
+.grades-status--error { color: #b91c1c; font-weight: 600; }
+.grades-warnings { margin: 0 0 0.75rem; padding: 0.6rem 0.9rem 0.6rem 1.8rem; background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; color: #92400e; font-size: 0.8rem; }
+.grades-summary { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.75rem; }
+.grades-chip { background: #f1f5f9; color: #334155; border-radius: 999px; padding: 0.2rem 0.7rem; font-size: 0.78rem; }
+.grades-table-wrapper { max-height: 360px; overflow: auto; }
+.grades-table th { white-space: nowrap; position: sticky; top: 0; z-index: 1; }
+.grades-num { color: #94a3b8; }
+.grades-lrn { font-variant-numeric: tabular-nums; color: #475569; }
+.grades-name { font-weight: 600; color: #0f172a; white-space: nowrap; }
+.grades-cell, .grades-average { text-align: center; font-variant-numeric: tabular-nums; }
+.grades-cell--low { color: #b91c1c; font-weight: 700; }
+.grades-cell--missing { color: #cbd5e1; }
+.grades-average { font-weight: 800; color: #0f172a; cursor: help; }
+.grades-empty { text-align: center; color: #64748b; padding: 2rem !important; }
+.grade-desc { display: inline-block; border-radius: 4px; padding: 2px 8px; font-size: 0.72rem; font-weight: 700; white-space: nowrap; }
+.grade-desc--outstanding { background: #dcfce7; color: #15803d; }
+.grade-desc--vs { background: #e0f2fe; color: #0369a1; }
+.grade-desc--s { background: #eef2ff; color: #4338ca; }
+.grade-desc--fs { background: #fef3c7; color: #92400e; }
+.grade-desc--dnme { background: #fee2e2; color: #b91c1c; }
+.grade-desc--none { background: #f1f5f9; color: #64748b; }

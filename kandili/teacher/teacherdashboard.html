@@ -473,45 +473,42 @@
 
                 <!-- STUDENT GRADES & ASSESSMENT STORAGE -->
                 <section class="content-card" id="student-grades-section">
-                    <div class="card-title" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+                    <div class="card-title grades-title">
                         <div>
                             <i class="fas fa-graduation-cap text-blue"></i> Learner Assessment &amp; Grades Storage
                             <span class="card-title-meta" id="gradesAdvisoryMeta"></span>
                         </div>
-                        <div style="display: flex; gap: 0.5rem; align-items: center;">
-                            <input type="file" id="gradeFileInput" accept=".xlsx, .xls, .csv" hidden>
-                            <button id="uploadGradesBtn" class="btn-primary btn-sm" type="button" style="margin-left: auto;"><i class="fas fa-upload"></i> Upload Grades</button>
-                            <select id="gradeQuarterFilter" style="padding: 0.35rem 0.65rem; border: 1.5px solid #cbd5e1; border-radius: 6px; font-size: 0.8rem; background: #fff;">
-                                <option value="Q1" selected>Quarter 1 (Trimester 1)</option>
-                                <option value="Q2">Quarter 2 (Trimester 1)</option>
-                                <option value="Q3">Quarter 3 (Trimester 2)</option>
-                                <option value="Q4">Quarter 4 (Trimester 3)</option>
+                        <div class="grades-controls">
+                            <label class="sr-only" for="gradeQuarterFilter">Grading period</label>
+                            <select id="gradeQuarterFilter" class="grades-select">
+                                <option value="Q1" selected>Quarter 1</option>
+                                <option value="Q2">Quarter 2</option>
+                                <option value="Q3">Quarter 3</option>
+                                <option value="Q4">Quarter 4</option>
                             </select>
-                            <button type="button" class="btn-primary" id="saveGradesBtn" style="padding: 0.35rem 0.85rem; font-size: 0.8rem;">
-                                <i class="fas fa-save"></i> Save Records
-                            </button>
+                            <input type="file" id="gradeFileInput" accept=".xlsx,.xls,.xlsm,.ods,.csv" hidden>
+                            <button id="uploadGradesBtn" class="btn-outline btn-sm" type="button"><i class="fas fa-upload"></i> Upload Class List</button>
+                            <button type="button" class="btn-primary btn-sm" id="saveGradesBtn" disabled><i class="fas fa-save"></i> Save Records</button>
+                            <button type="button" class="btn-link btn-link--danger" id="clearGradesBtn" hidden>Delete saved</button>
                         </div>
                     </div>
-                    <div class="data-table-wrapper" style="max-height: 280px; overflow-y: auto;">
-                        <table class="data-table">
-                            <thead>
-                                <tr>
-                                    <th>LRN</th>
-                                    <th>Learner Full Name</th>
-                                    <th>Filipino</th>
-                                    <th>English</th>
-                                    <th>Mathematics</th>
-                                    <th>Science</th>
-                                    <th>Araling Panlipunan (AP)</th>
-                                    <th>MAPEH</th>
-                                    <th>GMRC / Values Education</th>
-                                    <th>EPP (Edukasyong Pantahanan at Pangkabuhayan)</th>
-                                    <th>General Average</th>
-                                    <th>DepEd Status</th>
-                                </tr>
+                    <p class="card-intro">
+                        School year <strong id="gradesSchoolYear">&mdash;</strong>. Upload a spreadsheet with one row per learner (LRN, learner name) and one column per learning area.
+                        The General Average is the average of all learning areas, each with equal weight, reported as a whole number (DepEd Order No. 8, s. 2015).
+                        Only you can see saved grades.
+                        <a href="../../static/samples/class-grades-template.csv" download>Download the template</a> &middot;
+                        <a href="../../static/samples/sample-class-grades-grade5.xlsx" download>sample class list (fictional learners)</a>
+                    </p>
+                    <p class="grades-status" id="gradesStatus" aria-live="polite"></p>
+                    <ul class="grades-warnings" id="gradesWarnings" hidden></ul>
+                    <div class="grades-summary" id="gradesSummary" hidden></div>
+                    <div class="data-table-wrapper grades-table-wrapper">
+                        <table class="data-table grades-table">
+                            <thead id="studentGradesTableHead">
+                                <tr><th>LRN</th><th>Learner</th><th>General Average</th><th>Descriptor</th></tr>
                             </thead>
                             <tbody id="studentGradesTableBody">
-                                <tr><td colspan="12" style="text-align:center; color:#64748b; padding:2rem;">No student grades recorded yet.</td></tr>
+                                <tr><td colspan="4" class="grades-empty">Loading saved grades...</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -968,6 +965,7 @@
     <script src="../../static/js/workloadManager.js"></script>
     <script src="../../static/js/classProgramImport.js"></script>
     <script src="../../static/js/teacherRequests.js"></script>
+    <script src="../../static/js/learnerGrades.js"></script>
     <script src="../../static/js/profileCompletionReminder.js"></script>
     <script src="../../js/teacherdashboard-ui.js"></script>
 
@@ -1012,10 +1010,6 @@
                 }
             })();
 
-            // SAVE GRADES INTERACTION
-            document.getElementById('saveGradesBtn')?.addEventListener('click', () => {
-                alert("Learner quarterly grades saved successfully in local storage!");
-            });
 
         });
 
