@@ -63,8 +63,9 @@ async function handleAssessmentSubmit(event) {
         if (error) throw error;
         await window.logActivity?.('assessment.submit', 'MBI-ES well-being check-in');
 
-        localStorage.setItem('kandili_trimester_assessed', 'true');
-        sessionStorage.setItem('kandili_trimester_assessed', 'true');
+        // Older versions remembered "assessed" in the browser for every account.
+        localStorage.removeItem('kandili_trimester_assessed');
+        sessionStorage.removeItem('kandili_trimester_assessed');
 
         if (resultDiv) {
             resultDiv.style.display = 'block';

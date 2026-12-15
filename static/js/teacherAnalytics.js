@@ -1,157 +1,147 @@
+// Teacher's own MBI-ES results: latest scores, risk index over time, and the
+// history of every assessment. Nothing is shown until there is real data.
 let trendChartInstance = null;
 
-document.addEventListener('DOMContentLoaded', async () => {
-    // Fetch real assessment data
-    await loadTeacherAnalytics();
-});
+const TIER_LABELS = { high: 'High Risk', moderate: 'Moderate Risk', low: 'Low Risk' };
+const TIER_COLORS = { high: '#be123c', moderate: '#b45309', low: '#15803d' };
+// Severity colours for the subscale notes; 'concern' comes from classifyMbiSubscales.
+const CONCERN_CLASSES = { high: 'text-crimson', moderate: 'text-amber', low: 'text-green' };
+
+document.addEventListener('DOMContentLoaded', loadTeacherAnalytics);
+
+function show(id, visible = true) {
+    const element = document.getElementById(id);
+    if (element) element.hidden = !visible;
+}
+
+function setText(id, text) {
+    const element = document.getElementById(id);
+    if (element) element.textContent = text;
+}
+
+function formatDate(value, options = { month: 'short', day: 'numeric', year: 'numeric' }) {
+    return new Date(value).toLocaleDateString('en-US', options);
+}
+
+// DepEd school years run June to May; an assessment belongs to the year it was taken in.
+function schoolYearOf(value) {
+    const date = new Date(value);
+    const start = date.getMonth() >= 5 ? date.getFullYear() : date.getFullYear() - 1;
+    return `${start}-${start + 1}`;
+}
 
 async function loadTeacherAnalytics() {
     try {
         const { data: { session } } = await window.supabaseClient.auth.getSession();
         if (!session) return;
 
-        // Query the teacher's past burnout assessments ordered by date
         const { data: logs, error } = await window.supabaseClient
             .from('burnout_assessments')
-            .select('*')
+            .select('id, ee_score, dp_score, pa_score, risk_index, created_at')
             .eq('teacher_id', session.user.id)
             .order('created_at', { ascending: false });
+        if (error) throw error;
 
-        if (error) {
-            console.error("Error fetching burnout analytics:", error.message);
+        if (!logs || logs.length === 0) {
+            show('analyticsEmpty');
             return;
         }
 
-        if (!logs || logs.length === 0) return;
-
-        // Most recent assessment
-        const latest = logs[0];
-
-        // Update Metric Cards
-        updateMetricCards(latest, logs);
-
-        // Populate History Log Table
+        updateMetricCards(logs[0], logs[1]);
         renderHistoryTable(logs);
-
-        // Render Longitudinal Chart.js
         renderTrajectoryChart(logs.slice().reverse());
-
+        ['analyticsResults', 'analyticsTrend', 'analyticsHistory'].forEach((id) => show(id));
     } catch (err) {
-        console.error("Failed to load teacher analytics:", err);
+        console.error('Failed to load teacher analytics:', err);
+        setText('analyticsError', `Could not load your assessments: ${err.message || err}. Refresh the page to try again.`);
+        show('analyticsError');
     }
 }
 
-function updateMetricCards(latest, logs) {
-    // Overall Risk Index Card
-    const riskNum = document.querySelector('.metric-card .metric-number');
-    const riskBadge = document.querySelector('.metric-card .badge-subscale-status');
-    const riskFooter = document.querySelector('.metric-card .metric-footer');
+function updateMetricCards(latest, previous) {
+    const risk = Number(latest.risk_index);
+    const tier = window.riskTierFromIndex(risk);
 
-    if (riskNum) riskNum.textContent = latest.risk_index;
+    const riskValue = document.getElementById('riskValue');
+    riskValue.textContent = Math.round(risk);
+    riskValue.style.color = TIER_COLORS[tier];
+    const badge = document.getElementById('riskBadge');
+    badge.textContent = TIER_LABELS[tier];
+    badge.className = `badge-subscale-status status-${tier}`;
 
-    if (riskBadge) {
-        const tier = window.riskTierFromIndex(latest.risk_index);
-        if (tier === 'high') {
-            riskBadge.textContent = 'High Risk';
-            riskBadge.className = 'status-badge status-overload';
-            riskBadge.style.cssText = 'background: #fef2f2; color: #b91c1c; margin-left: auto;';
-        } else if (tier === 'moderate') {
-            riskBadge.textContent = 'Moderate Risk';
-            riskBadge.className = 'status-badge status-pending';
-            riskBadge.style.cssText = 'background: #fffbeb; color: #b45309; margin-left: auto;';
-        } else {
-            riskBadge.textContent = 'Low Risk';
-            riskBadge.className = 'status-badge status-active';
-            riskBadge.style.cssText = 'background: #f0fdf4; color: #15803d; margin-left: auto;';
-        }
+    const change = document.getElementById('riskChange');
+    if (previous) {
+        const diff = Math.round(risk - Number(previous.risk_index));
+        const icon = document.createElement('i');
+        icon.className = `fas fa-${diff > 0 ? 'arrow-up text-crimson' : diff < 0 ? 'arrow-down text-green' : 'minus'}`;
+        const amount = document.createElement('strong');
+        amount.textContent = diff === 0 ? 'No change' : `${diff > 0 ? '+' : ''}${diff} pts`;
+        change.replaceChildren(icon, amount, document.createTextNode(` since ${formatDate(previous.created_at)}`));
+    } else {
+        change.textContent = `Taken ${formatDate(latest.created_at)}. Your first assessment.`;
     }
 
-    if (riskFooter && logs.length > 1) {
-        const diff = (latest.risk_index - logs[1].risk_index).toFixed(1);
-        const isUp = diff >= 0;
-        riskFooter.innerHTML = `<i class="fas fa-arrow-${isUp ? 'up' : 'down'}" style="color: ${isUp ? '#e11d48' : '#10b981'};"></i> ${isUp ? '+' : ''}${diff} points since last survey`;
-    }
-
-    // EE Subscale Card
-    const eeCards = document.querySelectorAll('.metric-card');
-    if (eeCards[1]) {
-        eeCards[1].querySelector('.metric-number').textContent = latest.ee_score;
-        const fill = eeCards[1].querySelector('.subscale-bar-fill');
-        if (fill) fill.style.width = `${Math.min(100, Math.round((latest.ee_score / 54) * 100))}%`;
-    }
-
-    // DP Subscale Card
-    if (eeCards[2]) {
-        eeCards[2].querySelector('.metric-number').textContent = latest.dp_score;
-        const fill = eeCards[2].querySelector('.subscale-bar-fill');
-        if (fill) fill.style.width = `${Math.min(100, Math.round((latest.dp_score / 30) * 100))}%`;
-    }
-
-    // PA Subscale Card
-    if (eeCards[3]) {
-        eeCards[3].querySelector('.metric-number').textContent = latest.pa_score;
-        const fill = eeCards[3].querySelector('.subscale-bar-fill');
-        if (fill) fill.style.width = `${Math.min(100, Math.round((latest.pa_score / 48) * 100))}%`;
-    }
+    const levels = window.classifyMbiSubscales(Number(latest.ee_score), Number(latest.dp_score), Number(latest.pa_score));
+    [['ee', latest.ee_score, 54], ['dp', latest.dp_score, 30], ['pa', latest.pa_score, 48]].forEach(([key, score, max]) => {
+        setText(`${key}Value`, score);
+        document.getElementById(`${key}Bar`).style.width = `${Math.min(100, Math.round((Number(score) / max) * 100))}%`;
+        const note = document.getElementById(`${key}Level`);
+        note.textContent = levels[key].label;
+        note.className = `metric-footer-note ${CONCERN_CLASSES[levels[key].concern]}`;
+    });
 }
 
 function renderHistoryTable(logs) {
-    const tableBody = document.querySelector('.data-table tbody');
-    const logsCount = document.querySelector('.card-title span');
+    setText('historyCount', `${logs.length} assessment${logs.length === 1 ? '' : 's'}`);
 
-    if (logsCount) logsCount.textContent = `${logs.length} Survey${logs.length > 1 ? 's' : ''} Completed`;
-    if (!tableBody) return;
-
-    tableBody.innerHTML = '';
-
-    logs.forEach(log => {
-        const dateStr = new Date(log.created_at).toLocaleDateString('en-US', {
-            month: 'short',
-            day: 'numeric',
-            year: 'numeric'
-        });
-
-        let badgeClass = 'status-active';
-        let statusText = 'Low Risk';
+    document.getElementById('historyBody').replaceChildren(...logs.map((log) => {
         const tier = window.riskTierFromIndex(log.risk_index);
-        if (tier === 'high') {
-            badgeClass = 'status-overload';
-            statusText = 'High Risk';
-        } else if (tier === 'moderate') {
-            badgeClass = 'status-pending';
-            statusText = 'Moderate';
-        }
-
         const row = document.createElement('tr');
-        row.innerHTML = `
-            <td><strong>${dateStr}</strong></td>
-            <td>${log.ee_score} / 54</td>
-            <td>${log.dp_score} / 30</td>
-            <td>${log.pa_score} / 48</td>
-            <td><strong style="color: ${{ high: '#e11d48', moderate: '#f59e0b', low: '#10b981' }[tier]}">${log.risk_index} / 100</strong></td>
-            <td><span class="status-badge ${badgeClass}">${statusText}</span></td>
-            <td><button class="btn-outline btn-sm" onclick="window.location.href='teacher_report.html?id=${log.id}'"><i class="fas fa-file-alt"></i> View Report</button></td>
-        `;
-        tableBody.appendChild(row);
-    });
+        const cell = (content) => {
+            const td = document.createElement('td');
+            if (content instanceof Node) td.append(content); else td.textContent = content;
+            row.append(td);
+            return td;
+        };
+
+        const date = document.createElement('strong');
+        date.textContent = formatDate(log.created_at);
+        cell(date);
+        cell(`SY ${schoolYearOf(log.created_at)}`);
+        cell(`${log.ee_score} / 54`);
+        cell(`${log.dp_score} / 30`);
+        cell(`${log.pa_score} / 48`);
+        const risk = document.createElement('strong');
+        risk.textContent = `${Math.round(Number(log.risk_index))} / 100`;
+        risk.style.color = TIER_COLORS[tier];
+        cell(risk);
+        const badge = document.createElement('span');
+        badge.className = `status-badge status-${tier}`;
+        badge.textContent = TIER_LABELS[tier];
+        cell(badge);
+
+        const link = document.createElement('a');
+        link.className = 'btn-outline btn-sm';
+        link.href = `teacher_report.html?id=${encodeURIComponent(log.id)}`;
+        link.innerHTML = '<i class="fas fa-file-alt"></i> View Report';
+        cell(link).style.textAlign = 'right';
+        return row;
+    }));
 }
 
 function renderTrajectoryChart(orderedLogs) {
     const canvas = document.getElementById('burnoutTrendChart');
-    if (!canvas) return;
+    if (!canvas || typeof Chart === 'undefined') return;
+    show('trendNote', orderedLogs.length < 2);
 
     if (trendChartInstance) trendChartInstance.destroy();
-
-    const labels = orderedLogs.map(l => new Date(l.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
-    const riskData = orderedLogs.map(l => l.risk_index);
-
     trendChartInstance = new Chart(canvas.getContext('2d'), {
         type: 'line',
         data: {
-            labels: labels,
+            labels: orderedLogs.map((log) => formatDate(log.created_at)),
             datasets: [{
-                label: 'Composite Risk Index',
-                data: riskData,
+                label: 'Risk Index',
+                data: orderedLogs.map((log) => Number(log.risk_index)),
                 borderColor: '#e11d48',
                 backgroundColor: 'rgba(225, 29, 72, 0.1)',
                 borderWidth: 3,
@@ -164,8 +154,9 @@ function renderTrajectoryChart(orderedLogs) {
         options: {
             responsive: true,
             maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
             scales: {
-                y: { min: 0, max: 100 },
+                y: { min: 0, max: 100, title: { display: true, text: 'Risk Index (0-100)' } },
                 x: { grid: { display: false } }
             }
         }

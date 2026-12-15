@@ -176,7 +176,7 @@
                                 <strong>Class Program Upload</strong>
                             </div>
                             <p>Upload your official DepEd class program as a spreadsheet (<strong>.xlsx, .xls, .ods, .csv</strong>) or a clear photo (<strong>.jpg, .png</strong>). You can check and correct it before it is saved.</p>
-                            <span class="active-period-badge"><i class="fas fa-calendar-alt"></i> <span id="activeAcademicPeriod">SY 2026–2027 | Trimester 1</span></span>
+                            <span class="active-period-badge"><i class="fas fa-calendar-alt"></i> <span id="activeAcademicPeriod">School year not set</span></span>
                         </div>
                         <div class="upload-controls">
                             <label class="upload-btn">
@@ -561,7 +561,7 @@
         <header class="print-report-header">
             <div class="print-school-name" id="printSchoolName">School Name</div>
             <h1>Teacher Workload &amp; Burnout Risk Assessment Report</h1>
-            <div class="print-report-period" id="printAcademicPeriod">SY 2026–2027 | Trimester 1</div>
+            <div class="print-report-period" id="printAcademicPeriod"></div>
             <div class="print-generated">Date Generated: <span id="printGeneratedDate"></span></div>
             <div class="print-version-note" id="printVersionNote" hidden></div>
         </header>
@@ -651,8 +651,8 @@
                         <i class="fas fa-clipboard-list"></i>
                     </div>
                     <div>
-                        <h2 style="font-size: 1.15rem; margin: 0; color: #0f172a;">Trimester Assessment Due</h2>
-                        <span style="font-size: 0.76rem; color: #dc2626; font-weight: 700; text-transform: uppercase;">Statutory Action Required</span>
+                        <h2 style="font-size: 1.15rem; margin: 0; color: #0f172a;">Well-being Assessment Due</h2>
+                        <span style="font-size: 0.76rem; color: #dc2626; font-weight: 700; text-transform: uppercase;" id="assessmentDueReason">Action Required</span>
                     </div>
                 </div>
                 <button class="modal-close-icon" id="closeAssessmentReminderBtn" aria-label="Close modal">&times;</button>
@@ -660,7 +660,7 @@
 
             <div class="modal-body padding-top-sm">
                 <p style="font-size: 0.88rem; color: #475569; line-height: 1.5; margin: 0.75rem 0 1.25rem 0;">
-                    Hello, <strong id="assessmentModalTeacherName">Teacher</strong>! Your <strong>Trimester 1 MBI-ES &amp; Workload Assessment</strong> is currently pending. Completing this ensures your contact hours, ancillary duties, and fatigue indicators are properly recorded in the school system.
+                    Hello, <strong id="assessmentModalTeacherName">Teacher</strong>! Your <strong>MBI-ES well-being assessment</strong> is due. It is taken every 90 days, and your burnout risk result comes from your latest one.
                 </p>
 
                 <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.75rem 1rem; margin-bottom: 1.25rem; font-size: 0.78rem; color: #64748b;">
@@ -978,8 +978,6 @@
                 const reminderModal = document.getElementById('assessmentReminderModal');
                 if (!reminderModal) return;
 
-                const isCompleted = localStorage.getItem('kandili_trimester_assessed') === 'true' ||
-                                    sessionStorage.getItem('kandili_trimester_assessed') === 'true';
                 const isSnoozed = sessionStorage.getItem('kandili_trimester_assessment_snoozed') === 'true';
 
                 const closeBtn = document.getElementById('closeAssessmentReminderBtn');
@@ -994,13 +992,22 @@
                 closeBtn?.addEventListener('click', dismissReminder);
                 snoozeBtn?.addEventListener('click', dismissReminder);
 
-                const showReminder = () => {
-                    if (!isCompleted && !isSnoozed) {
-                        setTimeout(() => {
+                // Due when there is no assessment yet or the latest is 90+ days old.
+                // teacherDashboard.js works that out from the saved assessments.
+                const whenChecked = new Promise((resolve) => {
+                    if (window.kandiliAssessmentDue) resolve(window.kandiliAssessmentDue);
+                    else document.addEventListener('kandili:assessment-due', (event) => resolve(event.detail), { once: true });
+                });
+
+                const showReminder = async () => {
+                    const status = await whenChecked;
+                    if (!status.due || isSnoozed) return;
+                    const reason = document.getElementById('assessmentDueReason');
+                    if (reason) reason.textContent = status.lastTakenAt ? 'Last taken over 90 days ago' : 'No assessment on record';
+                    setTimeout(() => {
                         reminderModal.style.display = 'flex';
                         reminderModal.classList.add('active');
-                        }, 500);
-                    }
+                    }, 500);
                 };
 
                 if (sessionStorage.getItem('kandili_profile_completion_prompt_active') === 'true') {

@@ -103,17 +103,17 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             // Update Risk Index & Assessment Date in DOM
             const riskValEl = document.querySelector('.risk-index-value');
+            // No assessment yet: "--", not 0 (which would read as no risk).
             if (riskValEl) {
-                const riskScore = (latestAssessment && latestAssessment.risk_index != null) ? latestAssessment.risk_index : 0;
+                const riskScore = latestAssessment?.risk_index != null ? latestAssessment.risk_index : '--';
                 riskValEl.innerHTML = `${riskScore}<span class="risk-index-max">/100</span>`;
             }
 
-            const lastAssessmentEl = document.querySelector('.assessment-meta div:first-child');
+            const lastAssessmentEl = document.getElementById('burnoutLastAssessment');
             if (lastAssessmentEl) {
-                const formattedDate = (latestAssessment && latestAssessment.created_at)
+                lastAssessmentEl.textContent = latestAssessment?.created_at
                     ? new Date(latestAssessment.created_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
                     : 'No assessment taken';
-                lastAssessmentEl.innerHTML = `<i class="fas fa-history meta-icon"></i> <strong>Last Assessment:</strong> ${formattedDate}`;
             }
 
             // Fetch Department Peers for Comparison
@@ -163,6 +163,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     await loadWorkload();
+    showActivePeriod();
     setupClassProgramUpload(userId);
     loadClassProgramHistory(userId);
     loadLatestBurnoutAssessment(userId);
@@ -436,6 +437,13 @@ function getActiveSchoolYear() {
 function showSchoolYearOf(classProgram) {
     const syEl = document.getElementById('dashSYVal');
     if (syEl && classProgram?.schoolYear) syEl.textContent = classProgram.schoolYear;
+    showActivePeriod();
+}
+
+// The "SY ..." badge on the class program upload card.
+function showActivePeriod() {
+    const badge = document.getElementById('activeAcademicPeriod');
+    if (badge) badge.textContent = `SY ${getActiveSchoolYear()}`;
 }
 
 async function applyExtractedProgramToDashboard(data) {
@@ -449,6 +457,7 @@ async function applyExtractedProgramToDashboard(data) {
     if (secEl) secEl.textContent = data.section || 'Not set';
     if (roomEl) roomEl.textContent = data.room || 'Not set';
     if (syEl && data.schoolYear) syEl.textContent = data.schoolYear;
+    showActivePeriod();
 
     // Weekly Task Breakdown: the saved workload rows, or the timetable itself
     // when there are none yet.
@@ -1379,7 +1388,7 @@ async function printWorkloadReport(userId, { teachingLoads, ancillaryDuties, sch
     };
 
     setText('printSchoolName', school);
-    setText('printAcademicPeriod', `SY ${schoolYear} | ${document.getElementById('activeAcademicPeriod')?.textContent.split('|')[1]?.trim() || 'Trimester 1'}`);
+    document.getElementById('printAcademicPeriod').textContent = `SY ${schoolYear}`;
     setText('printGeneratedDate', new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }));
     setText('printTeacherCode', profile.teacher_code || 'Not assigned');
     setText('printTeacherRole', profile.role || 'Teacher');
@@ -1491,6 +1500,10 @@ function showNextAssessmentDue(lastTakenAt) {
     element.textContent = text;
     element.classList.toggle('text-crimson', overdue);
     element.classList.toggle('font-bold', overdue);
+
+    // The "assessment due" pop-up in teacherdashboard.html waits for this.
+    window.kandiliAssessmentDue = { due: overdue, lastTakenAt: lastTakenAt || null };
+    document.dispatchEvent(new CustomEvent('kandili:assessment-due', { detail: window.kandiliAssessmentDue }));
 }
 
 function setDashboardText(id, value) {
