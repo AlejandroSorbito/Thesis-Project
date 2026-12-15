@@ -178,6 +178,14 @@
                             <p>Upload your official DepEd class program as a spreadsheet (<strong>.xlsx, .xls, .ods, .csv</strong>) or a clear photo (<strong>.jpg, .png</strong>). You can check and correct it before it is saved.</p>
                             <span class="active-period-badge"><i class="fas fa-calendar-alt"></i> <span id="activeAcademicPeriod">School year not set</span></span>
                             <div class="upload-term-status" id="uploadTermStatus" hidden>
+                                <div class="upload-countdown" id="uploadCountdown" role="timer" aria-live="off" hidden>
+                                    <i class="fas fa-hourglass-half" aria-hidden="true"></i>
+                                    <div>
+                                        <strong id="uploadCountdownValue"></strong>
+                                        <span id="uploadCountdownLabel"></span>
+                                        <div class="upload-countdown-bar"><div id="uploadCountdownFill"></div></div>
+                                    </div>
+                                </div>
                                 <p id="uploadTermText"></p>
                                 <button type="button" class="btn-outline btn-small" id="askReopenBtn" hidden><i class="fas fa-unlock"></i> Ask principal to reopen</button>
                                 <form class="reopen-form" id="reopenForm" hidden>

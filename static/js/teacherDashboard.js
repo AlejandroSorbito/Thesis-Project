@@ -528,13 +528,61 @@ function renderUploadStatus(status) {
     if (!status?.term) return;
 
     const period = `Trimester ${status.term} (${formatShortDate(status.starts_on)} to ${formatShortDate(status.ends_on)})`;
+    startUploadCountdown(!locked && status.first_uploaded_at ? status : null);
     if (locked) {
         text.textContent = `${lockedMessage(status)}${status.reopen_pending ? ' Your request to reopen it is waiting for your principal.' : ''}`;
     } else if (status.first_uploaded_at) {
-        text.textContent = `You can still change your ${period} class program until ${formatDateTime(status.editable_until)}. After that it is locked until the next trimester.`;
+        text.textContent = `You can change your ${period} class program until ${formatDateTime(status.editable_until)}. After that it is locked until the next trimester, and changes need your principal's approval.`;
     } else {
         text.textContent = `${period}: after your first upload you have 7 days to correct it. Then it is locked until the next trimester.`;
     }
+}
+
+// Time left to change the upload, updated every 30 seconds. When it runs out
+// the status is checked again, which locks the upload controls.
+let uploadCountdownTimer = null;
+
+function formatTimeLeft(ms) {
+    const minutes = Math.max(0, Math.ceil(ms / 60000));
+    const days = Math.floor(minutes / 1440);
+    const hours = Math.floor((minutes % 1440) / 60);
+    const mins = minutes % 60;
+    const part = (n, unit) => `${n} ${unit}${n === 1 ? '' : 's'}`;
+    if (days) return hours ? `${part(days, 'day')}, ${part(hours, 'hour')}` : part(days, 'day');
+    if (hours) return mins ? `${part(hours, 'hour')}, ${part(mins, 'minute')}` : part(hours, 'hour');
+    return part(mins, 'minute');
+}
+
+function startUploadCountdown(status) {
+    clearInterval(uploadCountdownTimer);
+    const box = document.getElementById('uploadCountdown');
+    if (!box) return;
+    box.hidden = !status;
+    if (!status) return;
+
+    const end = new Date(status.editable_until).getTime();
+    // Reopened by the principal: the window runs from their approval, 7 days
+    // before the end. Otherwise it runs from the first upload.
+    const span = 7 * 24 * 60 * 60 * 1000;
+    const start = Math.max(new Date(status.first_uploaded_at).getTime(), end - span);
+    const reopened = end - new Date(status.first_uploaded_at).getTime() > span + 60000;
+
+    const tick = () => {
+        const left = end - Date.now();
+        if (left <= 0) {
+            clearInterval(uploadCountdownTimer);
+            loadClassProgramStatus();
+            return;
+        }
+        document.getElementById('uploadCountdownValue').textContent = `${formatTimeLeft(left)} left`;
+        document.getElementById('uploadCountdownLabel').textContent = reopened
+            ? 'to make changes (reopened by your principal)'
+            : 'to make changes before it locks';
+        document.getElementById('uploadCountdownFill').style.width = `${Math.max(0, Math.min(100, (left / (end - start)) * 100))}%`;
+        box.classList.toggle('is-urgent', left < 24 * 60 * 60 * 1000);
+    };
+    tick();
+    uploadCountdownTimer = setInterval(tick, 30000);
 }
 
 function setupReopenRequest() {

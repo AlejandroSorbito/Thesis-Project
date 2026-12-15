@@ -539,3 +539,16 @@
 .reopen-actions { display: flex; gap: 0.5rem; justify-content: flex-end; }
 .upload-btn.is-disabled { opacity: 0.5; pointer-events: none; }
 #uploadProgramBtn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+/* Countdown before the upload locks */
+.upload-countdown { display: flex; align-items: flex-start; gap: 0.6rem; margin-bottom: 0.5rem; padding: 0.55rem 0.7rem; border-radius: 8px; background: #eff6ff; color: #1e40af; }
+.upload-countdown[hidden] { display: none; }
+.upload-countdown > i { margin-top: 0.15rem; }
+.upload-countdown > div { flex: 1; }
+.upload-countdown strong { font-size: 0.95rem; margin-right: 0.25rem; }
+.upload-countdown span { font-size: 0.8rem; }
+.upload-countdown-bar { height: 5px; margin-top: 0.4rem; border-radius: 999px; background: #dbeafe; overflow: hidden; }
+.upload-countdown-bar div { height: 100%; width: 100%; border-radius: 999px; background: #2563eb; transition: width 0.4s ease; }
+.upload-countdown.is-urgent { background: #fef2f2; color: #b91c1c; }
+.upload-countdown.is-urgent .upload-countdown-bar { background: #fee2e2; }
+.upload-countdown.is-urgent .upload-countdown-bar div { background: #dc2626; }
