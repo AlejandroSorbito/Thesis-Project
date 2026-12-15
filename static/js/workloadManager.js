@@ -2,8 +2,10 @@
  * Kandili Workload Analytics Engine
  * Calculates teaching loads, ancillary duties, total weekly hours, and risk classification.
  */
+// Timetable periods with no class to teach (class programs show vacant periods).
+window.VACANT_KEYWORDS = ['vacant', 'free period', 'preparation'];
 // Timetable entries that are not teaching time.
-window.NON_TEACHING_KEYWORDS = ['flag ceremony', 'health break', 'recess', 'break', 'lunch'];
+window.NON_TEACHING_KEYWORDS = ['flag ceremony', 'health break', 'recess', 'break', 'lunch', ...window.VACANT_KEYWORDS];
 
 // Minutes in one timetable row: the stated minutes, or the length of its time range.
 window.scheduleRowMinutes = function (row) {
@@ -409,6 +411,7 @@ function calculateWSI(data) {
     // time; with a subject list, a period counts for the days they teach it.
     const teaches = window.taughtSubjectFilter(data);
     const hasSubjectList = Array.isArray(data.taughtSubjects);
+    const isVacant = (cell) => window.VACANT_KEYWORDS.some((keyword) => String(cell || '').toLowerCase().includes(keyword));
 
     data.scheduleMatrix.forEach(row => {
         const timeObj = parseTimeToMinutes(row.time);
@@ -430,7 +433,9 @@ function calculateWSI(data) {
             const taughtDays = SUBJECT_DAY_KEYS.filter((day) => window.isTeachingSubject(row[day]) && teaches(row[day])).length;
             teachingMins += durationMins * taughtDays / SUBJECT_DAY_KEYS.length;
         } else {
-            teachingMins += durationMins;
+            // Vacant periods are not teaching time, on the days they are vacant.
+            const vacantDays = SUBJECT_DAY_KEYS.filter((day) => isVacant(row[day])).length;
+            teachingMins += durationMins * (SUBJECT_DAY_KEYS.length - vacantDays) / SUBJECT_DAY_KEYS.length;
         }
     });
 
