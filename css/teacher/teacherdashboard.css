@@ -227,8 +227,8 @@
 
 .progress-track { height: 8px; width: 100%; background: #f1f5f9; border-radius: 4px; overflow: hidden; }
 .progress-fill { height: 100%; border-radius: 4px; }
-.fill-blue { width: 81%; background: #3b82f6; }
-.fill-orange { width: 19%; background: #f59e0b; }
+.fill-blue { width: 0; background: #3b82f6; transition: width 0.4s ease; }
+.fill-orange { width: 0; background: #f59e0b; transition: width 0.4s ease; }
 
 .profile-card-footer {
     grid-column: 1 / -1;

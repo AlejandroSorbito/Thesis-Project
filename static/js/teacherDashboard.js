@@ -150,6 +150,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             const totalAncillaryHours = (ancillaryDuties || []).reduce((sum, duty) => sum + parseFloat(duty.hours_per_week || 0), 0);
             const totalWorkloadHours = (totalTeachingHours + totalAncillaryHours);
             window.dashboardWorkloadTotals = { teachingHours: totalTeachingHours, ancillaryHours: totalAncillaryHours };
+            showTaskBreakdown(totalTeachingHours, totalAncillaryHours);
             const workloadHours = document.getElementById('burnoutWorkloadHours');
             if (workloadHours) workloadHours.textContent = `${totalWorkloadHours.toFixed(1)} hrs/week (Teaching ${totalTeachingHours.toFixed(1)} + Ancillary ${totalAncillaryHours.toFixed(1)})`;
 
@@ -440,6 +441,22 @@ function showSchoolYearOf(classProgram) {
     showActivePeriod();
 }
 
+// Weekly Task Breakdown: hours, and bars sized by each part's share of the
+// total (both empty when nothing is logged).
+function showTaskBreakdown(coreHours, ancillaryHours) {
+    const core = Number(coreHours) || 0;
+    const ancillary = Number(ancillaryHours) || 0;
+    const total = core + ancillary;
+    const formatHours = (hours) => `${Math.round(hours * 10) / 10} hrs`;
+    setDashboardText('dashCoreHoursVal', formatHours(core));
+    setDashboardText('dashAncillaryHoursVal', formatHours(ancillary));
+    setDashboardText('dashTotalLoggedHoursVal', formatHours(total));
+    [['dashCoreBar', core], ['dashAncillaryBar', ancillary]].forEach(([id, hours]) => {
+        const bar = document.getElementById(id);
+        if (bar) bar.style.width = total > 0 ? `${(hours / total) * 100}%` : '0%';
+    });
+}
+
 // The "SY ..." badge on the class program upload card.
 function showActivePeriod() {
     const badge = document.getElementById('activeAcademicPeriod');
@@ -464,11 +481,7 @@ async function applyExtractedProgramToDashboard(data) {
     const totals = window.dashboardWorkloadTotals || { teachingHours: 0, ancillaryHours: 0 };
     const timetableMinutes = window.deriveTeachingLoads(data.scheduleMatrix, '')
         .reduce((sum, load) => sum + load.minutes_per_week, 0);
-    const coreHours = totals.teachingHours || timetableMinutes / 60;
-    const formatHours = (hours) => `${Math.round(hours * 10) / 10} hrs`;
-    setDashboardText('dashCoreHoursVal', formatHours(coreHours));
-    setDashboardText('dashAncillaryHoursVal', formatHours(totals.ancillaryHours));
-    setDashboardText('dashTotalLoggedHoursVal', formatHours(coreHours + totals.ancillaryHours));
+    showTaskBreakdown(totals.teachingHours || timetableMinutes / 60, totals.ancillaryHours);
 
     // Update Schedule Preview Header Badge
     const schedMetaEl = document.getElementById('dashboard-schedule-meta');
@@ -539,7 +552,7 @@ async function applyExtractedProgramToDashboard(data) {
     const subjQuickStatEl = document.getElementById('dashSubjectsCount');
 
     if (coreTitleEl) {
-        coreTitleEl.innerHTML = `<i class="fas fa-chalkboard" style="color: #3b82f6; margin-right: 5px;"></i> Core Teaching (${subjectCount} Subjects)`;
+        coreTitleEl.innerHTML = `<i class="fas fa-chalkboard" style="color: #3b82f6; margin-right: 5px;"></i> Core Teaching (${subjectCount} ${subjectCount === 1 ? 'Subject' : 'Subjects'})`;
     }
     if (subjQuickStatEl) {
         subjQuickStatEl.textContent = subjectCount;
