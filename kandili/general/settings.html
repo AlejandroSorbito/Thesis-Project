@@ -164,54 +164,41 @@
                         </form>
                     </section>
 
-                    <!-- SECTION 2: NOTIFICATION PREFERENCES -->
-                    <section class="card settings-card">
+                    <!-- SECTION 2: ALERTS -->
+                    <section class="card settings-card" id="alertPreferencesCard">
                         <div class="settings-card-header">
-                            <h3><i class="fas fa-bell text-blue"></i> Notification Preferences</h3>
+                            <h3><i class="fas fa-bell text-blue"></i> Dashboard Alerts</h3>
                             <span class="settings-badge badge-pref">Alerts</span>
                         </div>
 
                         <div class="settings-notif-list">
-                            <div class="notif-toggle-row">
+                            <div class="notif-toggle-row" data-alert-roles="teacher">
                                 <div class="notif-info">
-                                    <strong>Weekly Pulse Reminders</strong>
-                                    <p>Automated alerts for weekly wellness and fatigue check-ins.</p>
+                                    <strong>Assessment Reminder</strong>
+                                    <p>A pop-up on your dashboard when this trimester's well-being assessment is due.</p>
                                 </div>
                                 <label class="toggle-switch">
-                                    <input type="checkbox" id="notifPulse" checked />
+                                    <input type="checkbox" id="notifAssessment" aria-label="Assessment Reminder" checked />
                                     <span class="toggle-slider"></span>
                                 </label>
                             </div>
-
-                            <div class="notif-toggle-row">
+                            <div class="notif-toggle-row" data-alert-roles="teacher">
                                 <div class="notif-info">
-                                    <strong>Workload Exceedance Warnings</strong>
-                                    <p>Direct alert when total quantified load crosses statutory bounds (&gt;40 hrs).</p>
+                                    <strong>High Workload Notice</strong>
+                                    <p>A notice on your dashboard when your workload reaches Maximized or Overload.</p>
                                 </div>
                                 <label class="toggle-switch">
-                                    <input type="checkbox" id="notifWorkload" checked />
+                                    <input type="checkbox" id="notifWorkload" aria-label="High Workload Notice" checked />
                                     <span class="toggle-slider"></span>
                                 </label>
                             </div>
-
-                            <div class="notif-toggle-row">
+                            <div class="notif-toggle-row" data-alert-roles="teacher,principal">
                                 <div class="notif-info">
-                                    <strong>Direct Communication</strong>
-                                    <p>Instant alerts on inbox dispatches from school leadership or co-faculty.</p>
+                                    <strong>Unread Messages</strong>
+                                    <p>The number of unread messages beside Messages in your dashboard menu.</p>
                                 </div>
                                 <label class="toggle-switch">
-                                    <input type="checkbox" id="notifMessages" checked />
-                                    <span class="toggle-slider"></span>
-                                </label>
-                            </div>
-
-                            <div class="notif-toggle-row">
-                                <div class="notif-info">
-                                    <strong>Statutory Due Dates</strong>
-                                    <p>Deadlines for mid-year and end-of-year eSF7 audit packages.</p>
-                                </div>
-                                <label class="toggle-switch">
-                                    <input type="checkbox" id="notifAssessment" checked />
+                                    <input type="checkbox" id="notifMessages" aria-label="Unread Messages" checked />
                                     <span class="toggle-slider"></span>
                                 </label>
                             </div>
@@ -302,7 +289,9 @@
 
     <!-- Application Script Stack -->
     <script src="../../static/js/supabaseClient.js"></script>
+    <script src="../../static/js/dialogs.js"></script>
     <script src="../../static/js/activityLog.js"></script>
+    <script src="../../static/js/alertPreferences.js"></script>
     <script src="../../static/js/authGuard.js" data-allowed-roles="any"></script>
     <script src="../../static/js/logout.js"></script>
     <script src="../../js/sidebarToggle.js"></script>

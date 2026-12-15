@@ -97,6 +97,14 @@
                 badge.textContent = modelFor(section.grade_level);
                 model.appendChild(badge);
                 const action = document.createElement('td');
+                action.className = 'section-actions';
+                const edit = document.createElement('button');
+                edit.type = 'button';
+                edit.className = 'section-edit-btn';
+                edit.textContent = 'Edit';
+                edit.setAttribute('aria-label', `Edit Grade ${section.grade_level} - ${section.section_name}`);
+                edit.addEventListener('click', () => editSection(section, row));
+                action.appendChild(edit);
                 const remove = document.createElement('button');
                 remove.type = 'button';
                 remove.className = 'section-remove-btn';
@@ -109,13 +117,69 @@
             });
         }
 
+        // Turns the row into a grade list and a name box, with Save and Cancel.
+        function editSection(section, row) {
+            const grade = document.createElement('select');
+            grade.setAttribute('aria-label', 'Grade level');
+            for (let g = 1; g <= 6; g += 1) grade.add(new Option(`Grade ${g}`, g));
+            grade.value = String(section.grade_level);
+            const name = document.createElement('input');
+            name.type = 'text';
+            name.maxLength = 60;
+            name.value = section.section_name;
+            name.setAttribute('aria-label', 'Section name');
+            [grade, name].forEach((field) => { field.className = 'section-edit-field'; });
+
+            const save = document.createElement('button');
+            save.type = 'button';
+            save.className = 'section-edit-btn';
+            save.textContent = 'Save';
+            const cancel = document.createElement('button');
+            cancel.type = 'button';
+            cancel.className = 'section-edit-btn';
+            cancel.textContent = 'Cancel';
+
+            const [gradeCell, nameCell, , actionCell] = row.cells;
+            gradeCell.replaceChildren(grade);
+            nameCell.replaceChildren(name);
+            actionCell.replaceChildren(save, cancel);
+            name.focus();
+
+            const submit = async () => {
+                const newName = name.value.trim().replace(/\s+/g, ' ');
+                if (!newName) {
+                    await window.showMessage('Enter the section name.');
+                    name.focus();
+                    return;
+                }
+                save.disabled = true;
+                const { data, error } = await db().from('class_sections')
+                    .update({ grade_level: Number(grade.value), section_name: newName })
+                    .eq('id', section.id)
+                    .select('id');
+                if (error || !data?.length) {
+                    save.disabled = false;
+                    await window.showMessage(`The section could not be changed. ${error ? problemText(error) : 'You can only manage the sections of your own school.'}`);
+                    return;
+                }
+                window.logActivity?.('section.edit', `Grade ${section.grade_level} - ${section.section_name} to Grade ${grade.value} - ${newName} (${section.school_year})`);
+                await reload();
+            };
+            save.addEventListener('click', submit);
+            cancel.addEventListener('click', reload);
+            name.addEventListener('keydown', (event) => {
+                if (event.key === 'Enter') submit();
+                if (event.key === 'Escape') reload();
+            });
+        }
+
         async function removeSection(section, button) {
-            if (!window.confirm(`Remove Grade ${section.grade_level} - ${section.section_name} (${section.school_year})?`)) return;
+            if (!await window.askConfirm(`Remove Grade ${section.grade_level} - ${section.section_name} (${section.school_year})?`, { confirmLabel: 'Remove', danger: true })) return;
             button.disabled = true;
             const { error } = await db().from('class_sections').delete().eq('id', section.id);
             if (error) {
                 button.disabled = false;
-                alert(`The section could not be removed. ${problemText(error)}`);
+                await window.showMessage(`The section could not be removed. ${problemText(error)}`);
                 return;
             }
             window.logActivity?.('section.remove', `Grade ${section.grade_level} - ${section.section_name} (${section.school_year})`);
@@ -126,19 +190,19 @@
             event.preventDefault();
             const school = getSchool();
             if (!school) {
-                alert('Choose the school to add the section to first.');
+                await window.showMessage('Choose the school to add the section to first.');
                 return;
             }
             const name = nameInput.value.trim().replace(/\s+/g, ' ');
             const grade = Number(gradeSelect.value);
             const year = schoolYear();
             if (!name) {
-                alert('Enter the section name.');
+                await window.showMessage('Enter the section name.');
                 nameInput.focus();
                 return;
             }
             if (!/^\d{4}-\d{4}$/.test(year)) {
-                alert('Enter the school year like 2026-2027.');
+                await window.showMessage('Enter the school year like 2026-2027.');
                 yearInput?.focus();
                 return;
             }
@@ -152,7 +216,7 @@
                     section_name: name
                 });
                 if (error) {
-                    alert(`The section could not be added. ${problemText(error)}`);
+                    await window.showMessage(`The section could not be added. ${problemText(error)}`);
                     return;
                 }
                 window.logActivity?.('section.add', `Grade ${grade} - ${name} (${year}), ${school.label}`);

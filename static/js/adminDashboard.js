@@ -447,12 +447,12 @@ function setupAddTeacherForm() {
         const password = document.getElementById('teacherPassword')?.value.trim();
 
         if (!firstName || !lastName || !email || !school || (!gradeLevel && selectedRole !== 'principal') || !password) {
-            alert("Please fill in all required fields marked with *.");
+            await window.showMessage("Please fill in all required fields marked with *.");
             return;
         }
 
         if (!email.includes('@') || !email.includes('.')) {
-            alert("Please enter a valid email address.");
+            await window.showMessage("Please enter a valid email address.");
             return;
         }
 
@@ -464,7 +464,7 @@ function setupAddTeacherForm() {
         if (!/[!@#$%^&*()_+\-=\[\]{}|;:,.<>?]/.test(password)) passwordErrors.push("Contains at least one special character");
 
         if (passwordErrors.length > 0) {
-            alert("Password requirements not met:\n• " + passwordErrors.join("\n• "));
+            await window.showMessage("Password requirements not met:\n• " + passwordErrors.join("\n• "));
             return;
         }
 
@@ -493,7 +493,7 @@ function setupAddTeacherForm() {
             });
 
             if (authError) {
-                alert(`Failed to create ${roleLabel.toLowerCase()} account: ` + authError.message);
+                await window.showMessage(`Failed to create ${roleLabel.toLowerCase()} account: ` + authError.message);
                 createAccountBtn.innerText = "Create Account";
                 createAccountBtn.disabled = false;
                 return;
@@ -525,7 +525,7 @@ function setupAddTeacherForm() {
             }
 
             window.logActivity?.('account.create', `${roleLabel}: ${firstName} ${lastName} (${school})`);
-            alert(`${roleLabel} account created successfully!\n\nRole: ${roleLabel}\nName: ${firstName} ${lastName}\nEmail: ${email}\nSchool: ${school}\nAssignment: ${departmentStr}${selectedRole === 'teacher' ? '\nTeacher code: assigned automatically' : ''}\nPassword: ${password}`);
+            await window.showMessage(`${roleLabel} account created successfully!\n\nRole: ${roleLabel}\nName: ${firstName} ${lastName}\nEmail: ${email}\nSchool: ${school}\nAssignment: ${departmentStr}${selectedRole === 'teacher' ? '\nTeacher code: assigned automatically' : ''}\nPassword: ${password}`);
 
             document.getElementById('teacherFirstName').value = '';
             document.getElementById('teacherLastName').value = '';
@@ -543,15 +543,11 @@ function setupAddTeacherForm() {
 
         } catch (err) {
             console.error("Failed to create teacher account:", err);
-            alert("An unexpected error occurred. Please try again.");
+            await window.showMessage("An unexpected error occurred. Please try again.");
             createAccountBtn.innerText = "Create Account";
             createAccountBtn.disabled = false;
         }
     });
-}
-
-function manageUser(userId) {
-    alert("User Management for ID: " + userId + "\nThis action opens detail configurations.");
 }
 
 // Three-Dots Menu Toggle & Removal Logic

@@ -16,6 +16,15 @@ window.ACTIVITY_TYPES = {
     'principal.decline': { title: 'Principal account declined', category: 'admin', icon: 'fa-user-xmark', important: true },
     'principal.revoke': { title: 'Principal access removed', category: 'admin', icon: 'fa-user-lock', important: true },
     'terms.save': { title: 'Trimester dates saved', category: 'admin', icon: 'fa-calendar-days', important: true },
+    'assessment.open': { title: 'Assessment opened', category: 'admin', icon: 'fa-toggle-on', important: true },
+    'assessment.close': { title: 'Assessment closed', category: 'admin', icon: 'fa-toggle-off', important: true },
+    'section.add': { title: 'Class section added', category: 'update', icon: 'fa-layer-group' },
+    'section.edit': { title: 'Class section edited', category: 'update', icon: 'fa-layer-group' },
+    'section.remove': { title: 'Class section removed', category: 'update', icon: 'fa-layer-group' },
+    'grades.save': { title: 'Learner grades saved', category: 'submission', icon: 'fa-graduation-cap', important: true },
+    'grades.delete': { title: 'Learner grades deleted', category: 'update', icon: 'fa-graduation-cap', important: true },
+    'reallocation.apply': { title: 'Duty moved to another teacher', category: 'update', icon: 'fa-right-left', important: true },
+    'school.edit': { title: 'School details edited', category: 'admin', icon: 'fa-school', important: true },
     'school.create': { title: 'School registered', category: 'admin', icon: 'fa-school', important: true },
     'school.remove': { title: 'School removed', category: 'admin', icon: 'fa-school-circle-xmark', important: true }
 };

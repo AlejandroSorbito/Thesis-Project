@@ -180,7 +180,8 @@
         learners: [],
         fileName: null,
         unsaved: false,
-        savedAt: null
+        savedAt: null,
+        editing: false
     };
 
     const byId = (id) => document.getElementById(id);
@@ -223,7 +224,7 @@
         const summary = byId('gradesSummary');
         if (!summary) return;
         summary.replaceChildren();
-        if (!state.learners.length) { summary.hidden = true; return; }
+        if (!state.learners.length || state.editing) { summary.hidden = true; return; }
         summary.hidden = false;
         const averages = state.learners.map(roundedAverage).filter((g) => g !== null);
         const classAverage = averages.length ? averages.reduce((a, b) => a + b, 0) / averages.length : null;
@@ -249,10 +250,154 @@
         if (below) chip(`with a grade below 75 in at least one learning area`, String(below), 'grade-desc--dnme');
     }
 
+    // Sets what is worked out from a learner's grades.
+    function recompute(learner) {
+        const values = state.subjects.map((s) => learner.grades[s]).filter((g) => g !== undefined);
+        learner.missing = state.subjects.filter((s) => learner.grades[s] === undefined);
+        learner.average = values.length ? Math.round(values.reduce((a, b) => a + b, 0) / values.length * 100) / 100 : null;
+        learner.complete = values.length > 0 && learner.missing.length === 0;
+    }
+
+    // ---------- Typing and correcting grades in the table ----------
+
+    const STARTING_AREAS = ['Filipino', 'English', 'Mathematics', 'Araling Panlipunan', 'MAPEH', 'GMRC'];
+    const byAreaOrder = (a, b) => {
+        const ia = AREA_ORDER.indexOf(a), ib = AREA_ORDER.indexOf(b);
+        return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+    };
+    const blankLearner = () => ({ lrn: null, name: '', sex: null, grades: {}, missing: [], average: null, complete: false });
+
+    function startEditing() {
+        if (state.editing) return;
+        state.editing = true;
+        if (!state.subjects.length) state.subjects = [...STARTING_AREAS];
+        if (!state.learners.length) state.learners = [blankLearner()];
+        state.learners.forEach(recompute);
+        render();
+        setStatus(`Editing ${PERIOD_LABEL[state.period]}, SY ${state.schoolYear}. Nothing is stored until you press Save Records.`, 'pending');
+        byId('studentGradesTableBody')?.querySelector('.grades-input--name')?.focus();
+    }
+
+    function markEdited() {
+        state.unsaved = true;
+        const button = byId('saveGradesBtn');
+        if (button) button.disabled = false;
+    }
+
+    function renderEditTable(head, body) {
+        const headRow = document.createElement('tr');
+        const heading = (text) => {
+            const th = document.createElement('th');
+            th.textContent = text;
+            headRow.appendChild(th);
+            return th;
+        };
+        ['#', 'LRN', 'Learner'].forEach(heading);
+        state.subjects.forEach((subject) => {
+            const remove = document.createElement('button');
+            remove.type = 'button';
+            remove.className = 'grades-remove';
+            remove.textContent = '×';
+            remove.title = `Remove ${subject}`;
+            remove.setAttribute('aria-label', `Remove the ${subject} column`);
+            remove.addEventListener('click', async () => {
+                const used = state.learners.some((l) => l.grades[subject] !== undefined);
+                if (used && !await window.askConfirm(`Remove ${subject} and its grades from every learner?`, { confirmLabel: 'Remove', danger: true })) return;
+                state.subjects = state.subjects.filter((s) => s !== subject);
+                state.learners.forEach((l) => { delete l.grades[subject]; delete l.invalid?.[subject]; recompute(l); });
+                markEdited();
+                render();
+            });
+            heading(`${subject} `).appendChild(remove);
+        });
+        ['General Average', ''].forEach(heading);
+        head.replaceChildren(headRow);
+
+        body.replaceChildren(...state.learners.map((learner, index) => {
+            const row = document.createElement('tr');
+            const add = (content, className) => {
+                const td = document.createElement('td');
+                td.append(content);
+                if (className) td.className = className;
+                row.appendChild(td);
+                return td;
+            };
+            const field = (label, value, css) => {
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.className = `grades-input ${css}`;
+                input.value = value ?? '';
+                input.setAttribute('aria-label', `${label}, row ${index + 1}`);
+                return input;
+            };
+            add(String(index + 1), 'grades-num');
+            const lrn = field('LRN', learner.lrn, 'grades-input--lrn');
+            lrn.inputMode = 'numeric';
+            lrn.maxLength = 12;
+            lrn.addEventListener('input', () => { learner.lrn = lrn.value.trim() || null; markEdited(); });
+            add(lrn);
+            const name = field('Learner name', learner.name, 'grades-input--name');
+            name.maxLength = 120;
+            name.placeholder = 'Last name, First name';
+            name.addEventListener('input', () => { learner.name = name.value.trim(); markEdited(); });
+            add(name);
+            let average;
+            state.subjects.forEach((subject) => {
+                const input = field(subject, learner.invalid?.[subject] ?? learner.grades[subject], '');
+                input.inputMode = 'decimal';
+                input.classList.toggle('is-invalid', learner.invalid?.[subject] !== undefined);
+                input.addEventListener('input', () => {
+                    const grade = readGrade(input.value);
+                    learner.invalid = learner.invalid || {};
+                    delete learner.invalid[subject];
+                    delete learner.grades[subject];
+                    if (grade.invalid) learner.invalid[subject] = input.value;
+                    else if (!grade.empty) learner.grades[subject] = grade.value;
+                    input.classList.toggle('is-invalid', Boolean(grade.invalid));
+                    recompute(learner);
+                    average.textContent = roundedAverage(learner) ?? '—';
+                    markEdited();
+                });
+                add(input, 'grades-cell');
+            });
+            average = add(String(roundedAverage(learner) ?? '—'), 'grades-average');
+            const remove = document.createElement('button');
+            remove.type = 'button';
+            remove.className = 'grades-remove';
+            remove.textContent = 'Remove';
+            remove.setAttribute('aria-label', `Remove ${learner.name || `row ${index + 1}`}`);
+            remove.addEventListener('click', () => {
+                state.learners = state.learners.filter((l) => l !== learner);
+                markEdited();
+                render();
+            });
+            add(remove);
+            return row;
+        }));
+    }
+
+    // Why the typed grades can't be saved yet, or null.
+    function editProblem() {
+        for (const [index, l] of state.learners.entries()) {
+            const who = l.name || `Row ${index + 1}`;
+            if (!l.name) return `Row ${index + 1} has no learner name.`;
+            const bad = Object.keys(l.invalid || {});
+            if (bad.length) return `${who}: ${bad.join(', ')} must be a grade from 0 to 100.`;
+            if (l.lrn && !/^\d{12}$/.test(l.lrn)) return `${who}: the LRN must be 12 digits, or left blank.`;
+            if (l.lrn && state.learners.findIndex((o) => o.lrn === l.lrn) !== index) return `LRN ${l.lrn} is used more than once.`;
+            if (!Object.keys(l.grades).length) return `${who} has no grades yet.`;
+        }
+        return null;
+    }
+
     function renderTable() {
         const head = byId('studentGradesTableHead');
         const body = byId('studentGradesTableBody');
         if (!head || !body) return;
+        if (state.editing) {
+            renderEditTable(head, body);
+            return;
+        }
         const columns = ['#', 'LRN', 'Learner', ...state.subjects, 'General Average', 'Descriptor'];
         const headRow = document.createElement('tr');
         columns.forEach((text) => {
@@ -268,7 +413,7 @@
             const cell = document.createElement('td');
             cell.colSpan = columns.length;
             cell.className = 'grades-empty';
-            cell.textContent = `No grades saved for ${PERIOD_LABEL[state.period]}, school year ${state.schoolYear || ''}. Upload your class list to start.`;
+            cell.textContent = `No grades saved for ${PERIOD_LABEL[state.period]}, school year ${state.schoolYear || ''}. Upload your class list or type the grades in to start.`;
             row.appendChild(cell);
             body.appendChild(row);
             return;
@@ -315,7 +460,15 @@
             save.title = state.unsaved ? '' : 'Upload a class list first; saved grades are already stored.';
         }
         const clear = byId('clearGradesBtn');
-        if (clear) clear.hidden = !state.learners.length || state.unsaved;
+        if (clear) clear.hidden = !state.learners.length || state.unsaved || state.editing;
+        const edit = byId('editGradesBtn');
+        if (edit) edit.hidden = state.editing;
+        const bar = byId('gradesEditBar');
+        if (bar) bar.hidden = !state.editing;
+        const areas = byId('addGradeAreaSelect');
+        if (areas) {
+            areas.replaceChildren(new Option('Choose...', ''), ...AREA_ORDER.filter((a) => !state.subjects.includes(a)).map((a) => new Option(a, a)));
+        }
     }
 
     async function loadSaved() {
@@ -329,6 +482,7 @@
             .eq('grading_period', state.period)
             .order('row_order', { ascending: true });
         state.unsaved = false;
+        state.editing = false;
         state.fileName = null;
         setWarnings([]);
         if (error) {
@@ -355,6 +509,7 @@
             };
         });
         state.savedAt = rows[0]?.saved_at || null;
+        state.fileName = rows[0]?.source_file || null;
         render();
         setStatus(rows.length
             ? `Showing saved grades: ${PERIOD_LABEL[state.period]}, SY ${state.schoolYear} · ${plural(rows.length, 'learner')} · saved ${new Date(state.savedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}${rows[0]?.source_file ? ` from ${rows[0].source_file}` : ''}.`
@@ -377,33 +532,42 @@
     async function onFileChosen(file) {
         if (!file) return;
         if (!/\.(xlsx|xls|xlsm|ods|csv)$/i.test(file.name)) {
-            alert('Please upload a spreadsheet (.xlsx, .xls, .ods or .csv).');
+            await window.showMessage('Please upload a spreadsheet (.xlsx, .xls, .ods or .csv).');
             return;
         }
-        if (state.unsaved && !window.confirm('You have uploaded grades that are not saved yet. Replace them with this file?')) return;
+        if (state.unsaved && !await window.askConfirm('Your grades are not saved yet. Replace them with this file?', { confirmLabel: 'Replace', danger: true })) return;
         let parsed;
         try {
             parsed = await readFile(file);
         } catch (err) {
             console.error('Could not read the grades file:', err);
-            alert(`The file could not be read. ${err.message || ''}`.trim());
+            await window.showMessage(`The file could not be read. ${err.message || ''}`.trim());
             return;
         }
         if (parsed.error) {
-            alert(parsed.error);
+            await window.showMessage(parsed.error);
             return;
         }
         state.subjects = parsed.subjects;
         state.learners = parsed.learners;
         state.fileName = file.name;
         state.unsaved = true;
+        state.editing = false;
         render();
         setWarnings(parsed.warnings);
         setStatus(`Read ${plural(parsed.learners.length, 'learner')} and ${plural(parsed.subjects.length, 'learning area')} from ${file.name}. Not saved yet: check the grades, then press Save Records to store them as ${PERIOD_LABEL[state.period]}, SY ${state.schoolYear}.`, 'pending');
     }
 
     async function save(button) {
-        if (!state.unsaved || !state.learners.length) return;
+        if (!state.unsaved) return;
+        if (!state.learners.length) {
+            await window.showMessage('Add at least one learner. To remove every saved grade, discard your changes and use "Delete saved".');
+            return;
+        }
+        if (state.editing && editProblem()) {
+            await window.showMessage(editProblem());
+            return;
+        }
         const { data: existing, error: countError } = await db()
             .from('learner_grades')
             .select('id')
@@ -411,10 +575,10 @@
             .eq('school_year', state.schoolYear)
             .eq('grading_period', state.period);
         if (countError) {
-            alert(`The grades could not be saved. ${problemText(countError)}`);
+            await window.showMessage(`The grades could not be saved. ${problemText(countError)}`);
             return;
         }
-        if (existing?.length && !window.confirm(`${PERIOD_LABEL[state.period]} already has ${plural(existing.length, 'saved learner')}. Replace them with the ${plural(state.learners.length, 'learner')} you uploaded?`)) return;
+        if (existing?.length && !state.editing && !await window.askConfirm(`${PERIOD_LABEL[state.period]} already has ${plural(existing.length, 'saved learner')}. Replace them with the ${plural(state.learners.length, 'learner')} you uploaded?`)) return;
 
         const section = byId('gradesAdvisoryMeta')?.dataset.section || null;
         const rows = state.learners.map((l, index) => ({
@@ -454,7 +618,7 @@
             setStatus(`Saved ${plural(rows.length, 'learner')} for ${PERIOD_LABEL[state.period]}, SY ${state.schoolYear}. Only you can see these grades.`, 'ok');
         } catch (err) {
             console.error('Could not save grades:', err);
-            alert(`The grades could not be saved. ${problemText(err)}`);
+            await window.showMessage(`The grades could not be saved. ${problemText(err)}`);
         } finally {
             button.innerHTML = label;
             button.disabled = !state.unsaved;
@@ -462,13 +626,13 @@
     }
 
     async function clearSaved(button) {
-        if (!window.confirm(`Delete the saved grades for ${PERIOD_LABEL[state.period]}, SY ${state.schoolYear}? This cannot be undone.`)) return;
+        if (!await window.askConfirm(`Delete the saved grades for ${PERIOD_LABEL[state.period]}, SY ${state.schoolYear}? This cannot be undone.`, { confirmLabel: 'Delete', danger: true })) return;
         button.disabled = true;
         const { error } = await db().from('learner_grades').delete()
             .match({ teacher_id: state.teacherId, school_year: state.schoolYear, grading_period: state.period });
         button.disabled = false;
         if (error) {
-            alert(`The grades could not be deleted. ${problemText(error)}`);
+            await window.showMessage(`The grades could not be deleted. ${problemText(error)}`);
             return;
         }
         window.logActivity?.('grades.delete', `${PERIOD_LABEL[state.period]}, SY ${state.schoolYear}`);
@@ -493,10 +657,30 @@
         fileInput?.addEventListener('change', () => onFileChosen(fileInput.files?.[0]));
         const saveButton = byId('saveGradesBtn');
         saveButton?.addEventListener('click', () => save(saveButton));
+        byId('editGradesBtn')?.addEventListener('click', startEditing);
+        byId('addLearnerBtn')?.addEventListener('click', () => {
+            const learner = blankLearner();
+            recompute(learner);
+            state.learners.push(learner);
+            markEdited();
+            render();
+            byId('studentGradesTableBody').lastElementChild?.querySelector('.grades-input--name')?.focus();
+        });
+        byId('addGradeAreaSelect')?.addEventListener('change', (event) => {
+            if (!event.target.value) return;
+            state.subjects = [...state.subjects, event.target.value].sort(byAreaOrder);
+            state.learners.forEach(recompute);
+            markEdited();
+            render();
+        });
+        byId('cancelGradesEditBtn')?.addEventListener('click', async () => {
+            if (state.unsaved && !await window.askConfirm('Discard your changes to these grades?', { confirmLabel: 'Discard', danger: true })) return;
+            await loadSaved();
+        });
         const clearButton = byId('clearGradesBtn');
         clearButton?.addEventListener('click', () => clearSaved(clearButton));
         quarter?.addEventListener('change', async () => {
-            if (state.unsaved && !window.confirm('Your uploaded grades are not saved yet. Switch quarters and discard them?')) {
+            if (state.unsaved && !await window.askConfirm('Your grades are not saved yet. Switch quarters and discard them?', { confirmLabel: 'Discard and switch', danger: true })) {
                 quarter.value = state.period;
                 return;
             }

@@ -5,7 +5,6 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 async function initSettingsPage() {
-    loadNotificationPreferences();
     initPasswordStrengthMeter();
     initPasswordMatchChecker();
     initPasswordChangeForm();
@@ -15,6 +14,7 @@ async function initSettingsPage() {
     document.getElementById('navRefreshBtn')?.addEventListener('click', () => window.location.reload());
 
     const role = await loadAccountInfo();
+    await loadNotificationPreferences(role);
     initDashboardNavigationLinks(role);
 }
 
@@ -309,58 +309,44 @@ function initPasswordChangeForm() {
     }
 }
 
-// NOTIFICATION PREFERENCES (localStorage)
-function loadNotificationPreferences() {
-    const prefs = [
-        'notifPulse',
-        'notifWorkload',
-        'notifMessages',
-        'notifAnnouncements',
-        'notifAssessment'
-    ];
+// ALERTS (static/js/alertPreferences.js)
+const ALERT_IDS = ['notifAssessment', 'notifWorkload', 'notifMessages'];
+let alertUserId = null;
 
-    prefs.forEach(id => {
-        const el = document.getElementById(id);
-        if (el) {
-            const saved = localStorage.getItem('kandili_notif_' + id);
-            if (saved !== null) {
-                el.checked = saved === 'true';
-            }
-        }
+// Each alert is offered only to the roles that get it.
+async function loadNotificationPreferences(role) {
+    const { data: { session } } = await window.supabaseClient.auth.getSession();
+    alertUserId = session?.user?.id || null;
+    let offered = 0;
+    ALERT_IDS.forEach((id) => {
+        const input = document.getElementById(id);
+        if (!input) return;
+        input.checked = !alertUserId || window.alertEnabled(alertUserId, id);
+        const row = input.closest('.notif-toggle-row');
+        row.hidden = !row.dataset.alertRoles.split(',').includes(role);
+        if (!row.hidden) offered += 1;
     });
+    const card = document.getElementById('alertPreferencesCard');
+    if (card) card.hidden = !offered;
 }
 
 function saveNotificationPreferences() {
-    const prefs = [
-        'notifPulse',
-        'notifWorkload',
-        'notifMessages',
-        'notifAnnouncements',
-        'notifAssessment'
-    ];
-
-    prefs.forEach(id => {
-        const el = document.getElementById(id);
-        if (el) {
-            localStorage.setItem('kandili_notif_' + id, String(el.checked));
-        }
-    });
-
     const feedback = document.getElementById('notifFeedback');
-    showFeedback(feedback, '✓ Notification preferences saved successfully!', 'success');
-
-    // Auto-hide after 3 seconds
-    setTimeout(() => {
-        if (feedback) {
-            feedback.className = 'settings-feedback';
-            feedback.textContent = '';
-        }
-    }, 3000);
+    if (!alertUserId) {
+        showFeedback(feedback, 'Session expired. Please log in again.', 'error');
+        return;
+    }
+    ALERT_IDS.forEach((id) => {
+        const input = document.getElementById(id);
+        if (input) window.setAlertEnabled(alertUserId, id, input.checked);
+    });
+    showFeedback(feedback, '✓ Saved. This applies to your account on this browser.', 'success');
+    setTimeout(() => showFeedback(feedback, '', ''), 4000);
 }
 
 // LOG OUT ALL DEVICES
 async function logoutAllDevices() {
-    const confirmed = confirm(
+    const confirmed = await window.askConfirm(
         'This will sign you out from all active sessions across all devices. You will need to log in again. Continue?'
     );
 
@@ -369,14 +355,14 @@ async function logoutAllDevices() {
     try {
         const { error } = await window.supabaseClient.auth.signOut();
         if (error) {
-            alert('Error: ' + error.message);
+            await window.showMessage('Error: ' + error.message);
         } else {
-            alert('You have been logged out of all devices. Redirecting to login...');
+            await window.showMessage('You have been logged out of all devices. Redirecting to login...');
             window.location.href = 'login.html';
         }
     } catch (err) {
         console.error('Logout all devices error:', err);
-        alert('An error occurred. Please try again.');
+        await window.showMessage('An error occurred. Please try again.');
     }
 }
 

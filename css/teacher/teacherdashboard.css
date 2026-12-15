@@ -242,6 +242,8 @@
 
 .footer-actions-group { display: flex; align-items: center; gap: 1.5rem; }
 .workload-pill { color: #64748b; font-weight: 600; border-left: 1px solid #cbd5e1; padding-left: 1.5rem; }
+.workload-warning { display: flex; align-items: center; gap: 0.6rem; margin: 0 0 1.25rem; padding: 0.75rem 1rem; border: 1px solid #fecaca; border-left: 4px solid #C8102E; border-radius: 8px; background: #fef2f2; color: #991b1b; font-size: 0.88rem; }
+.workload-warning[hidden] { display: none; }
 .workload-pill--underload { color: #0369a1; }
 .workload-pill--optimal { color: #059669; }
 .workload-pill--high, .workload-pill--maximized { color: #d97706; }
@@ -525,6 +527,14 @@
 .grades-cell, .grades-average { text-align: center; font-variant-numeric: tabular-nums; }
 .grades-cell--low { color: #b91c1c; font-weight: 700; }
 .grades-cell--missing { color: #cbd5e1; }
+.grades-edit-bar { display: flex; align-items: center; gap: 0.9rem; flex-wrap: wrap; margin: 0 0 0.75rem; font-size: 0.82rem; color: #475569; }
+.grades-edit-bar[hidden], .grades-summary[hidden], .grades-controls [hidden] { display: none; }
+.grades-input { width: 100%; min-width: 62px; padding: 0.35rem 0.4rem; border: 1px solid #cbd5e1; border-radius: 6px; font: inherit; font-size: 0.85rem; background: #fff; }
+.grades-input--name { min-width: 190px; }
+.grades-input--lrn { min-width: 130px; }
+.grades-input.is-invalid { border-color: #dc2626; background: #fef2f2; }
+.grades-remove { border: none; background: none; color: #b91c1c; cursor: pointer; padding: 0.2rem 0.4rem; border-radius: 4px; font: inherit; }
+.grades-remove:hover { background: #fee2e2; }
 .grades-average { font-weight: 800; color: #0f172a; cursor: help; }
 .grades-empty { text-align: center; color: #64748b; padding: 2rem !important; }
 .grade-desc { display: inline-block; border-radius: 4px; padding: 2px 8px; font-size: 0.72rem; font-weight: 700; white-space: nowrap; }

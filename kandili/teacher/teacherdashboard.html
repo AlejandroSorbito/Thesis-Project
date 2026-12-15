@@ -166,6 +166,7 @@
                     <h1 id="dashboardWelcomeHeading">Welcome back</h1>
                     <p id="dashboard-user-subtitle">Loading details...</p>
                 </div>
+                <p class="workload-warning" id="workloadWarning" role="status" hidden><i class="fas fa-triangle-exclamation"></i> <span id="workloadWarningText"></span></p>
 
                 <!-- CLASS PROGRAM UPLOAD -->
                 <div class="alert-banner-row">
@@ -508,12 +509,13 @@
                             </select>
                             <input type="file" id="gradeFileInput" accept=".xlsx,.xls,.xlsm,.ods,.csv" hidden>
                             <button id="uploadGradesBtn" class="btn-outline btn-sm" type="button"><i class="fas fa-upload"></i> Upload Class List</button>
+                            <button id="editGradesBtn" class="btn-outline btn-sm" type="button"><i class="fas fa-pen"></i> Type or Edit Grades</button>
                             <button type="button" class="btn-primary btn-sm" id="saveGradesBtn" disabled><i class="fas fa-save"></i> Save Records</button>
                             <button type="button" class="btn-link btn-link--danger" id="clearGradesBtn" hidden>Delete saved</button>
                         </div>
                     </div>
                     <p class="card-intro">
-                        School year <strong id="gradesSchoolYear">&mdash;</strong>. Upload a spreadsheet with one row per learner (LRN, learner name) and one column per learning area.
+                        School year <strong id="gradesSchoolYear">&mdash;</strong>. Upload a spreadsheet with one row per learner (LRN, learner name) and one column per learning area, or type the grades in with <strong>Type or Edit Grades</strong>.
                         The General Average is the average of all learning areas, each with equal weight, reported as a whole number (DepEd Order No. 8, s. 2015).
                         Only you can see saved grades.
                         <a href="../../static/samples/class-grades-template.csv" download>Download the template</a> &middot;
@@ -522,6 +524,13 @@
                     <p class="grades-status" id="gradesStatus" aria-live="polite"></p>
                     <ul class="grades-warnings" id="gradesWarnings" hidden></ul>
                     <div class="grades-summary" id="gradesSummary" hidden></div>
+                    <div class="grades-edit-bar" id="gradesEditBar" hidden>
+                        <button type="button" class="btn-outline btn-sm" id="addLearnerBtn"><i class="fas fa-user-plus"></i> Add learner</button>
+                        <label>Add learning area
+                            <select id="addGradeAreaSelect" class="grades-select"></select>
+                        </label>
+                        <button type="button" class="btn-link" id="cancelGradesEditBtn">Discard changes</button>
+                    </div>
                     <div class="data-table-wrapper grades-table-wrapper">
                         <table class="data-table grades-table">
                             <thead id="studentGradesTableHead">
@@ -710,7 +719,7 @@
             <div class="modal-body padding-top-sm">
                 <div class="wellness-reminder-text">
                     <i class="fas fa-exclamation-triangle icon-orange"></i>
-                    <strong>Wellness Check-in Reminder:</strong> How are you feeling today? Submitting your pulse check helps monitor overall wellbeing.
+                    <strong>Wellness Check-in Reminder:</strong> How are you feeling today? Your answer is saved once a day and only you can see it.
                 </div>
 
                 <div class="pulse-options-container">
@@ -975,7 +984,9 @@
 
     <!-- Application Script Stack -->
     <script src="../../static/js/supabaseClient.js"></script>
+    <script src="../../static/js/dialogs.js"></script>
     <script src="../../static/js/activityLog.js"></script>
+    <script src="../../static/js/alertPreferences.js"></script>
     <script src="../../static/js/authGuard.js" data-allowed-roles="teacher,principal"></script>
     <script src="../../static/js/logout.js"></script>
     <script src="../../js/sidebarToggle.js"></script>
@@ -1012,7 +1023,7 @@
                 closeBtn?.addEventListener('click', dismissReminder);
                 snoozeBtn?.addEventListener('click', dismissReminder);
 
-                // Due when there is no assessment yet or the latest is 90+ days old.
+                // Due when this trimester's assessment is open and not taken yet.
                 // teacherDashboard.js works that out from the saved assessments.
                 const whenChecked = new Promise((resolve) => {
                     if (window.kandiliAssessmentDue) resolve(window.kandiliAssessmentDue);
@@ -1023,7 +1034,7 @@
                     const status = await whenChecked;
                     if (!status.due || isSnoozed) return;
                     const reason = document.getElementById('assessmentDueReason');
-                    if (reason) reason.textContent = status.lastTakenAt ? 'Last taken over 90 days ago' : 'No assessment on record';
+                    if (reason) reason.textContent = status.reason;
                     setTimeout(() => {
                         reminderModal.style.display = 'flex';
                         reminderModal.classList.add('active');

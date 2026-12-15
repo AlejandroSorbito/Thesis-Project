@@ -90,8 +90,10 @@
                         <p>Evaluate psychological wellbeing, workload-related stress factors, and emotional exhaustion across 22 standardized diagnostic dimensions.</p>
                     </div>
 
+                    <p class="assessment-term-note" id="assessmentTermNote" role="status" hidden></p>
+
                     <!-- INSTRUCTIONS SECTION -->
-                    <div class="instructions-card">
+                    <div class="instructions-card" id="assessmentInstructions">
                         <div class="instructions-header">
                             <div class="inst-icon-badge"><i class="fas fa-info-circle"></i></div>
                             <div>
@@ -465,6 +467,7 @@
 
     <!-- Application Script Stack -->
     <script src="../../static/js/supabaseClient.js"></script>
+    <script src="../../static/js/dialogs.js"></script>
     <script src="../../static/js/activityLog.js"></script>
     <script src="../../static/js/authGuard.js" data-allowed-roles="teacher"></script>
     <script src="../../static/js/logout.js"></script>

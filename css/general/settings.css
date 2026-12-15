@@ -194,6 +194,7 @@
     gap: 1.15rem;
 }
 
+.notif-toggle-row[hidden], #alertPreferencesCard[hidden] { display: none; }
 .notif-toggle-row {
     display: flex;
     justify-content: space-between;

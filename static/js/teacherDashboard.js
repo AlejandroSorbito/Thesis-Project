@@ -232,11 +232,11 @@ function setupClassProgramUpload(userId) {
 
     uploadBtn.addEventListener('click', async () => {
         if (window.classProgramStatus?.locked) {
-            alert(lockedMessage(window.classProgramStatus));
+            await window.showMessage(lockedMessage(window.classProgramStatus));
             return;
         }
         if (!fileInput.files || fileInput.files.length === 0) {
-            alert("Please choose a class program file first.");
+            await window.showMessage("Please choose a class program file first.");
             resetButtonState();
             return;
         }
@@ -244,7 +244,7 @@ function setupClassProgramUpload(userId) {
         const selectedFile = fileInput.files[0];
         const kind = window.classProgramFileKind(selectedFile);
         if (!kind) {
-            alert(window.classProgramUnsupportedMessage(selectedFile));
+            await window.showMessage(window.classProgramUnsupportedMessage(selectedFile));
             resetButtonState();
             return;
         }
@@ -302,13 +302,13 @@ function setupClassProgramUpload(userId) {
                 ? `\nThe class program was saved, but the file could not be archived: ${result.storageWarning}`
                 : '';
             const historyNotice = result.snapshotSaved ? '\nYour previous version was saved under Previous uploads.' : '';
-            alert(`Class program saved for SY ${reviewed.schoolYear}: ${result.teachingCount} teaching loads and ${result.ancillaryCount} ancillary duties.${historyNotice}${archiveNotice}`);
+            await window.showMessage(`Class program saved for SY ${reviewed.schoolYear}: ${result.teachingCount} teaching loads and ${result.ancillaryCount} ancillary duties.${historyNotice}${archiveNotice}`);
             setTimeout(() => window.location.reload(), 900);
 
         } catch (err) {
             console.error("Upload error:", err);
             resetButtonState();
-            alert(`Could not upload "${selectedFile.name}": ${err.message || err}`);
+            await window.showMessage(`Could not upload "${selectedFile.name}": ${err.message || err}`);
         }
     });
 }
@@ -406,7 +406,7 @@ async function loadClassProgramHistory(userId) {
                 });
             } catch (err) {
                 console.error('Could not print saved class program:', err);
-                alert(`Could not print this version: ${err.message || err}`);
+                await window.showMessage(`Could not print this version: ${err.message || err}`);
             } finally {
                 printBtn.disabled = false;
             }
@@ -418,20 +418,20 @@ async function loadClassProgramHistory(userId) {
         restoreBtn.innerHTML = '<i class="fas fa-rotate-left"></i> Restore';
         restoreBtn.addEventListener('click', async () => {
             if (window.classProgramStatus?.locked) {
-                alert(lockedMessage(window.classProgramStatus));
+                await window.showMessage(lockedMessage(window.classProgramStatus));
                 return;
             }
-            if (!window.confirm(`Restore the class program saved on ${formatDate(row.saved_at)} for SY ${row.school_year}? Your current version will be saved under Previous uploads first.`)) {
+            if (!await window.askConfirm(`Restore the class program saved on ${formatDate(row.saved_at)} for SY ${row.school_year}? Your current version will be saved under Previous uploads first.`)) {
                 return;
             }
             restoreBtn.disabled = true;
             try {
                 await window.restoreClassProgram(row);
-                alert('Class program restored. Your previous version was saved under Previous uploads.');
+                await window.showMessage('Class program restored. Your previous version was saved under Previous uploads.');
                 window.location.reload();
             } catch (err) {
                 console.error('Could not restore class program:', err);
-                alert(`Could not restore this version: ${err.message || err}`);
+                await window.showMessage(`Could not restore this version: ${err.message || err}`);
                 restoreBtn.disabled = false;
             }
         });
@@ -613,12 +613,12 @@ function setupReopenRequest() {
         const { error } = await window.supabaseClient.from('teacher_requests').insert({ kind: 'reupload', reason: reason.value.trim() });
         sendBtn.disabled = false;
         if (error) {
-            alert(`Your request could not be sent: ${error.message}`);
+            await window.showMessage(`Your request could not be sent: ${error.message}`);
             return;
         }
         form.hidden = true;
         reason.value = '';
-        alert('Your request was sent to your principal. You will get a notification when they answer, and you can follow it under My Requests.');
+        await window.showMessage('Your request was sent to your principal. You will get a notification when they answer, and you can follow it under My Requests.');
         await loadClassProgramStatus();
         window.reloadMyRequests?.();
     });
@@ -1132,32 +1132,53 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Snooze / Remind Later Handler
     if (remindLaterBtn) {
-        remindLaterBtn.addEventListener('click', () => {
+        remindLaterBtn.addEventListener('click', async () => {
             const minutes = parseInt(pulseRemindSelect?.value || '60', 10);
-            const nextReminderMs = Date.now() + (minutes * 60 * 1000);
-            
-            localStorage.setItem('kandili_pulse_next_reminder', nextReminderMs.toString());
+            const { data: { session } } = await window.supabaseClient.auth.getSession();
+            if (session) localStorage.setItem(`kandili_pulse_next_reminder_${session.user.id}`, String(Date.now() + minutes * 60 * 1000));
             closeWellnessModal();
+            waitForPulseReminder();
 
-            const timeText = minutes >= 60 ? `${minutes / 60} hour(s)` : `${minutes} minutes`;
-            alert(`Reminder set! Kandili will remind you about your pulse check-in in ${timeText}.`);
+            const hours = minutes / 60;
+            const timeText = minutes >= 60 ? `${hours} hour${hours === 1 ? '' : 's'}` : `${minutes} minutes`;
+            await window.showMessage(`The check-in will open again in ${timeText}, or the next time you open your dashboard after that.`);
         });
     }
 
+    // Opens the check-in once the chosen time has passed.
+    let pulseReminderTimer = null;
+    async function waitForPulseReminder() {
+        clearTimeout(pulseReminderTimer);
+        const { data: { session } } = await window.supabaseClient.auth.getSession();
+        if (!session) return;
+        const key = `kandili_pulse_next_reminder_${session.user.id}`;
+        const dueAt = Number(localStorage.getItem(key));
+        if (!dueAt) return;
+        pulseReminderTimer = setTimeout(() => {
+            localStorage.removeItem(key);
+            openWellnessModal();
+        }, Math.max(0, dueAt - Date.now()));
+    }
+    waitForPulseReminder();
+
     // Submit Quick Pulse Check-in
     if (submitWellnessBtn) {
-        submitWellnessBtn.addEventListener('click', () => {
+        submitWellnessBtn.addEventListener('click', async () => {
             if (!selectedPulseVal) {
-                alert('Please select how you are feeling today before submitting.');
+                await window.showMessage('Select how you are feeling today before submitting.');
                 return;
             }
-
-            const today = new Date().toISOString().split('T')[0];
-            localStorage.setItem('kandili_pulse_completed_date', today);
-            localStorage.removeItem('kandili_pulse_next_reminder');
-
-            alert('Thank you! Your daily pulse check-in has been recorded.');
+            // supabase/assessment_terms.sql
+            submitWellnessBtn.disabled = true;
+            const { error } = await window.supabaseClient.rpc('save_pulse_checkin', { p_feeling: Number(selectedPulseVal) });
+            submitWellnessBtn.disabled = false;
+            if (error) {
+                console.error('Could not save the pulse check-in:', error.message);
+                await window.showMessage('Your check-in was not saved. Please try again later.');
+                return;
+            }
             closeWellnessModal();
+            await window.showMessage("Thank you. Today's check-in is saved, and only you can see it.");
         });
     }
 
@@ -1212,7 +1233,7 @@ async function populateLeaveModalJustification() {
         if (!latestAssessment && window.supabaseClient && userId) {
             const { data: assessments } = await window.supabaseClient
                 .from('burnout_assessments')
-                .select('risk_index')
+                .select('risk_index, ee_score')
                 .eq('teacher_id', userId)
                 .order('created_at', { ascending: false })
                 .limit(1);
@@ -1239,17 +1260,10 @@ async function populateLeaveModalJustification() {
             }
         }
 
-        if (!programData) {
-            return;
-        }
-
-        const wsiResult = typeof calculateWSI === 'function' ? calculateWSI(programData) : null;
-        if (wsiResult && loadEl) {
-            const totalHours = programData.totalLogged
-                ? Number(programData.totalLogged).toFixed(1)
-                : (wsiResult.baseHours ? (wsiResult.baseHours * 5).toFixed(1) : (wsiResult.teachingMins * 5 / 60).toFixed(1));
-            const wlu = Math.round(wsiResult.weeklyWSI);
-            loadEl.textContent = `${totalHours} hrs (${wlu} WLU)`;
+        // The same workload as the dashboard and the principal's view.
+        const workload = window.dashboardWorkload || window.calculateWLUDetails?.({ class_program: programData });
+        if (workload?.totalHours && loadEl) {
+            loadEl.textContent = `${workload.totalHours.toFixed(1)} hrs (${workload.totalJDS.toFixed(1)} WLU)`;
         }
 
         const riskIndex = latestAssessment?.risk_index != null ? latestAssessment.risk_index : null;
@@ -1362,19 +1376,19 @@ document.addEventListener('DOMContentLoaded', () => {
             const today = localToday();
 
             if (!startDate || !endDate) {
-                alert('Please select valid start and end dates.');
+                await window.showMessage('Please select valid start and end dates.');
                 return;
             }
             if (endDate < startDate) {
-                alert('The end date must be on or after the start date.');
+                await window.showMessage('The end date must be on or after the start date.');
                 return;
             }
             if (leaveType !== 'Sick Leave' && startDate < today) {
-                alert('Vacation and personal leave must start today or on a future date.');
+                await window.showMessage('Vacation and personal leave must start today or on a future date.');
                 return;
             }
             if (!reason) {
-                alert('Please provide a brief reason for your absence request.');
+                await window.showMessage('Please provide a brief reason for your absence request.');
                 return;
             }
 
@@ -1448,7 +1462,13 @@ async function initTeacherDashboard() {
 
         // Update Official Workload Table
         renderOfficialWorkloadTable(teachingLoads || [], ancillaryDuties || [], pendingReallocations || []);
-        showWorkloadPill(teachingLoads || [], ancillaryDuties || [], profile?.class_program);
+        window.dashboardWorkload = window.calculateWLUDetails?.({
+            teaching_loads: teachingLoads || [],
+            ancillary_duties: ancillaryDuties || [],
+            class_program: profile?.class_program
+        }) || null;
+        showWorkloadPill(window.dashboardWorkload);
+        showWorkloadWarning(window.dashboardWorkload, userId);
 
     } catch (err) {
         console.error("Failed to load teacher dashboard live data:", err);
@@ -1458,15 +1478,10 @@ async function initTeacherDashboard() {
 // Render Live Data into Team's Official Workload (From Class Program) Table
 // "Workload: Optimal · 38.8 WLU" under the class profile, using the same
 // calculation as the principal's view and the printed report.
-function showWorkloadPill(teachingLoads, ancillaryDuties, classProgram) {
+function showWorkloadPill(workload) {
     const pill = document.getElementById('workloadPill');
     const text = document.getElementById('workloadPillText');
-    if (!pill || !text || !window.calculateWLUDetails) return;
-    const workload = window.calculateWLUDetails({
-        teaching_loads: teachingLoads,
-        ancillary_duties: ancillaryDuties,
-        class_program: classProgram
-    });
+    if (!pill || !text || !workload) return;
     pill.className = 'workload-pill';
     if (!workload.totalHours) {
         text.textContent = 'No workload yet';
@@ -1476,6 +1491,19 @@ function showWorkloadPill(teachingLoads, ancillaryDuties, classProgram) {
     pill.classList.add(`workload-pill--${level.key}`);
     text.textContent = `${level.label} · ${workload.totalJDS.toFixed(1)} WLU`;
     pill.title = `${workload.totalHours} hrs a week, weighted to ${workload.totalJDS.toFixed(1)} WLU`;
+}
+
+// Notice at the top of the dashboard for the two highest workload levels.
+// Can be turned off on the Settings page.
+function showWorkloadWarning(workload, userId) {
+    const notice = document.getElementById('workloadWarning');
+    if (!notice) return;
+    const level = window.workloadLevel(workload?.totalJDS);
+    notice.hidden = !['overload', 'maximized'].includes(level.key) || !window.alertEnabled(userId, 'notifWorkload');
+    if (!notice.hidden) {
+        document.getElementById('workloadWarningText').textContent =
+            `Your workload is ${level.label}: ${workload.totalHours.toFixed(1)} hrs a week, weighted to ${workload.totalJDS.toFixed(1)} WLU. You can ask your principal to move a duty under My Requests.`;
+    }
 }
 
 function renderOfficialWorkloadTable(teachingLoads, ancillaryDuties, pendingReallocations = []) {
@@ -1562,7 +1590,7 @@ function setupPrintReport(userId) {
             });
         } catch (error) {
             console.error('Could not generate workload report:', error);
-            alert(`Could not generate the report: ${error.message || error}`);
+            await window.showMessage(`Could not generate the report: ${error.message || error}`);
         } finally {
             button.disabled = false;
         }
@@ -1680,7 +1708,9 @@ async function loadLatestBurnoutAssessment(userId) {
         if (error) throw error;
 
         const latest = assessments?.[0];
-        showNextAssessmentDue(latest?.created_at);
+        // This trimester's switch (supabase/assessment_terms.sql); null before that file is run.
+        const { data: status } = await window.supabaseClient.rpc('my_assessment_status');
+        showNextAssessmentDue(latest?.created_at, status, window.alertEnabled(userId, 'notifAssessment'));
         if (!latest) return;
         const risk = Number(latest.risk_index);
         const riskLevel = { high: 'High', moderate: 'Moderate', low: 'Low' }[window.riskTierFromIndex(risk)];
@@ -1694,17 +1724,23 @@ async function loadLatestBurnoutAssessment(userId) {
     }
 }
 
-// How often the MBI-ES assessment should be retaken (about one trimester).
+// Once per trimester. Without trimester dates, about one trimester's length.
 const ASSESSMENT_INTERVAL_DAYS = 90;
 
-function showNextAssessmentDue(lastTakenAt) {
+function showNextAssessmentDue(lastTakenAt, status = null, remind = true) {
     const element = document.getElementById('burnoutNextDue');
     if (!element) return;
     const formatDate = (date) => date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
 
     let text;
     let overdue = true;
-    if (!lastTakenAt) {
+    let reason = lastTakenAt ? 'Last taken over 90 days ago' : 'No assessment on record';
+    if (status?.term) {
+        overdue = status.open && !status.taken_at;
+        reason = `Not taken yet for Trimester ${status.term}`;
+        text = status.taken_at ? `Done for Trimester ${status.term}`
+            : status.open ? `Now (Trimester ${status.term})` : `Closed for Trimester ${status.term}`;
+    } else if (!lastTakenAt) {
         text = 'Now (no assessment on record)';
     } else {
         const due = new Date(lastTakenAt);
@@ -1717,7 +1753,7 @@ function showNextAssessmentDue(lastTakenAt) {
     element.classList.toggle('font-bold', overdue);
 
     // The "assessment due" pop-up in teacherdashboard.html waits for this.
-    window.kandiliAssessmentDue = { due: overdue, lastTakenAt: lastTakenAt || null };
+    window.kandiliAssessmentDue = { due: overdue && remind, lastTakenAt: lastTakenAt || null, reason };
     document.dispatchEvent(new CustomEvent('kandili:assessment-due', { detail: window.kandiliAssessmentDue }));
 }
 

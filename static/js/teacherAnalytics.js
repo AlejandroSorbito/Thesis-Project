@@ -37,7 +37,7 @@ async function loadTeacherAnalytics() {
 
         const { data: logs, error } = await window.supabaseClient
             .from('burnout_assessments')
-            .select('id, ee_score, dp_score, pa_score, risk_index, created_at')
+            .select('*')
             .eq('teacher_id', session.user.id)
             .order('created_at', { ascending: false });
         if (error) throw error;
@@ -107,7 +107,7 @@ function renderHistoryTable(logs) {
         const date = document.createElement('strong');
         date.textContent = formatDate(log.created_at);
         cell(date);
-        cell(`SY ${schoolYearOf(log.created_at)}`);
+        cell(log.term ? `SY ${log.school_year} · Trimester ${log.term}` : `SY ${schoolYearOf(log.created_at)}`);
         cell(`${log.ee_score} / 54`);
         cell(`${log.dp_score} / 30`);
         cell(`${log.pa_score} / 48`);

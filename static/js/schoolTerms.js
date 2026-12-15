@@ -74,6 +74,7 @@
             input(term, 'End').value = row?.ends_on || '';
         });
         updateDayCounts();
+        await loadAssessmentSwitches(schoolYear, data || []);
         if (error) {
             const missing = /school_terms|does not exist|schema cache/i.test(error.message || '');
             setMessage(missing ? 'The trimester calendar is not set up yet. Run supabase/school_terms.sql in Supabase.' : `Could not load the trimester dates: ${error.message}`, 'error');
@@ -82,6 +83,43 @@
         setMessage(data?.length
             ? `Saved. Uploads lock by these dates for SY ${schoolYear}.`
             : `No dates set for SY ${schoolYear} yet, so class program uploads are not locked.`);
+    }
+
+    // Whether teachers can take the assessment in each trimester
+    // (supabase/assessment_terms.sql). Open unless an admin closed it.
+    async function loadAssessmentSwitches(schoolYear, savedTerms) {
+        const { data, error } = await window.supabaseClient
+            .from('assessment_terms')
+            .select('term, is_open')
+            .eq('school_year', schoolYear);
+        [1, 2, 3].forEach((term) => {
+            const box = $(`term${term}Assessment`);
+            const saved = savedTerms.some((row) => row.term === term);
+            box.checked = saved && !error && (data?.find((row) => row.term === term)?.is_open ?? true);
+            box.disabled = !saved || Boolean(error);
+            box.parentElement.title = error ? 'Run supabase/assessment_terms.sql in Supabase first.'
+                : saved ? '' : 'Save this school year\'s dates first.';
+        });
+    }
+
+    async function switchAssessment(term) {
+        const box = $(`term${term}Assessment`);
+        const schoolYear = $('termsSchoolYear').value;
+        const open = box.checked;
+        box.disabled = true;
+        const { error } = await window.supabaseClient.rpc('admin_set_assessment_open', {
+            p_school_year: schoolYear, p_term: term, p_open: open
+        });
+        box.disabled = false;
+        if (error) {
+            box.checked = !open;
+            setMessage(`Could not change the assessment: ${error.message}`, 'error');
+            return;
+        }
+        window.logActivity?.(open ? 'assessment.open' : 'assessment.close', `Trimester ${term}, SY ${schoolYear}`);
+        setMessage(open
+            ? `The assessment is open for Trimester ${term}, SY ${schoolYear}.`
+            : `The assessment is closed for Trimester ${term}, SY ${schoolYear}. Teachers cannot submit it until you open it again.`);
     }
 
     function suggest() {
@@ -142,6 +180,7 @@
         fillYearChoices();
         $('termsSchoolYear').addEventListener('change', load);
         $('termsSuggestBtn').addEventListener('click', suggest);
+        [1, 2, 3].forEach((term) => $(`term${term}Assessment`).addEventListener('change', () => switchAssessment(term)));
         $('termsForm').addEventListener('input', updateDayCounts);
         $('termsForm').addEventListener('submit', save);
         load();

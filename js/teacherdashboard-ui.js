@@ -3,7 +3,6 @@
 document.addEventListener('DOMContentLoaded', () => {
     initFileUpload();
     initSidebarActiveSync();
-    initPulseCheckinModal();
     initAdjustmentModal();
     initNavigationAndLogout();
     initAdminConsoleSwitch();
@@ -47,41 +46,6 @@ function toggleModal(modal, show = true) {
     } else {
         modal.classList.remove('active');
         document.body.style.overflow = '';
-    }
-}
-
-// Pulse Check-in Modal
-function initPulseCheckinModal() {
-    const modal = document.getElementById('wellnessCheckinModal');
-    const openBtn = document.getElementById('openPulseModalBtn');
-    const closeBtn = document.getElementById('wellnessCloseBtn');
-    const submitBtn = document.getElementById('submitWellnessBtn');
-    const fullRiskBtn = document.getElementById('completeCheckinBtn');
-    const snoozeBtn = document.getElementById('remindLaterBtn');
-
-    if (openBtn) openBtn.addEventListener('click', () => toggleModal(modal, true));
-    if (closeBtn) closeBtn.addEventListener('click', () => toggleModal(modal, false));
-
-    if (submitBtn) {
-        submitBtn.addEventListener('click', () => {
-            alert('Pulse check-in recorded. Thank you!');
-            toggleModal(modal, false);
-        });
-    }
-
-    if (snoozeBtn) {
-        snoozeBtn.addEventListener('click', () => {
-            const timeVal = document.getElementById('pulseRemindSelect')?.value || '60';
-            alert(`Reminder snoozed for ${timeVal} minutes.`);
-            toggleModal(modal, false);
-        });
-    }
-
-    if (fullRiskBtn) {
-        fullRiskBtn.addEventListener('click', () => {
-            toggleModal(modal, false);
-            window.location.href = 'burnout-risk_assessment.html';
-        });
     }
 }
 

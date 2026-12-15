@@ -1146,6 +1146,11 @@
     font-weight: 700;
     cursor: pointer;
 }
+.section-actions { white-space: nowrap; }
+.section-edit-btn { margin-right: 0.35rem; padding: 0.3rem 0.6rem; border: 1px solid #bfdbfe; border-radius: 7px; background: #eff6ff; color: #1d4ed8; font: inherit; font-size: 0.75rem; font-weight: 700; cursor: pointer; }
+.section-edit-btn:hover { background: #dbeafe; }
+.section-edit-btn:disabled { opacity: 0.6; cursor: wait; }
+.section-edit-field { width: 100%; min-width: 90px; padding: 0.35rem 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px; font: inherit; font-size: 0.85rem; background: #fff; }
 .section-remove-btn:hover { background: #ffe4e6; }
 .section-remove-btn:disabled { opacity: 0.6; cursor: wait; }
 @media (max-width: 760px) {

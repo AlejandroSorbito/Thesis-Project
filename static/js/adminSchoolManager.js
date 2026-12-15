@@ -210,6 +210,13 @@ function renderAdminSchoolNodes() {
             document.getElementById('demographicsSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
         actionCell.appendChild(viewButton);
+        const editButton = document.createElement('button');
+        editButton.type = 'button';
+        editButton.className = 'school-node-view';
+        editButton.textContent = 'Edit';
+        editButton.setAttribute('aria-label', `Edit ${school.school_name}`);
+        editButton.addEventListener('click', () => openSchoolModal(school));
+        actionCell.appendChild(editButton);
         const removeButton = document.createElement('button');
         removeButton.type = 'button';
         removeButton.className = 'school-node-delete';
@@ -256,12 +263,35 @@ function renderEmptySchoolDashboard() {
     }
 }
 
-function openSchoolModal() {
+let editingSchool = null; // the school in the modal, or null when adding one
+
+function openSchoolModal(school = null) {
     const modal = document.getElementById('addSchoolModal');
     if (!modal) return;
+    if (school || editingSchool) document.getElementById('addSchoolForm').reset();
+    editingSchool = school;
+
+    const idInput = document.getElementById('newSchoolId');
+    idInput.readOnly = Boolean(school); // sections are linked to the School ID
+    document.getElementById('addSchoolModalTitle').textContent = school ? 'Edit School' : 'Add New School Node';
+    document.getElementById('addSchoolModalText').textContent = school
+        ? 'The School ID cannot change. If you rename the school, its accounts and requests are updated too.'
+        : 'Register a DepEd school for this district workspace.';
+    document.getElementById('saveSchoolBtn').textContent = school ? 'Save changes' : 'Add school';
+    if (school) {
+        idInput.value = school.school_id;
+        document.getElementById('newSchoolName').value = school.school_name;
+        document.getElementById('newShortCode').value = school.short_code;
+        document.getElementById('newDistrict').value = school.district;
+        const division = document.getElementById('newDivision');
+        if (![...division.options].some((option) => option.value === school.division)) {
+            division.add(new Option(school.division, school.division));
+        }
+        division.value = school.division;
+    }
     modal.classList.add('is-open');
     modal.setAttribute('aria-hidden', 'false');
-    document.getElementById('newSchoolId')?.focus();
+    document.getElementById(school ? 'newSchoolName' : 'newSchoolId').focus();
 }
 
 function closeSchoolModal() {
@@ -289,62 +319,89 @@ async function saveNewSchool(event) {
     };
 
     if (!/^\d{6}$/.test(school.school_id)) {
-        alert('Enter a valid 6-digit Official DepEd School ID.');
+        await window.showMessage('Enter a valid 6-digit Official DepEd School ID.');
         return;
     }
     if (!school.school_name || !school.district || !school.division) {
-        alert('Complete all required school details before saving.');
+        await window.showMessage('Complete all required school details before saving.');
         return;
     }
     if (!/^[A-Z0-9]{2,12}$/.test(school.short_code)) {
-        alert('Enter an uppercase school code using 2 to 12 letters or numbers.');
+        await window.showMessage('Enter an uppercase school code using 2 to 12 letters or numbers.');
         return;
     }
 
-    const duplicate = getStoredSchools().some(existing =>
+    const editing = editingSchool;
+    const duplicate = getStoredSchools().filter(existing => existing.school_id !== editing?.school_id).some(existing =>
         existing.school_id === school.school_id ||
         existing.short_code.toUpperCase() === school.short_code ||
         existing.school_name.toLowerCase() === school.school_name.toLowerCase()
     );
     if (duplicate) {
-        alert('That School ID, name or code is already registered.');
+        await window.showMessage('That School ID, name or code is already registered.');
         return;
     }
 
     if (saveButton) saveButton.disabled = true;
     let error;
+    let accountsMoved = 0;
     try {
-        ({ error } = await window.supabaseClient.from('schools').insert([school]));
+        if (editing) {
+            // supabase/schools_edit.sql: also updates the school name on its accounts.
+            ({ data: accountsMoved, error } = await window.supabaseClient.rpc('admin_update_school', {
+                p_school_id: editing.school_id,
+                p_school_name: school.school_name,
+                p_short_code: school.short_code,
+                p_district: school.district,
+                p_division: school.division
+            }));
+        } else {
+            ({ error } = await window.supabaseClient.from('schools').insert([school]));
+        }
     } catch (err) {
         error = err;
     } finally {
         if (saveButton) saveButton.disabled = false;
     }
     if (error) {
-        console.error('Could not add school:', error);
-        alert(error.message
+        console.error('Could not save school:', error);
+        if (/admin_update_school/.test(error.message || '')) {
+            await window.showMessage('Editing schools is not set up yet. Run supabase/schools_edit.sql in Supabase.');
+            return;
+        }
+        await window.showMessage(error.message
             ? `The school was not saved: ${error.message}`
             : 'The school was not saved. Check your connection and try again.');
         return;
     }
 
-    window.logActivity?.('school.create', `${school.school_name} (${school.short_code})`);
-    currentSelectedSchool = school.short_code;
+    window.logActivity?.(editing ? 'school.edit' : 'school.create', `${school.school_name} (${school.short_code})`);
+    if (editing && editing.short_code !== school.short_code) delete schoolData[editing.short_code];
+    if (!editing || currentSelectedSchool === editing.short_code) currentSelectedSchool = school.short_code;
+    const schoolFilter = document.getElementById('adminSchoolFilter');
+    if (editing && schoolFilter && schoolFilter.value === editing.short_code && editing.short_code !== school.short_code) {
+        schoolFilter.add(new Option(school.school_name, school.short_code));
+        schoolFilter.value = school.short_code;
+    }
     form.reset();
     closeSchoolModal();
     await refreshSchoolRegistry();
-    alert(`${school.school_name} was added. It now appears in the school list for everyone.`);
+    await window.showMessage(!editing
+        ? `${school.school_name} was added. It now appears in the school list for everyone.`
+        : accountsMoved
+            ? `${school.school_name} was saved. ${accountsMoved} account${accountsMoved === 1 ? ' now shows' : 's now show'} the new school name.`
+            : `${school.school_name} was saved.`);
 }
 
 async function deleteSchoolNode(schoolId) {
     const school = getStoredSchools().find(item => item.school_id === String(schoolId));
     if (!school) return;
-    if (!confirm(`Remove ${school.school_name} (${school.short_code}) from the school list? Existing accounts at this school are not changed.`)) return;
+    if (!await window.askConfirm(`Remove ${school.school_name} (${school.short_code}) from the school list? Existing accounts at this school are not changed.`, { confirmLabel: 'Remove', danger: true })) return;
 
     const { error } = await window.supabaseClient.from('schools').delete().eq('school_id', school.school_id);
     if (error) {
         console.error('Could not remove school:', error);
-        alert(`The school was not removed: ${error.message}`);
+        await window.showMessage(`The school was not removed: ${error.message}`);
         return;
     }
 
@@ -361,7 +418,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('addSchoolForm');
     const codeInput = document.getElementById('newShortCode');
 
-    document.getElementById('openAddSchoolModalBtn')?.addEventListener('click', openSchoolModal);
+    document.getElementById('openAddSchoolModalBtn')?.addEventListener('click', () => openSchoolModal());
     document.getElementById('cancelAddSchoolBtn')?.addEventListener('click', closeSchoolModal);
     document.getElementById('closeAddSchoolModalBtn')?.addEventListener('click', closeSchoolModal);
     modal?.addEventListener('click', event => {

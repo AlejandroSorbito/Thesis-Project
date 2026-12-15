@@ -219,7 +219,7 @@ async function loadPrincipalDashboardData() {
         // Render Side Analytics Modules
         renderDepartmentTracker(deptMap);
         renderHighRiskHotlist(processedTeachers);
-        renderPulseCompliancePanel(processedTeachers.length, completedPulseCount, totalRiskScoreSum);
+        renderPulseCompliancePanel(processedTeachers, completedPulseCount, totalRiskScoreSum);
         renderReallocationPlan(processedTeachers);
         if (typeof window.renderPrincipalRequests === 'function') {
             await window.renderPrincipalRequests(processedTeachers);
@@ -639,7 +639,7 @@ document.addEventListener('click', async (event) => {
     const button = event.target.closest('.realloc-apply-btn');
     if (!button) return;
     const { duty, to, title, fromName, toName } = button.dataset;
-    if (!window.confirm(`Move "${title}" from ${fromName} to ${toName}? Both teachers will be notified, and their workload is updated right away.`)) return;
+    if (!await window.askConfirm(`Move "${title}" from ${fromName} to ${toName}? Both teachers will be notified, and their workload is updated right away.`)) return;
     button.disabled = true;
     button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Applying';
     const { error } = await window.supabaseClient.rpc('move_ancillary_duty', { p_duty_id: duty, p_to_teacher: to, p_note: 'Workload reallocation plan' });
@@ -647,7 +647,7 @@ document.addEventListener('click', async (event) => {
         button.disabled = false;
         button.innerHTML = '<i class="fas fa-check"></i> Apply';
         const setupMissing = /function .* does not exist|schema cache/i.test(error.message || '');
-        alert(setupMissing
+        await window.showMessage(setupMissing
             ? 'Moving duties is not set up yet. Run supabase/teacher_requests.sql in the Supabase SQL editor.'
             : `The duty could not be moved: ${error.message}`);
         return;
@@ -670,10 +670,34 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('afterprint', () => document.body.classList.remove('print-reallocation'));
 });
 
-function renderPulseCompliancePanel(totalFaculty, completedCount, totalRiskSum) {
+// Messages the teachers who have no burnout assessment yet. They get it in
+// their inbox, sent from the principal's account.
+async function sendAssessmentReminder(teachers, button) {
+    const plural = `${teachers.length} teacher${teachers.length === 1 ? '' : 's'}`;
+    const { data: status } = await window.supabaseClient.rpc('my_assessment_status');
+    if (status?.open === false) {
+        await window.showMessage('The burnout assessment is closed for this trimester, so teachers cannot answer it yet. The admin can open it.');
+        return;
+    }
+    if (!await window.askConfirm(`Send a message to ${plural} who have not taken the burnout assessment yet?`, { confirmLabel: 'Send reminder' })) return;
+    button.disabled = true;
+    const { data: { session } } = await window.supabaseClient.auth.getSession();
+    const { error } = session
+        ? await window.supabaseClient.from('messages').insert(teachers.map((teacher) => ({
+            sender_id: session.user.id,
+            recipient_id: teacher.id,
+            content: '📌 Burnout assessment reminder\nPlease take the burnout risk assessment when you have a few minutes. Open Burnout Assessment from your menu to start.'
+        })))
+        : { error: { message: 'Please log in again.' } };
+    button.disabled = false;
+    await window.showMessage(error ? `The reminder was not sent. ${error.message}` : `Reminder sent to ${plural}.`);
+}
+
+function renderPulseCompliancePanel(teachers, completedCount, totalRiskSum) {
     const pulsePanel = document.querySelector('.pulse-panel');
     if (!pulsePanel) return;
 
+    const totalFaculty = teachers.length;
     const pendingCount = totalFaculty - completedCount;
     const ratePercent = totalFaculty > 0 ? Math.round((completedCount / totalFaculty) * 100) : 0;
     const avgExhaustion = completedCount > 0 ? Math.round(totalRiskSum / completedCount) : null;
@@ -696,8 +720,8 @@ function renderPulseCompliancePanel(totalFaculty, completedCount, totalRiskSum) 
             </div>
         </div>
 
-        <button onclick="alert('Automated survey reminder dispatched to ${pendingCount} faculty members!')" style="width: 100%; padding: 0.75rem; background: #0038A8; color: white; border: none; border-radius: 8px; font-weight: 600; font-size: 0.88rem; cursor: pointer; transition: background 0.2s ease;">
-            <i class="fas fa-bell"></i> Send Automated Reminder (${pendingCount} Pending)
+        <button type="button" id="sendAssessmentReminder" ${pendingCount ? '' : 'hidden'} style="width: 100%; padding: 0.75rem; background: #0038A8; color: white; border: none; border-radius: 8px; font-weight: 600; font-size: 0.88rem; cursor: pointer; transition: background 0.2s ease;">
+            <i class="fas fa-bell"></i> Send Reminder (${pendingCount} Pending)
         </button>
 
         <div class="pulse-exhaustion" style="margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; font-size: 0.83rem;">
@@ -707,6 +731,8 @@ function renderPulseCompliancePanel(totalFaculty, completedCount, totalRiskSum) 
             </span>
         </div>
     `;
+    const reminder = document.getElementById('sendAssessmentReminder');
+    reminder.addEventListener('click', () => sendAssessmentReminder(teachers.filter((teacher) => !teacher.hasAssessment), reminder));
 }
 
 async function renderPrincipalCharts(teachers, metrics) {
@@ -843,7 +869,7 @@ function renderPrincipalFacultyTable(teachers) {
                     <td>${escapeDashboardHtml(teacher.department || 'General')}</td>
                     <td><span class="admin-load-value">${teacher.totalJDS} WLU (${teacher.totalLoadHrs}h)</span></td>
                     <td>${statusBadge}</td>
-                    <td><button class="action-btn action-btn--simulate" onclick="viewTeacherDetail('${teacher.id}')">Review eSF7</button></td>
+                    <td><a class="action-btn action-btn--simulate" style="text-decoration: none; display: inline-block;" href="workload_report.html?id=${encodeURIComponent(teacher.id)}&code=${encodeURIComponent(teacher.teacher_code || '')}">Review eSF7</a></td>
                 `;
                 tableBody.appendChild(row);
             });
@@ -901,10 +927,6 @@ function setupDirectorySearch() {
             }
         });
     });
-}
-
-function viewTeacherDetail(teacherId) {
-    alert("Opening eSF7 Workload Breakdown for Teacher ID: " + teacherId);
 }
 
 document.addEventListener('DOMContentLoaded', () => {

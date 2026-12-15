@@ -198,7 +198,7 @@
                     <div class="directory-toolbar">
                         <div class="toolbar-title-block">
                             <h3><i class="fas fa-calendar-days text-blue"></i> Trimester Calendar</h3>
-                            <p>Teachers can correct their first class program upload of a trimester for 7 days. After that it is locked until the next trimester starts, unless their principal reopens it.</p>
+                            <p>Teachers can correct their first class program upload of a trimester for 7 days. After that it is locked until the next trimester starts, unless their principal reopens it. &ldquo;Assessment open&rdquo; lets teachers take the well-being assessment in that trimester, and saves as soon as you change it.</p>
                         </div>
                     </div>
                     <form id="termsForm" class="terms-form" novalidate>
@@ -210,18 +210,21 @@
                                     <label>Starts <input type="date" id="term1Start"></label>
                                     <label>Ends <input type="date" id="term1End"></label>
                                     <span class="terms-days" id="term1Days"></span>
+                                    <label class="terms-assessment"><input type="checkbox" id="term1Assessment" disabled> Assessment open</label>
                                 </div>
                                 <div class="terms-row">
                                     <span class="terms-name">Trimester 2</span>
                                     <label>Starts <input type="date" id="term2Start"></label>
                                     <label>Ends <input type="date" id="term2End"></label>
                                     <span class="terms-days" id="term2Days"></span>
+                                    <label class="terms-assessment"><input type="checkbox" id="term2Assessment" disabled> Assessment open</label>
                                 </div>
                                 <div class="terms-row">
                                     <span class="terms-name">Trimester 3</span>
                                     <label>Starts <input type="date" id="term3Start"></label>
                                     <label>Ends <input type="date" id="term3End"></label>
                                     <span class="terms-days" id="term3Days"></span>
+                                    <label class="terms-assessment"><input type="checkbox" id="term3Assessment" disabled> Assessment open</label>
                                 </div>
                         <p class="terms-message" id="termsMessage" role="status"></p>
                         <div class="terms-actions">
@@ -404,7 +407,7 @@
             <header class="school-modal-header">
                 <div>
                     <h2 id="addSchoolModalTitle">Add New School Node</h2>
-                    <p>Register a DepEd school for this district workspace.</p>
+                    <p id="addSchoolModalText">Register a DepEd school for this district workspace.</p>
                 </div>
                 <button type="button" class="school-modal-close" id="closeAddSchoolModalBtn" aria-label="Close dialog">&times;</button>
             </header>
@@ -438,7 +441,7 @@
                 </div>
                 <div class="school-modal-actions">
                     <button type="button" class="btn-outline" id="cancelAddSchoolBtn">Cancel</button>
-                    <button type="submit" class="btn-primary" id="saveSchoolBtn">Save &amp; Broadcast</button>
+                    <button type="submit" class="btn-primary" id="saveSchoolBtn">Add school</button>
                 </div>
             </form>
         </section>
@@ -472,6 +475,7 @@
 
     <!-- Application Script Stack -->
     <script src="../../static/js/supabaseClient.js"></script>
+    <script src="../../static/js/dialogs.js"></script>
     <script src="../../static/js/activityLog.js"></script>
     <script src="../../static/js/authGuard.js" data-allowed-roles="admin"></script>
     <script src="../../static/js/logout.js"></script>

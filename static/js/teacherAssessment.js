@@ -2,8 +2,33 @@ document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('mbiForm');
     if (form) {
         form.addEventListener('submit', handleAssessmentSubmit);
+        showAssessmentStatus();
     }
 });
+
+// Whether the admin has this trimester's assessment open
+// (supabase/assessment_terms.sql). The database also refuses a submission
+// while it is closed. Before that file is run, the form always shows.
+async function showAssessmentStatus() {
+    const { data: status, error } = await window.supabaseClient.rpc('my_assessment_status');
+    if (error || !status?.term) return;
+    const note = document.getElementById('assessmentTermNote');
+    const period = `Trimester ${status.term}, SY ${status.school_year}`;
+    const takenOn = status.taken_at
+        ? new Date(status.taken_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
+        : '';
+    note.hidden = false;
+    note.classList.toggle('is-closed', !status.open);
+    document.getElementById('assessmentInstructions').hidden = !status.open;
+    document.getElementById('mbiForm').hidden = !status.open;
+    if (!status.open) {
+        note.textContent = `The assessment is closed for ${period}.${takenOn ? ` You took it on ${takenOn}.` : ''} It will open here when your administrator turns it on.`;
+    } else {
+        note.textContent = takenOn
+            ? `You already took the ${period} assessment on ${takenOn}. Submitting again adds a new result, and the newest one counts.`
+            : `This is your assessment for ${period}.`;
+    }
+}
 
 async function handleAssessmentSubmit(event) {
     event.preventDefault();
@@ -44,7 +69,7 @@ async function handleAssessmentSubmit(event) {
     try {
         const { data: { session } } = await window.supabaseClient.auth.getSession();
         if (!session) {
-            alert("Session expired. Please log in again.");
+            await window.showMessage("Session expired. Please log in again.");
             window.location.href = "login.html";
             return;
         }
@@ -79,7 +104,7 @@ async function handleAssessmentSubmit(event) {
             `;
         }
 
-        alert(`Assessment submitted successfully! Calculated Risk Score: ${riskIndex}`);
+        await window.showMessage(`Assessment submitted successfully! Calculated Risk Score: ${riskIndex}`);
         
         // Redirect to Analytics Page
         setTimeout(() => {
@@ -88,7 +113,7 @@ async function handleAssessmentSubmit(event) {
 
     } catch (err) {
         console.error("Failed to record assessment:", err);
-        alert("Submission failed: " + (err.message || err));
+        await window.showMessage("Submission failed: " + (err.message || err));
     } finally {
         if (submitBtn) {
             submitBtn.innerHTML = `<i class="fas fa-paper-plane"></i> Submit Survey`;
