@@ -177,71 +177,76 @@
         return `${hrs} hr${hrs === '1' ? '' : 's'}`;
     }
 
-    // Events from Supabase, plus ones saved only in this browser.
-    async function fetchCalendarEvents() {
-        let localCustom = [];
+    // Older versions also kept each event in this browser, which showed saved
+    // events twice. This account's leftovers are saved to Supabase once (unless
+    // already there), then dropped from the browser.
+    async function moveBrowserEvents(savedEvents) {
+        const KEY = 'kandili_custom_events';
+        let stored;
         try {
-            const stored = localStorage.getItem('kandili_custom_events');
-            if (stored) localCustom = JSON.parse(stored);
-        } catch(e){}
-
-        let deletedIds = [];
-        try {
-            const delStored = localStorage.getItem('kandili_deleted_events');
-            if (delStored) deletedIds = JSON.parse(delStored);
-        } catch(e){}
-
-        const activeCustom = localCustom.filter(e => !deletedIds.includes(String(e.id)));
-
-        try {
-            if (!window.supabaseClient) {
-                eventsList = activeCustom;
-                return;
-            }
-
-            const { data: events, error } = await window.supabaseClient
-                .from('events')
-                .select('*')
-                .order('start_time', { ascending: true });
-
-            if (error || !events || events.length === 0) {
-                eventsList = activeCustom;
-                return;
-            }
-
-            const fetchedList = events.map(e => {
-                let parsedTime = e.description || 'All Day';
-                let parsedTarget = 'All Faculty';
-                try {
-                    if (e.description && e.description.trim().startsWith('{')) {
-                        const parsed = JSON.parse(e.description);
-                        parsedTime = parsed.time || parsedTime;
-                        parsedTarget = parsed.target || parsedTarget;
-                    }
-                } catch(err) {}
-
-                return {
-                    id: e.id,
-                    date: e.start_time ? e.start_time.split('T')[0] : formatDateKey(new Date()),
-                    title: e.title,
-                    type: e.event_type || 'schoolwide',
-                    time: parsedTime,
-                    target: parsedTarget,
-                    createdBy: e.created_by,
-                    canDelete: e.created_by === userId || (e.event_type === 'schoolwide' && (userRole === 'principal' || userRole === 'admin'))
-                };
-            });
-
-            // Filter out deleted IDs from fetched list as well
-            const activeFetched = fetchedList.filter(e => !deletedIds.includes(String(e.id)));
-            const fetchedIds = new Set(activeFetched.map(e => String(e.id)));
-            const uniqueCustom = activeCustom.filter(e => !fetchedIds.has(String(e.id)));
-            eventsList = [...activeFetched, ...uniqueCustom];
-
+            stored = JSON.parse(localStorage.getItem(KEY) || '[]');
         } catch (err) {
-            console.warn("Calendar events fetch notice:", err.message);
-            eventsList = activeCustom;
+            stored = [];
         }
+        if (!userId || !Array.isArray(stored) || !stored.length) return false;
+        const mine = stored.filter((e) => e.createdBy === userId && e.title && e.date);
+        const missing = mine.filter((e) => !savedEvents.some((s) => s.title === e.title && s.date === e.date));
+        if (missing.length) {
+            const { error } = await window.supabaseClient.from('events').insert(missing.map((e) => ({
+                title: e.title,
+                event_type: e.type === 'schoolwide' && userRole !== 'teacher' ? 'schoolwide' : 'personal',
+                description: JSON.stringify({ time: e.time, target: e.target, daysSpan: e.daysSpan || 1 }),
+                start_time: `${e.date}T00:00:00Z`,
+                created_by: userId
+            })));
+            if (error) {
+                console.warn('Could not save events kept in this browser:', error.message);
+                return false;
+            }
+        }
+        const others = stored.filter((e) => e.createdBy !== userId);
+        if (others.length) localStorage.setItem(KEY, JSON.stringify(others));
+        else localStorage.removeItem(KEY);
+        localStorage.removeItem('kandili_deleted_events');
+        return missing.length > 0;
+    }
+
+    function readEvent(row) {
+        let details = { time: row.description || 'All Day' };
+        try {
+            if (row.description?.trim().startsWith('{')) details = JSON.parse(row.description);
+        } catch (err) { /* plain text description */ }
+        const canManage = userRole === 'principal' || userRole === 'admin'
+            ? row.event_type === 'schoolwide' || row.created_by === userId
+            : row.event_type === 'personal' && row.created_by === userId;
+        return {
+            id: row.id,
+            date: row.start_time ? row.start_time.split('T')[0] : formatDateKey(new Date()),
+            title: row.title,
+            type: row.event_type || 'schoolwide',
+            time: details.time || 'All Day',
+            startTime: details.startTime || '',
+            endTime: details.endTime || '',
+            target: details.target || 'All Faculty',
+            daysSpan: parseInt(details.daysSpan, 10) || 1,
+            createdBy: row.created_by,
+            canManage
+        };
+    }
+
+    let loadError = '';
+
+    async function fetchCalendarEvents() {
+        const read = () => window.supabaseClient.from('events').select('*').order('start_time', { ascending: true });
+        let { data, error } = await read();
+        if (!error && await moveBrowserEvents(data.map(readEvent))) ({ data, error } = await read());
+        if (error) console.error('Could not load calendar events:', error.message);
+        loadError = error ? 'Could not load the events. Refresh the page to try again.' : '';
+        eventsList = (data || []).map(readEvent);
+    }
+
+    function escapeHtml(value) {
+        return String(value ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
     }
 
     function isEventOnDate(event, dateObj) {
@@ -354,7 +359,7 @@
         if (!selectedEvents) return;
 
         if (dayEvents.length === 0) {
-            selectedEvents.innerHTML = '<div class="empty-state" style="padding: 1rem 0; color: #94a3b8; font-size: 0.9rem;">No events scheduled for this day.</div>';
+            selectedEvents.innerHTML = `<div class="empty-state" style="padding: 1rem 0; color: ${loadError ? '#b91c1c' : '#94a3b8'}; font-size: 0.9rem;">${loadError || 'No events scheduled for this day.'}</div>`;
             return;
         }
 
@@ -362,16 +367,19 @@
             <div class="detail-card" style="padding: 0.85rem; margin-bottom: 0.75rem; background: #ffffff; border-left: 4px solid ${event.type === 'schoolwide' ? '#0038A8' : '#10b981'}; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
                 <div style="display: flex; justify-content: space-between; align-items: flex-start;">
                     <div>
-                        <strong style="color: #0f172a; font-size: 0.95rem;">${event.title}</strong>
+                        <strong style="color: #0f172a; font-size: 0.95rem;">${escapeHtml(event.title)}</strong>
                         <div style="font-size: 0.8rem; color: #475569; margin-top: 4px; display: flex; flex-direction: column; gap: 2px;">
-                            <span><i class="far fa-clock" style="width: 14px; color: #0038A8;"></i> ${event.time}</span>
-                            <span><i class="fas fa-users" style="width: 14px; color: #059669;"></i> Target: <strong>${event.target || 'All Faculty'}</strong></span>
+                            <span><i class="far fa-clock" style="width: 14px; color: #0038A8;"></i> ${escapeHtml(event.time)}</span>
+                            <span><i class="fas fa-users" style="width: 14px; color: #059669;"></i> Target: <strong>${escapeHtml(event.target)}</strong></span>
                             <span style="font-size: 0.75rem; text-transform: capitalize; font-weight: 600; color: ${event.type === 'schoolwide' ? '#0038A8' : '#059669'}; margin-top: 2px;">
                                 &bull; ${event.type === 'schoolwide' ? 'Schoolwide Event' : 'Personal Note'} ${event.daysSpan > 1 ? `(${event.daysSpan}-Day Span)` : ''}
                             </span>
                         </div>
                     </div>
-                    ${event.canDelete ? `<button class="delete-evt-btn" data-id="${event.id}" style="background: none; border: none; color: #ef4444; cursor: pointer; font-size: 0.9rem;" title="Delete Event"><i class="fas fa-trash-alt"></i></button>` : ''}
+                    ${event.canManage ? `<span style="white-space: nowrap;">
+                        <button type="button" class="edit-evt-btn" data-id="${escapeHtml(event.id)}" style="background: none; border: none; color: #0038A8; cursor: pointer; font-size: 0.9rem;" title="Edit event" aria-label="Edit ${escapeHtml(event.title)}"><i class="fas fa-pen"></i></button>
+                        <button type="button" class="delete-evt-btn" data-id="${escapeHtml(event.id)}" style="background: none; border: none; color: #ef4444; cursor: pointer; font-size: 0.9rem;" title="Delete event" aria-label="Delete ${escapeHtml(event.title)}"><i class="fas fa-trash-alt"></i></button>
+                    </span>` : ''}
                 </div>
             </div>
         `).join('');
@@ -380,6 +388,37 @@
         document.querySelectorAll('.delete-evt-btn').forEach(btn => {
             btn.addEventListener('click', () => deleteCalendarEvent(btn.dataset.id));
         });
+        document.querySelectorAll('.edit-evt-btn').forEach(btn => {
+            btn.addEventListener('click', () => openEventForm(eventsList.find(e => String(e.id) === btn.dataset.id)));
+        });
+    }
+
+    // Fills the form for a new event, or with an event's details to edit it.
+    function openEventForm(event = null) {
+        const eventForm = document.getElementById('eventForm');
+        const byId = (id) => document.getElementById(id);
+        updateCategoryDropdown();
+        updateAudienceDropdown();
+        byId('eventId').value = event?.id || '';
+        byId('formHeader').textContent = event ? 'Edit Event' : 'Create New Event';
+        byId('saveEventBtn').textContent = event ? 'Save Changes' : 'Save Event';
+        byId('eventTitle').value = event?.title || '';
+        byId('eventTargetDate').value = event?.date || formatDateKey(selectedDate);
+        byId('eventStartTime').value = event?.startTime || '08:00';
+        byId('eventEndTime').value = event?.endTime || '12:00';
+        byId('eventDaysSpan').value = event?.daysSpan || 1;
+        if (event) {
+            byId('eventType').value = event.type;
+            const audience = byId('targetAudience');
+            if (![...audience.options].some((option) => option.value === event.target)) {
+                audience.add(new Option(event.target, event.target));
+            }
+            audience.value = event.target;
+        }
+        byId('deleteEventBtn').classList.toggle('hidden', !event);
+        eventForm.classList.remove('hidden');
+        eventForm.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+        byId('eventTitle').focus();
     }
 
     function setupEventListeners() {
@@ -397,18 +436,11 @@
         if (refreshBtn) refreshBtn.addEventListener('click', async () => { await fetchCalendarEvents(); renderCalendar(); });
 
         if (addEventBtn && eventForm) {
-            addEventBtn.addEventListener('click', () => {
-                updateCategoryDropdown();
-                updateAudienceDropdown();
-                const titleInput = document.getElementById('eventTitle');
-                if (titleInput) titleInput.value = '';
-                const targetDateInput = document.getElementById('eventTargetDate');
-                if (targetDateInput) targetDateInput.value = formatDateKey(selectedDate);
-                eventForm.classList.remove('hidden');
-                eventForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                if (titleInput) titleInput.focus();
-            });
+            addEventBtn.addEventListener('click', () => openEventForm());
         }
+        document.getElementById('deleteEventBtn')?.addEventListener('click', async () => {
+            if (await deleteCalendarEvent(document.getElementById('eventId').value)) eventForm.classList.add('hidden');
+        });
 
         if (cancelEventBtn && eventForm) {
             cancelEventBtn.addEventListener('click', () => eventForm.classList.add('hidden'));
@@ -434,94 +466,57 @@
                     : ((startStr && endStr) ? `${startStr} - ${endStr} (${durationStr})` : 'All Day');
 
                 if (!title) {
-                    alert("Please enter an event title.");
+                    await window.showMessage('Enter an event title.');
+                    return;
+                }
+                if (!userId) {
+                    await window.showMessage('Session expired. Please log in again.');
                     return;
                 }
 
+                const eventId = document.getElementById('eventId').value;
                 const targetDateVal = document.getElementById('eventTargetDate')?.value || formatDateKey(selectedDate);
-                const newEvent = {
-                    id: 'evt-' + Date.now(),
-                    date: targetDateVal,
-                    daysSpan: daysSpanVal,
-                    title: title,
-                    type: type,
-                    time: timeDisplay,
-                    target: targetVal,
-                    createdBy: userId,
-                    canDelete: true
+                const record = {
+                    title,
+                    event_type: type === 'personal' ? 'personal' : 'schoolwide',
+                    description: JSON.stringify({
+                        time: timeDisplay, startTime: startTimeVal, endTime: endTimeVal, target: targetVal, daysSpan: daysSpanVal
+                    }),
+                    start_time: `${targetDateVal}T00:00:00Z`
                 };
-
-                // Add to local events list & save to localStorage immediately
-                eventsList.push(newEvent);
-                try {
-                    const localCustom = JSON.parse(localStorage.getItem('kandili_custom_events') || '[]');
-                    localCustom.push(newEvent);
-                    localStorage.setItem('kandili_custom_events', JSON.stringify(localCustom));
-                } catch(err){}
-
-                renderCalendar();
-                eventForm.classList.add('hidden');
-                document.getElementById('eventTitle').value = '';
-
-                // Background Supabase Sync
-                if (window.supabaseClient) {
-                    try {
-                        const payloadDesc = JSON.stringify({ time: timeDisplay, target: targetVal, daysSpan: daysSpanVal });
-                        const dbRecord = {
-                            title: title,
-                            event_type: type === 'personal' ? 'personal' : 'schoolwide',
-                            description: payloadDesc,
-                            start_time: targetDateVal + 'T00:00:00Z'
-                        };
-                        if (userId) dbRecord.created_by = userId;
-
-                        const { error: insertErr } = await window.supabaseClient
-                            .from('events')
-                            .insert([dbRecord]);
-
-                        if (insertErr) {
-                            console.warn("Supabase event insert notice:", insertErr.message);
-                        }
-                    } catch (err) {
-                        console.warn("Background event sync notice:", err.message);
-                    }
+                const saveBtn = document.getElementById('saveEventBtn');
+                saveBtn.disabled = true;
+                const table = window.supabaseClient.from('events');
+                const { data, error } = eventId
+                    ? await table.update(record).eq('id', eventId).select('id')
+                    : await table.insert({ ...record, created_by: userId }).select('id');
+                saveBtn.disabled = false;
+                if (error || !data?.length) {
+                    console.error('Could not save the event:', error?.message || 'no row changed');
+                    await window.showMessage(`The event was not saved. ${error?.message || 'It may have been deleted, or it belongs to someone else.'}`);
+                    return;
                 }
+                eventForm.classList.add('hidden');
+                selectedDate = new Date(`${targetDateVal}T00:00:00`);
+                currentDate = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1);
+                await fetchCalendarEvents();
+                renderCalendar();
             });
         }
     }
 
+    // Returns true when the event was deleted.
     async function deleteCalendarEvent(eventId) {
-        if (!confirm("Are you sure you want to delete this event?")) return;
-
-        // Remove locally immediately & update UI
-        eventsList = eventsList.filter(e => String(e.id) !== String(eventId));
-
-        // Persist deletion in localStorage so browser-only events don't return on refresh
-        try {
-            let customEvents = JSON.parse(localStorage.getItem('kandili_custom_events') || '[]');
-            customEvents = customEvents.filter(e => String(e.id) !== String(eventId));
-            localStorage.setItem('kandili_custom_events', JSON.stringify(customEvents));
-
-            let deletedIds = JSON.parse(localStorage.getItem('kandili_deleted_events') || '[]');
-            if (!deletedIds.includes(String(eventId))) {
-                deletedIds.push(String(eventId));
-                localStorage.setItem('kandili_deleted_events', JSON.stringify(deletedIds));
-            }
-        } catch(err){}
-
-        renderCalendar();
-
-        // Background Supabase delete if applicable
-        if (window.supabaseClient && userId && !String(eventId).startsWith('evt-')) {
-            try {
-                await window.supabaseClient
-                    .from('events')
-                    .delete()
-                    .eq('id', eventId);
-            } catch(err) {
-                console.warn("Background delete notice:", err.message);
-            }
+        const event = eventsList.find(e => String(e.id) === String(eventId));
+        if (!event || !await window.askConfirm(`Delete "${event.title}"?`, { confirmLabel: 'Delete', danger: true })) return false;
+        const { data, error } = await window.supabaseClient.from('events').delete().eq('id', event.id).select('id');
+        if (error || !data?.length) {
+            await window.showMessage(`The event was not deleted. ${error?.message || 'It may already be gone, or it belongs to someone else.'}`);
+            return false;
         }
+        await fetchCalendarEvents();
+        renderCalendar();
+        return true;
     }
 
     function formatDateKey(date) {
