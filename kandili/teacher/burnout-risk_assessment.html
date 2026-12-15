@@ -85,376 +85,317 @@
                     
                     <!-- HEADER BANNER -->
                     <div class="assessment-header-card">
-                        <div class="badge-assessment-tag">Standardized Psychometric Tool</div>
                         <h1>Maslach Burnout Inventory - Educators Survey (MBI-ES)</h1>
-                        <p>Evaluate psychological wellbeing, workload-related stress factors, and emotional exhaustion across 22 standardized diagnostic dimensions.</p>
+                        <p class="assessment-term-note" id="assessmentTermNote" role="status" hidden></p>
                     </div>
 
-                    <p class="assessment-term-note" id="assessmentTermNote" role="status" hidden></p>
+                    <!-- One part shows at a time (teacherAssessment.js) -->
+                    <form id="mbiForm" class="mbi-survey-form" novalidate>
+                        <ol class="assessment-steps" aria-label="Parts of the assessment">
+                            <li>
+                                <button type="button" class="assessment-step" data-step="1" aria-current="step">
+                                    <span class="assessment-step-num">1</span>
+                                    <span class="assessment-step-name">Emotional Exhaustion</span>
+                                    <span class="assessment-step-count"><span data-answered>0</span>/9<span class="sr-only"> answered</span></span>
+                                </button>
+                            </li>
+                            <li>
+                                <button type="button" class="assessment-step" data-step="2">
+                                    <span class="assessment-step-num">2</span>
+                                    <span class="assessment-step-name">Depersonalization</span>
+                                    <span class="assessment-step-count"><span data-answered>0</span>/5<span class="sr-only"> answered</span></span>
+                                </button>
+                            </li>
+                            <li>
+                                <button type="button" class="assessment-step" data-step="3">
+                                    <span class="assessment-step-num">3</span>
+                                    <span class="assessment-step-name">Personal Accomplishment</span>
+                                    <span class="assessment-step-count"><span data-answered>0</span>/8<span class="sr-only"> answered</span></span>
+                                </button>
+                            </li>
+                        </ol>
 
-                    <!-- INSTRUCTIONS SECTION -->
-                    <div class="instructions-card" id="assessmentInstructions">
-                        <div class="instructions-header">
-                            <div class="inst-icon-badge"><i class="fas fa-info-circle"></i></div>
-                            <div>
-                                <h2>Instructions &amp; Rating Scale</h2>
-                                <p>For each statement, rate how frequently you feel this way using the scale below (0 = Never to 6 = Every day).</p>
-                            </div>
-                        </div>
-
-                        <!-- CLEAN HORIZONTAL SCALE GRID -->
-                        <div class="scale-stepper-grid">
-                            <div class="scale-step">
-                                <span class="scale-num">0</span>
-                                <span class="scale-desc">Never</span>
-                            </div>
-                            <div class="scale-step">
-                                <span class="scale-num">1</span>
-                                <span class="scale-desc">Few times / year</span>
-                            </div>
-                            <div class="scale-step">
-                                <span class="scale-num">2</span>
-                                <span class="scale-desc">Once / month</span>
-                            </div>
-                            <div class="scale-step">
-                                <span class="scale-num">3</span>
-                                <span class="scale-desc">Few times / month</span>
-                            </div>
-                            <div class="scale-step">
-                                <span class="scale-num">4</span>
-                                <span class="scale-desc">Once / week</span>
-                            </div>
-                            <div class="scale-step">
-                                <span class="scale-num">5</span>
-                                <span class="scale-desc">Few times / week</span>
-                            </div>
-                            <div class="scale-step">
-                                <span class="scale-num">6</span>
-                                <span class="scale-desc">Every day</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- MBI QUESTIONNAIRE FORM -->
-                    <form id="mbiForm" class="mbi-survey-form">
-                        
-                        <!-- SECTION 1: EMOTIONAL EXHAUSTION -->
-                        <div class="assessment-section-card">
-                            <div class="section-badge-header">
-                                <h3><i class="fas fa-battery-quarter text-crimson"></i> Emotional Exhaustion (EE)</h3>
-                                <span class="subscale-tag">Items 1 – 9</span>
-                            </div>
-
-                            <div class="question-row">
-                                <div class="question-text">1. I feel emotionally drained from my work.</div>
-                                <div class="options-grid">
-                                    <label class="option-pill"><input type="radio" name="q1" value="0" required /><span>0</span></label>
-                                    <label class="option-pill"><input type="radio" name="q1" value="1" /><span>1</span></label>
-                                    <label class="option-pill"><input type="radio" name="q1" value="2" /><span>2</span></label>
-                                    <label class="option-pill"><input type="radio" name="q1" value="3" /><span>3</span></label>
-                                    <label class="option-pill"><input type="radio" name="q1" value="4" /><span>4</span></label>
-                                    <label class="option-pill"><input type="radio" name="q1" value="5" /><span>5</span></label>
-                                    <label class="option-pill"><input type="radio" name="q1" value="6" /><span>6</span></label>
+                        <section class="assessment-section-card" data-part="1" aria-labelledby="partTitle1">
+                            <div class="scale-header">
+                                <div class="scale-header-title">
+                                    <h2 id="partTitle1" tabindex="-1"><i class="fas fa-battery-quarter text-crimson"></i> Emotional Exhaustion (EE)</h2>
+                                    <p>How often do you feel this way?</p>
                                 </div>
+                                <span class="scale-desc" aria-hidden="true">Never</span>
+                                <span class="scale-desc" aria-hidden="true">A few times a year</span>
+                                <span class="scale-desc" aria-hidden="true">Once a month</span>
+                                <span class="scale-desc" aria-hidden="true">A few times a month</span>
+                                <span class="scale-desc" aria-hidden="true">Once a week</span>
+                                <span class="scale-desc" aria-hidden="true">A few times a week</span>
+                                <span class="scale-desc" aria-hidden="true">Every day</span>
                             </div>
+                            <div class="question-row" role="radiogroup" aria-labelledby="q1Text">
+                                <div class="question-text" id="q1Text">1. I feel emotionally drained from my work.</div>
+                                <label class="option-pill"><input type="radio" name="q1" value="0" aria-label="0, Never" /><span>0</span></label>
+                                <label class="option-pill"><input type="radio" name="q1" value="1" aria-label="1, A few times a year" /><span>1</span></label>
+                                <label class="option-pill"><input type="radio" name="q1" value="2" aria-label="2, Once a month" /><span>2</span></label>
+                                <label class="option-pill"><input type="radio" name="q1" value="3" aria-label="3, A few times a month" /><span>3</span></label>
+                                <label class="option-pill"><input type="radio" name="q1" value="4" aria-label="4, Once a week" /><span>4</span></label>
+                                <label class="option-pill"><input type="radio" name="q1" value="5" aria-label="5, A few times a week" /><span>5</span></label>
+                                <label class="option-pill"><input type="radio" name="q1" value="6" aria-label="6, Every day" /><span>6</span></label>
+                            </div>
+                            <div class="question-row" role="radiogroup" aria-labelledby="q2Text">
+                                <div class="question-text" id="q2Text">2. I feel used up at the end of the workday.</div>
+                                <label class="option-pill"><input type="radio" name="q2" value="0" aria-label="0, Never" /><span>0</span></label>
+                                <label class="option-pill"><input type="radio" name="q2" value="1" aria-label="1, A few times a year" /><span>1</span></label>
+                                <label class="option-pill"><input type="radio" name="q2" value="2" aria-label="2, Once a month" /><span>2</span></label>
+                                <label class="option-pill"><input type="radio" name="q2" value="3" aria-label="3, A few times a month" /><span>3</span></label>
+                                <label class="option-pill"><input type="radio" name="q2" value="4" aria-label="4, Once a week" /><span>4</span></label>
+                                <label class="option-pill"><input type="radio" name="q2" value="5" aria-label="5, A few times a week" /><span>5</span></label>
+                                <label class="option-pill"><input type="radio" name="q2" value="6" aria-label="6, Every day" /><span>6</span></label>
+                            </div>
+                            <div class="question-row" role="radiogroup" aria-labelledby="q3Text">
+                                <div class="question-text" id="q3Text">3. I feel fatigued when I get up in the morning and have to face another day on the job.</div>
+                                <label class="option-pill"><input type="radio" name="q3" value="0" aria-label="0, Never" /><span>0</span></label>
+                                <label class="option-pill"><input type="radio" name="q3" value="1" aria-label="1, A few times a year" /><span>1</span></label>
+                                <label class="option-pill"><input type="radio" name="q3" value="2" aria-label="2, Once a month" /><span>2</span></label>
+                                <label class="option-pill"><input type="radio" name="q3" value="3" aria-label="3, A few times a month" /><span>3</span></label>
+                                <label class="option-pill"><input type="radio" name="q3" value="4" aria-label="4, Once a week" /><span>4</span></label>
+                                <label class="option-pill"><input type="radio" name="q3" value="5" aria-label="5, A few times a week" /><span>5</span></label>
+                                <label class="option-pill"><input type="radio" name="q3" value="6" aria-label="6, Every day" /><span>6</span></label>
+                            </div>
+                            <div class="question-row" role="radiogroup" aria-labelledby="q4Text">
+                                <div class="question-text" id="q4Text">4. Working with people all day is really a strain for me.</div>
+                                <label class="option-pill"><input type="radio" name="q4" value="0" aria-label="0, Never" /><span>0</span></label>
+                                <label class="option-pill"><input type="radio" name="q4" value="1" aria-label="1, A few times a year" /><span>1</span></label>
+                                <label class="option-pill"><input type="radio" name="q4" value="2" aria-label="2, Once a month" /><span>2</span></label>
+                                <label class="option-pill"><input type="radio" name="q4" value="3" aria-label="3, A few times a month" /><span>3</span></label>
+                                <label class="option-pill"><input type="radio" name="q4" value="4" aria-label="4, Once a week" /><span>4</span></label>
+                                <label class="option-pill"><input type="radio" name="q4" value="5" aria-label="5, A few times a week" /><span>5</span></label>
+                                <label class="option-pill"><input type="radio" name="q4" value="6" aria-label="6, Every day" /><span>6</span></label>
+                            </div>
+                            <div class="question-row" role="radiogroup" aria-labelledby="q5Text">
+                                <div class="question-text" id="q5Text">5. I feel burned out from my work.</div>
+                                <label class="option-pill"><input type="radio" name="q5" value="0" aria-label="0, Never" /><span>0</span></label>
+                                <label class="option-pill"><input type="radio" name="q5" value="1" aria-label="1, A few times a year" /><span>1</span></label>
+                                <label class="option-pill"><input type="radio" name="q5" value="2" aria-label="2, Once a month" /><span>2</span></label>
+                                <label class="option-pill"><input type="radio" name="q5" value="3" aria-label="3, A few times a month" /><span>3</span></label>
+                                <label class="option-pill"><input type="radio" name="q5" value="4" aria-label="4, Once a week" /><span>4</span></label>
+                                <label class="option-pill"><input type="radio" name="q5" value="5" aria-label="5, A few times a week" /><span>5</span></label>
+                                <label class="option-pill"><input type="radio" name="q5" value="6" aria-label="6, Every day" /><span>6</span></label>
+                            </div>
+                            <div class="question-row" role="radiogroup" aria-labelledby="q6Text">
+                                <div class="question-text" id="q6Text">6. I feel frustrated by my job.</div>
+                                <label class="option-pill"><input type="radio" name="q6" value="0" aria-label="0, Never" /><span>0</span></label>
+                                <label class="option-pill"><input type="radio" name="q6" value="1" aria-label="1, A few times a year" /><span>1</span></label>
+                                <label class="option-pill"><input type="radio" name="q6" value="2" aria-label="2, Once a month" /><span>2</span></label>
+                                <label class="option-pill"><input type="radio" name="q6" value="3" aria-label="3, A few times a month" /><span>3</span></label>
+                                <label class="option-pill"><input type="radio" name="q6" value="4" aria-label="4, Once a week" /><span>4</span></label>
+                                <label class="option-pill"><input type="radio" name="q6" value="5" aria-label="5, A few times a week" /><span>5</span></label>
+                                <label class="option-pill"><input type="radio" name="q6" value="6" aria-label="6, Every day" /><span>6</span></label>
+                            </div>
+                            <div class="question-row" role="radiogroup" aria-labelledby="q7Text">
+                                <div class="question-text" id="q7Text">7. I feel I'm working too hard on my job.</div>
+                                <label class="option-pill"><input type="radio" name="q7" value="0" aria-label="0, Never" /><span>0</span></label>
+                                <label class="option-pill"><input type="radio" name="q7" value="1" aria-label="1, A few times a year" /><span>1</span></label>
+                                <label class="option-pill"><input type="radio" name="q7" value="2" aria-label="2, Once a month" /><span>2</span></label>
+                                <label class="option-pill"><input type="radio" name="q7" value="3" aria-label="3, A few times a month" /><span>3</span></label>
+                                <label class="option-pill"><input type="radio" name="q7" value="4" aria-label="4, Once a week" /><span>4</span></label>
+                                <label class="option-pill"><input type="radio" name="q7" value="5" aria-label="5, A few times a week" /><span>5</span></label>
+                                <label class="option-pill"><input type="radio" name="q7" value="6" aria-label="6, Every day" /><span>6</span></label>
+                            </div>
+                            <div class="question-row" role="radiogroup" aria-labelledby="q8Text">
+                                <div class="question-text" id="q8Text">8. Working with people directly puts too much stress on me.</div>
+                                <label class="option-pill"><input type="radio" name="q8" value="0" aria-label="0, Never" /><span>0</span></label>
+                                <label class="option-pill"><input type="radio" name="q8" value="1" aria-label="1, A few times a year" /><span>1</span></label>
+                                <label class="option-pill"><input type="radio" name="q8" value="2" aria-label="2, Once a month" /><span>2</span></label>
+                                <label class="option-pill"><input type="radio" name="q8" value="3" aria-label="3, A few times a month" /><span>3</span></label>
+                                <label class="option-pill"><input type="radio" name="q8" value="4" aria-label="4, Once a week" /><span>4</span></label>
+                                <label class="option-pill"><input type="radio" name="q8" value="5" aria-label="5, A few times a week" /><span>5</span></label>
+                                <label class="option-pill"><input type="radio" name="q8" value="6" aria-label="6, Every day" /><span>6</span></label>
+                            </div>
+                            <div class="question-row" role="radiogroup" aria-labelledby="q9Text">
+                                <div class="question-text" id="q9Text">9. I feel like I'm at the end of my rope.</div>
+                                <label class="option-pill"><input type="radio" name="q9" value="0" aria-label="0, Never" /><span>0</span></label>
+                                <label class="option-pill"><input type="radio" name="q9" value="1" aria-label="1, A few times a year" /><span>1</span></label>
+                                <label class="option-pill"><input type="radio" name="q9" value="2" aria-label="2, Once a month" /><span>2</span></label>
+                                <label class="option-pill"><input type="radio" name="q9" value="3" aria-label="3, A few times a month" /><span>3</span></label>
+                                <label class="option-pill"><input type="radio" name="q9" value="4" aria-label="4, Once a week" /><span>4</span></label>
+                                <label class="option-pill"><input type="radio" name="q9" value="5" aria-label="5, A few times a week" /><span>5</span></label>
+                                <label class="option-pill"><input type="radio" name="q9" value="6" aria-label="6, Every day" /><span>6</span></label>
+                            </div>
+                        </section>
 
-                            <div class="question-row">
-                                <div class="question-text">2. I feel used up at the end of the workday.</div>
-                                <div class="options-grid">
-                                    <label class="option-pill"><input type="radio" name="q2" value="0" required /><span>0</span></label>
-                                    <label class="option-pill"><input type="radio" name="q2" value="1" /><span>1</span></label>
-                                    <label class="option-pill"><input type="radio" name="q2" value="2" /><span>2</span></label>
-                                    <label class="option-pill"><input type="radio" name="q2" value="3" /><span>3</span></label>
-                                    <label class="option-pill"><input type="radio" name="q2" value="4" /><span>4</span></label>
-                                    <label class="option-pill"><input type="radio" name="q2" value="5" /><span>5</span></label>
-                                    <label class="option-pill"><input type="radio" name="q2" value="6" /><span>6</span></label>
+                        <section class="assessment-section-card" data-part="2" aria-labelledby="partTitle2" hidden>
+                            <div class="scale-header">
+                                <div class="scale-header-title">
+                                    <h2 id="partTitle2" tabindex="-1"><i class="fas fa-user-slash text-amber"></i> Depersonalization (DP)</h2>
+                                    <p>How often do you feel this way?</p>
                                 </div>
+                                <span class="scale-desc" aria-hidden="true">Never</span>
+                                <span class="scale-desc" aria-hidden="true">A few times a year</span>
+                                <span class="scale-desc" aria-hidden="true">Once a month</span>
+                                <span class="scale-desc" aria-hidden="true">A few times a month</span>
+                                <span class="scale-desc" aria-hidden="true">Once a week</span>
+                                <span class="scale-desc" aria-hidden="true">A few times a week</span>
+                                <span class="scale-desc" aria-hidden="true">Every day</span>
                             </div>
+                            <div class="question-row" role="radiogroup" aria-labelledby="q10Text">
+                                <div class="question-text" id="q10Text">10. I feel I treat some students as if they were impersonal objects.</div>
+                                <label class="option-pill"><input type="radio" name="q10" value="0" aria-label="0, Never" /><span>0</span></label>
+                                <label class="option-pill"><input type="radio" name="q10" value="1" aria-label="1, A few times a year" /><span>1</span></label>
+                                <label class="option-pill"><input type="radio" name="q10" value="2" aria-label="2, Once a month" /><span>2</span></label>
+                                <label class="option-pill"><input type="radio" name="q10" value="3" aria-label="3, A few times a month" /><span>3</span></label>
+                                <label class="option-pill"><input type="radio" name="q10" value="4" aria-label="4, Once a week" /><span>4</span></label>
+                                <label class="option-pill"><input type="radio" name="q10" value="5" aria-label="5, A few times a week" /><span>5</span></label>
+                                <label class="option-pill"><input type="radio" name="q10" value="6" aria-label="6, Every day" /><span>6</span></label>
+                            </div>
+                            <div class="question-row" role="radiogroup" aria-labelledby="q11Text">
+                                <div class="question-text" id="q11Text">11. I've become more callous toward people since I took this job.</div>
+                                <label class="option-pill"><input type="radio" name="q11" value="0" aria-label="0, Never" /><span>0</span></label>
+                                <label class="option-pill"><input type="radio" name="q11" value="1" aria-label="1, A few times a year" /><span>1</span></label>
+                                <label class="option-pill"><input type="radio" name="q11" value="2" aria-label="2, Once a month" /><span>2</span></label>
+                                <label class="option-pill"><input type="radio" name="q11" value="3" aria-label="3, A few times a month" /><span>3</span></label>
+                                <label class="option-pill"><input type="radio" name="q11" value="4" aria-label="4, Once a week" /><span>4</span></label>
+                                <label class="option-pill"><input type="radio" name="q11" value="5" aria-label="5, A few times a week" /><span>5</span></label>
+                                <label class="option-pill"><input type="radio" name="q11" value="6" aria-label="6, Every day" /><span>6</span></label>
+                            </div>
+                            <div class="question-row" role="radiogroup" aria-labelledby="q12Text">
+                                <div class="question-text" id="q12Text">12. I worry that this job is hardening me emotionally.</div>
+                                <label class="option-pill"><input type="radio" name="q12" value="0" aria-label="0, Never" /><span>0</span></label>
+                                <label class="option-pill"><input type="radio" name="q12" value="1" aria-label="1, A few times a year" /><span>1</span></label>
+                                <label class="option-pill"><input type="radio" name="q12" value="2" aria-label="2, Once a month" /><span>2</span></label>
+                                <label class="option-pill"><input type="radio" name="q12" value="3" aria-label="3, A few times a month" /><span>3</span></label>
+                                <label class="option-pill"><input type="radio" name="q12" value="4" aria-label="4, Once a week" /><span>4</span></label>
+                                <label class="option-pill"><input type="radio" name="q12" value="5" aria-label="5, A few times a week" /><span>5</span></label>
+                                <label class="option-pill"><input type="radio" name="q12" value="6" aria-label="6, Every day" /><span>6</span></label>
+                            </div>
+                            <div class="question-row" role="radiogroup" aria-labelledby="q13Text">
+                                <div class="question-text" id="q13Text">13. I do not really care what happens to some students.</div>
+                                <label class="option-pill"><input type="radio" name="q13" value="0" aria-label="0, Never" /><span>0</span></label>
+                                <label class="option-pill"><input type="radio" name="q13" value="1" aria-label="1, A few times a year" /><span>1</span></label>
+                                <label class="option-pill"><input type="radio" name="q13" value="2" aria-label="2, Once a month" /><span>2</span></label>
+                                <label class="option-pill"><input type="radio" name="q13" value="3" aria-label="3, A few times a month" /><span>3</span></label>
+                                <label class="option-pill"><input type="radio" name="q13" value="4" aria-label="4, Once a week" /><span>4</span></label>
+                                <label class="option-pill"><input type="radio" name="q13" value="5" aria-label="5, A few times a week" /><span>5</span></label>
+                                <label class="option-pill"><input type="radio" name="q13" value="6" aria-label="6, Every day" /><span>6</span></label>
+                            </div>
+                            <div class="question-row" role="radiogroup" aria-labelledby="q14Text">
+                                <div class="question-text" id="q14Text">14. I feel students blame me for some of their problems.</div>
+                                <label class="option-pill"><input type="radio" name="q14" value="0" aria-label="0, Never" /><span>0</span></label>
+                                <label class="option-pill"><input type="radio" name="q14" value="1" aria-label="1, A few times a year" /><span>1</span></label>
+                                <label class="option-pill"><input type="radio" name="q14" value="2" aria-label="2, Once a month" /><span>2</span></label>
+                                <label class="option-pill"><input type="radio" name="q14" value="3" aria-label="3, A few times a month" /><span>3</span></label>
+                                <label class="option-pill"><input type="radio" name="q14" value="4" aria-label="4, Once a week" /><span>4</span></label>
+                                <label class="option-pill"><input type="radio" name="q14" value="5" aria-label="5, A few times a week" /><span>5</span></label>
+                                <label class="option-pill"><input type="radio" name="q14" value="6" aria-label="6, Every day" /><span>6</span></label>
+                            </div>
+                        </section>
 
-                            <div class="question-row">
-                                <div class="question-text">3. I feel fatigued when I get up in the morning and have to face another day on the job.</div>
-                                <div class="options-grid">
-                                    <label class="option-pill"><input type="radio" name="q3" value="0" required /><span>0</span></label>
-                                    <label class="option-pill"><input type="radio" name="q3" value="1" /><span>1</span></label>
-                                    <label class="option-pill"><input type="radio" name="q3" value="2" /><span>2</span></label>
-                                    <label class="option-pill"><input type="radio" name="q3" value="3" /><span>3</span></label>
-                                    <label class="option-pill"><input type="radio" name="q3" value="4" /><span>4</span></label>
-                                    <label class="option-pill"><input type="radio" name="q3" value="5" /><span>5</span></label>
-                                    <label class="option-pill"><input type="radio" name="q3" value="6" /><span>6</span></label>
+                        <section class="assessment-section-card" data-part="3" aria-labelledby="partTitle3" hidden>
+                            <div class="scale-header">
+                                <div class="scale-header-title">
+                                    <h2 id="partTitle3" tabindex="-1"><i class="fas fa-medal text-green"></i> Personal Accomplishment (PA)</h2>
+                                    <p>How often do you feel this way?</p>
                                 </div>
+                                <span class="scale-desc" aria-hidden="true">Never</span>
+                                <span class="scale-desc" aria-hidden="true">A few times a year</span>
+                                <span class="scale-desc" aria-hidden="true">Once a month</span>
+                                <span class="scale-desc" aria-hidden="true">A few times a month</span>
+                                <span class="scale-desc" aria-hidden="true">Once a week</span>
+                                <span class="scale-desc" aria-hidden="true">A few times a week</span>
+                                <span class="scale-desc" aria-hidden="true">Every day</span>
                             </div>
-
-                            <div class="question-row">
-                                <div class="question-text">4. Working with people all day is really a strain for me.</div>
-                                <div class="options-grid">
-                                    <label class="option-pill"><input type="radio" name="q4" value="0" required /><span>0</span></label>
-                                    <label class="option-pill"><input type="radio" name="q4" value="1" /><span>1</span></label>
-                                    <label class="option-pill"><input type="radio" name="q4" value="2" /><span>2</span></label>
-                                    <label class="option-pill"><input type="radio" name="q4" value="3" /><span>3</span></label>
-                                    <label class="option-pill"><input type="radio" name="q4" value="4" /><span>4</span></label>
-                                    <label class="option-pill"><input type="radio" name="q4" value="5" /><span>5</span></label>
-                                    <label class="option-pill"><input type="radio" name="q4" value="6" /><span>6</span></label>
-                                </div>
+                            <div class="question-row" role="radiogroup" aria-labelledby="q15Text">
+                                <div class="question-text" id="q15Text">15. I can easily understand how my students feel about things.</div>
+                                <label class="option-pill"><input type="radio" name="q15" value="0" aria-label="0, Never" /><span>0</span></label>
+                                <label class="option-pill"><input type="radio" name="q15" value="1" aria-label="1, A few times a year" /><span>1</span></label>
+                                <label class="option-pill"><input type="radio" name="q15" value="2" aria-label="2, Once a month" /><span>2</span></label>
+                                <label class="option-pill"><input type="radio" name="q15" value="3" aria-label="3, A few times a month" /><span>3</span></label>
+                                <label class="option-pill"><input type="radio" name="q15" value="4" aria-label="4, Once a week" /><span>4</span></label>
+                                <label class="option-pill"><input type="radio" name="q15" value="5" aria-label="5, A few times a week" /><span>5</span></label>
+                                <label class="option-pill"><input type="radio" name="q15" value="6" aria-label="6, Every day" /><span>6</span></label>
                             </div>
-
-                            <div class="question-row">
-                                <div class="question-text">5. I feel burned out from my work.</div>
-                                <div class="options-grid">
-                                    <label class="option-pill"><input type="radio" name="q5" value="0" required /><span>0</span></label>
-                                    <label class="option-pill"><input type="radio" name="q5" value="1" /><span>1</span></label>
-                                    <label class="option-pill"><input type="radio" name="q5" value="2" /><span>2</span></label>
-                                    <label class="option-pill"><input type="radio" name="q5" value="3" /><span>3</span></label>
-                                    <label class="option-pill"><input type="radio" name="q5" value="4" /><span>4</span></label>
-                                    <label class="option-pill"><input type="radio" name="q5" value="5" /><span>5</span></label>
-                                    <label class="option-pill"><input type="radio" name="q5" value="6" /><span>6</span></label>
-                                </div>
+                            <div class="question-row" role="radiogroup" aria-labelledby="q16Text">
+                                <div class="question-text" id="q16Text">16. I deal very effectively with the problems of my students.</div>
+                                <label class="option-pill"><input type="radio" name="q16" value="0" aria-label="0, Never" /><span>0</span></label>
+                                <label class="option-pill"><input type="radio" name="q16" value="1" aria-label="1, A few times a year" /><span>1</span></label>
+                                <label class="option-pill"><input type="radio" name="q16" value="2" aria-label="2, Once a month" /><span>2</span></label>
+                                <label class="option-pill"><input type="radio" name="q16" value="3" aria-label="3, A few times a month" /><span>3</span></label>
+                                <label class="option-pill"><input type="radio" name="q16" value="4" aria-label="4, Once a week" /><span>4</span></label>
+                                <label class="option-pill"><input type="radio" name="q16" value="5" aria-label="5, A few times a week" /><span>5</span></label>
+                                <label class="option-pill"><input type="radio" name="q16" value="6" aria-label="6, Every day" /><span>6</span></label>
                             </div>
-
-                            <div class="question-row">
-                                <div class="question-text">6. I feel frustrated by my job.</div>
-                                <div class="options-grid">
-                                    <label class="option-pill"><input type="radio" name="q6" value="0" required /><span>0</span></label>
-                                    <label class="option-pill"><input type="radio" name="q6" value="1" /><span>1</span></label>
-                                    <label class="option-pill"><input type="radio" name="q6" value="2" /><span>2</span></label>
-                                    <label class="option-pill"><input type="radio" name="q6" value="3" /><span>3</span></label>
-                                    <label class="option-pill"><input type="radio" name="q6" value="4" /><span>4</span></label>
-                                    <label class="option-pill"><input type="radio" name="q6" value="5" /><span>5</span></label>
-                                    <label class="option-pill"><input type="radio" name="q6" value="6" /><span>6</span></label>
-                                </div>
+                            <div class="question-row" role="radiogroup" aria-labelledby="q17Text">
+                                <div class="question-text" id="q17Text">17. I feel I'm positively influencing other people's lives through my work.</div>
+                                <label class="option-pill"><input type="radio" name="q17" value="0" aria-label="0, Never" /><span>0</span></label>
+                                <label class="option-pill"><input type="radio" name="q17" value="1" aria-label="1, A few times a year" /><span>1</span></label>
+                                <label class="option-pill"><input type="radio" name="q17" value="2" aria-label="2, Once a month" /><span>2</span></label>
+                                <label class="option-pill"><input type="radio" name="q17" value="3" aria-label="3, A few times a month" /><span>3</span></label>
+                                <label class="option-pill"><input type="radio" name="q17" value="4" aria-label="4, Once a week" /><span>4</span></label>
+                                <label class="option-pill"><input type="radio" name="q17" value="5" aria-label="5, A few times a week" /><span>5</span></label>
+                                <label class="option-pill"><input type="radio" name="q17" value="6" aria-label="6, Every day" /><span>6</span></label>
                             </div>
-
-                            <div class="question-row">
-                                <div class="question-text">7. I feel I'm working too hard on my job.</div>
-                                <div class="options-grid">
-                                    <label class="option-pill"><input type="radio" name="q7" value="0" required /><span>0</span></label>
-                                    <label class="option-pill"><input type="radio" name="q7" value="1" /><span>1</span></label>
-                                    <label class="option-pill"><input type="radio" name="q7" value="2" /><span>2</span></label>
-                                    <label class="option-pill"><input type="radio" name="q7" value="3" /><span>3</span></label>
-                                    <label class="option-pill"><input type="radio" name="q7" value="4" /><span>4</span></label>
-                                    <label class="option-pill"><input type="radio" name="q7" value="5" /><span>5</span></label>
-                                    <label class="option-pill"><input type="radio" name="q7" value="6" /><span>6</span></label>
-                                </div>
+                            <div class="question-row" role="radiogroup" aria-labelledby="q18Text">
+                                <div class="question-text" id="q18Text">18. I feel very energetic.</div>
+                                <label class="option-pill"><input type="radio" name="q18" value="0" aria-label="0, Never" /><span>0</span></label>
+                                <label class="option-pill"><input type="radio" name="q18" value="1" aria-label="1, A few times a year" /><span>1</span></label>
+                                <label class="option-pill"><input type="radio" name="q18" value="2" aria-label="2, Once a month" /><span>2</span></label>
+                                <label class="option-pill"><input type="radio" name="q18" value="3" aria-label="3, A few times a month" /><span>3</span></label>
+                                <label class="option-pill"><input type="radio" name="q18" value="4" aria-label="4, Once a week" /><span>4</span></label>
+                                <label class="option-pill"><input type="radio" name="q18" value="5" aria-label="5, A few times a week" /><span>5</span></label>
+                                <label class="option-pill"><input type="radio" name="q18" value="6" aria-label="6, Every day" /><span>6</span></label>
                             </div>
-
-                            <div class="question-row">
-                                <div class="question-text">8. Working with people directly puts too much stress on me.</div>
-                                <div class="options-grid">
-                                    <label class="option-pill"><input type="radio" name="q8" value="0" required /><span>0</span></label>
-                                    <label class="option-pill"><input type="radio" name="q8" value="1" /><span>1</span></label>
-                                    <label class="option-pill"><input type="radio" name="q8" value="2" /><span>2</span></label>
-                                    <label class="option-pill"><input type="radio" name="q8" value="3" /><span>3</span></label>
-                                    <label class="option-pill"><input type="radio" name="q8" value="4" /><span>4</span></label>
-                                    <label class="option-pill"><input type="radio" name="q8" value="5" /><span>5</span></label>
-                                    <label class="option-pill"><input type="radio" name="q8" value="6" /><span>6</span></label>
-                                </div>
+                            <div class="question-row" role="radiogroup" aria-labelledby="q19Text">
+                                <div class="question-text" id="q19Text">19. I can easily create a relaxed atmosphere with my students.</div>
+                                <label class="option-pill"><input type="radio" name="q19" value="0" aria-label="0, Never" /><span>0</span></label>
+                                <label class="option-pill"><input type="radio" name="q19" value="1" aria-label="1, A few times a year" /><span>1</span></label>
+                                <label class="option-pill"><input type="radio" name="q19" value="2" aria-label="2, Once a month" /><span>2</span></label>
+                                <label class="option-pill"><input type="radio" name="q19" value="3" aria-label="3, A few times a month" /><span>3</span></label>
+                                <label class="option-pill"><input type="radio" name="q19" value="4" aria-label="4, Once a week" /><span>4</span></label>
+                                <label class="option-pill"><input type="radio" name="q19" value="5" aria-label="5, A few times a week" /><span>5</span></label>
+                                <label class="option-pill"><input type="radio" name="q19" value="6" aria-label="6, Every day" /><span>6</span></label>
                             </div>
-
-                            <div class="question-row">
-                                <div class="question-text">9. I feel like I'm at the end of my rope.</div>
-                                <div class="options-grid">
-                                    <label class="option-pill"><input type="radio" name="q9" value="0" required /><span>0</span></label>
-                                    <label class="option-pill"><input type="radio" name="q9" value="1" /><span>1</span></label>
-                                    <label class="option-pill"><input type="radio" name="q9" value="2" /><span>2</span></label>
-                                    <label class="option-pill"><input type="radio" name="q9" value="3" /><span>3</span></label>
-                                    <label class="option-pill"><input type="radio" name="q9" value="4" /><span>4</span></label>
-                                    <label class="option-pill"><input type="radio" name="q9" value="5" /><span>5</span></label>
-                                    <label class="option-pill"><input type="radio" name="q9" value="6" /><span>6</span></label>
-                                </div>
+                            <div class="question-row" role="radiogroup" aria-labelledby="q20Text">
+                                <div class="question-text" id="q20Text">20. I feel exhilarated after working closely with my students.</div>
+                                <label class="option-pill"><input type="radio" name="q20" value="0" aria-label="0, Never" /><span>0</span></label>
+                                <label class="option-pill"><input type="radio" name="q20" value="1" aria-label="1, A few times a year" /><span>1</span></label>
+                                <label class="option-pill"><input type="radio" name="q20" value="2" aria-label="2, Once a month" /><span>2</span></label>
+                                <label class="option-pill"><input type="radio" name="q20" value="3" aria-label="3, A few times a month" /><span>3</span></label>
+                                <label class="option-pill"><input type="radio" name="q20" value="4" aria-label="4, Once a week" /><span>4</span></label>
+                                <label class="option-pill"><input type="radio" name="q20" value="5" aria-label="5, A few times a week" /><span>5</span></label>
+                                <label class="option-pill"><input type="radio" name="q20" value="6" aria-label="6, Every day" /><span>6</span></label>
                             </div>
-                        </div>
-
-                        <!-- SECTION 2: DEPERSONALIZATION -->
-                        <div class="assessment-section-card">
-                            <div class="section-badge-header">
-                                <h3><i class="fas fa-user-slash text-amber"></i> Depersonalization (DP)</h3>
-                                <span class="subscale-tag">Items 10 – 14</span>
+                            <div class="question-row" role="radiogroup" aria-labelledby="q21Text">
+                                <div class="question-text" id="q21Text">21. I have accomplished many worthwhile things in this job.</div>
+                                <label class="option-pill"><input type="radio" name="q21" value="0" aria-label="0, Never" /><span>0</span></label>
+                                <label class="option-pill"><input type="radio" name="q21" value="1" aria-label="1, A few times a year" /><span>1</span></label>
+                                <label class="option-pill"><input type="radio" name="q21" value="2" aria-label="2, Once a month" /><span>2</span></label>
+                                <label class="option-pill"><input type="radio" name="q21" value="3" aria-label="3, A few times a month" /><span>3</span></label>
+                                <label class="option-pill"><input type="radio" name="q21" value="4" aria-label="4, Once a week" /><span>4</span></label>
+                                <label class="option-pill"><input type="radio" name="q21" value="5" aria-label="5, A few times a week" /><span>5</span></label>
+                                <label class="option-pill"><input type="radio" name="q21" value="6" aria-label="6, Every day" /><span>6</span></label>
                             </div>
-
-                            <div class="question-row">
-                                <div class="question-text">10. I feel I treat some students as if they were impersonal objects.</div>
-                                <div class="options-grid">
-                                    <label class="option-pill"><input type="radio" name="q10" value="0" required /><span>0</span></label>
-                                    <label class="option-pill"><input type="radio" name="q10" value="1" /><span>1</span></label>
-                                    <label class="option-pill"><input type="radio" name="q10" value="2" /><span>2</span></label>
-                                    <label class="option-pill"><input type="radio" name="q10" value="3" /><span>3</span></label>
-                                    <label class="option-pill"><input type="radio" name="q10" value="4" /><span>4</span></label>
-                                    <label class="option-pill"><input type="radio" name="q10" value="5" /><span>5</span></label>
-                                    <label class="option-pill"><input type="radio" name="q10" value="6" /><span>6</span></label>
-                                </div>
+                            <div class="question-row" role="radiogroup" aria-labelledby="q22Text">
+                                <div class="question-text" id="q22Text">22. In my work, I deal with emotional problems very calmly.</div>
+                                <label class="option-pill"><input type="radio" name="q22" value="0" aria-label="0, Never" /><span>0</span></label>
+                                <label class="option-pill"><input type="radio" name="q22" value="1" aria-label="1, A few times a year" /><span>1</span></label>
+                                <label class="option-pill"><input type="radio" name="q22" value="2" aria-label="2, Once a month" /><span>2</span></label>
+                                <label class="option-pill"><input type="radio" name="q22" value="3" aria-label="3, A few times a month" /><span>3</span></label>
+                                <label class="option-pill"><input type="radio" name="q22" value="4" aria-label="4, Once a week" /><span>4</span></label>
+                                <label class="option-pill"><input type="radio" name="q22" value="5" aria-label="5, A few times a week" /><span>5</span></label>
+                                <label class="option-pill"><input type="radio" name="q22" value="6" aria-label="6, Every day" /><span>6</span></label>
                             </div>
+                        </section>
 
-                            <div class="question-row">
-                                <div class="question-text">11. I've become more callous toward people since I took this job.</div>
-                                <div class="options-grid">
-                                    <label class="option-pill"><input type="radio" name="q11" value="0" required /><span>0</span></label>
-                                    <label class="option-pill"><input type="radio" name="q11" value="1" /><span>1</span></label>
-                                    <label class="option-pill"><input type="radio" name="q11" value="2" /><span>2</span></label>
-                                    <label class="option-pill"><input type="radio" name="q11" value="3" /><span>3</span></label>
-                                    <label class="option-pill"><input type="radio" name="q11" value="4" /><span>4</span></label>
-                                    <label class="option-pill"><input type="radio" name="q11" value="5" /><span>5</span></label>
-                                    <label class="option-pill"><input type="radio" name="q11" value="6" /><span>6</span></label>
-                                </div>
-                            </div>
-
-                            <div class="question-row">
-                                <div class="question-text">12. I worry that this job is hardening me emotionally.</div>
-                                <div class="options-grid">
-                                    <label class="option-pill"><input type="radio" name="q12" value="0" required /><span>0</span></label>
-                                    <label class="option-pill"><input type="radio" name="q12" value="1" /><span>1</span></label>
-                                    <label class="option-pill"><input type="radio" name="q12" value="2" /><span>2</span></label>
-                                    <label class="option-pill"><input type="radio" name="q12" value="3" /><span>3</span></label>
-                                    <label class="option-pill"><input type="radio" name="q12" value="4" /><span>4</span></label>
-                                    <label class="option-pill"><input type="radio" name="q12" value="5" /><span>5</span></label>
-                                    <label class="option-pill"><input type="radio" name="q12" value="6" /><span>6</span></label>
-                                </div>
-                            </div>
-
-                            <div class="question-row">
-                                <div class="question-text">13. I do not really care what happens to some students.</div>
-                                <div class="options-grid">
-                                    <label class="option-pill"><input type="radio" name="q13" value="0" required /><span>0</span></label>
-                                    <label class="option-pill"><input type="radio" name="q13" value="1" /><span>1</span></label>
-                                    <label class="option-pill"><input type="radio" name="q13" value="2" /><span>2</span></label>
-                                    <label class="option-pill"><input type="radio" name="q13" value="3" /><span>3</span></label>
-                                    <label class="option-pill"><input type="radio" name="q13" value="4" /><span>4</span></label>
-                                    <label class="option-pill"><input type="radio" name="q13" value="5" /><span>5</span></label>
-                                    <label class="option-pill"><input type="radio" name="q13" value="6" /><span>6</span></label>
-                                </div>
-                            </div>
-
-                            <div class="question-row">
-                                <div class="question-text">14. I feel students blame me for some of their problems.</div>
-                                <div class="options-grid">
-                                    <label class="option-pill"><input type="radio" name="q14" value="0" required /><span>0</span></label>
-                                    <label class="option-pill"><input type="radio" name="q14" value="1" /><span>1</span></label>
-                                    <label class="option-pill"><input type="radio" name="q14" value="2" /><span>2</span></label>
-                                    <label class="option-pill"><input type="radio" name="q14" value="3" /><span>3</span></label>
-                                    <label class="option-pill"><input type="radio" name="q14" value="4" /><span>4</span></label>
-                                    <label class="option-pill"><input type="radio" name="q14" value="5" /><span>5</span></label>
-                                    <label class="option-pill"><input type="radio" name="q14" value="6" /><span>6</span></label>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- SECTION 3: PERSONAL ACCOMPLISHMENT -->
-                        <div class="assessment-section-card">
-                            <div class="section-badge-header">
-                                <h3><i class="fas fa-medal text-green"></i> Personal Accomplishment (PA)</h3>
-                                <span class="subscale-tag">Items 15 – 22</span>
-                            </div>
-
-                            <div class="question-row">
-                                <div class="question-text">15. I can easily understand how my students feel about things.</div>
-                                <div class="options-grid">
-                                    <label class="option-pill"><input type="radio" name="q15" value="0" required /><span>0</span></label>
-                                    <label class="option-pill"><input type="radio" name="q15" value="1" /><span>1</span></label>
-                                    <label class="option-pill"><input type="radio" name="q15" value="2" /><span>2</span></label>
-                                    <label class="option-pill"><input type="radio" name="q15" value="3" /><span>3</span></label>
-                                    <label class="option-pill"><input type="radio" name="q15" value="4" /><span>4</span></label>
-                                    <label class="option-pill"><input type="radio" name="q15" value="5" /><span>5</span></label>
-                                    <label class="option-pill"><input type="radio" name="q15" value="6" /><span>6</span></label>
-                                </div>
-                            </div>
-
-                            <div class="question-row">
-                                <div class="question-text">16. I deal very effectively with the problems of my students.</div>
-                                <div class="options-grid">
-                                    <label class="option-pill"><input type="radio" name="q16" value="0" required /><span>0</span></label>
-                                    <label class="option-pill"><input type="radio" name="q16" value="1" /><span>1</span></label>
-                                    <label class="option-pill"><input type="radio" name="q16" value="2" /><span>2</span></label>
-                                    <label class="option-pill"><input type="radio" name="q16" value="3" /><span>3</span></label>
-                                    <label class="option-pill"><input type="radio" name="q16" value="4" /><span>4</span></label>
-                                    <label class="option-pill"><input type="radio" name="q16" value="5" /><span>5</span></label>
-                                    <label class="option-pill"><input type="radio" name="q16" value="6" /><span>6</span></label>
-                                </div>
-                            </div>
-
-                            <div class="question-row">
-                                <div class="question-text">17. I feel I'm positively influencing other people's lives through my work.</div>
-                                <div class="options-grid">
-                                    <label class="option-pill"><input type="radio" name="q17" value="0" required /><span>0</span></label>
-                                    <label class="option-pill"><input type="radio" name="q17" value="1" /><span>1</span></label>
-                                    <label class="option-pill"><input type="radio" name="q17" value="2" /><span>2</span></label>
-                                    <label class="option-pill"><input type="radio" name="q17" value="3" /><span>3</span></label>
-                                    <label class="option-pill"><input type="radio" name="q17" value="4" /><span>4</span></label>
-                                    <label class="option-pill"><input type="radio" name="q17" value="5" /><span>5</span></label>
-                                    <label class="option-pill"><input type="radio" name="q17" value="6" /><span>6</span></label>
-                                </div>
-                            </div>
-
-                            <div class="question-row">
-                                <div class="question-text">18. I feel very energetic.</div>
-                                <div class="options-grid">
-                                    <label class="option-pill"><input type="radio" name="q18" value="0" required /><span>0</span></label>
-                                    <label class="option-pill"><input type="radio" name="q18" value="1" /><span>1</span></label>
-                                    <label class="option-pill"><input type="radio" name="q18" value="2" /><span>2</span></label>
-                                    <label class="option-pill"><input type="radio" name="q18" value="3" /><span>3</span></label>
-                                    <label class="option-pill"><input type="radio" name="q18" value="4" /><span>4</span></label>
-                                    <label class="option-pill"><input type="radio" name="q18" value="5" /><span>5</span></label>
-                                    <label class="option-pill"><input type="radio" name="q18" value="6" /><span>6</span></label>
-                                </div>
-                            </div>
-
-                            <div class="question-row">
-                                <div class="question-text">19. I can easily create a relaxed atmosphere with my students.</div>
-                                <div class="options-grid">
-                                    <label class="option-pill"><input type="radio" name="q19" value="0" required /><span>0</span></label>
-                                    <label class="option-pill"><input type="radio" name="q19" value="1" /><span>1</span></label>
-                                    <label class="option-pill"><input type="radio" name="q19" value="2" /><span>2</span></label>
-                                    <label class="option-pill"><input type="radio" name="q19" value="3" /><span>3</span></label>
-                                    <label class="option-pill"><input type="radio" name="q19" value="4" /><span>4</span></label>
-                                    <label class="option-pill"><input type="radio" name="q19" value="5" /><span>5</span></label>
-                                    <label class="option-pill"><input type="radio" name="q19" value="6" /><span>6</span></label>
-                                </div>
-                            </div>
-
-                            <div class="question-row">
-                                <div class="question-text">20. I feel exhilarated after working closely with my students.</div>
-                                <div class="options-grid">
-                                    <label class="option-pill"><input type="radio" name="q20" value="0" required /><span>0</span></label>
-                                    <label class="option-pill"><input type="radio" name="q20" value="1" /><span>1</span></label>
-                                    <label class="option-pill"><input type="radio" name="q20" value="2" /><span>2</span></label>
-                                    <label class="option-pill"><input type="radio" name="q20" value="3" /><span>3</span></label>
-                                    <label class="option-pill"><input type="radio" name="q20" value="4" /><span>4</span></label>
-                                    <label class="option-pill"><input type="radio" name="q20" value="5" /><span>5</span></label>
-                                    <label class="option-pill"><input type="radio" name="q20" value="6" /><span>6</span></label>
-                                </div>
-                            </div>
-
-                            <div class="question-row">
-                                <div class="question-text">21. I have accomplished many worthwhile things in this job.</div>
-                                <div class="options-grid">
-                                    <label class="option-pill"><input type="radio" name="q21" value="0" required /><span>0</span></label>
-                                    <label class="option-pill"><input type="radio" name="q21" value="1" /><span>1</span></label>
-                                    <label class="option-pill"><input type="radio" name="q21" value="2" /><span>2</span></label>
-                                    <label class="option-pill"><input type="radio" name="q21" value="3" /><span>3</span></label>
-                                    <label class="option-pill"><input type="radio" name="q21" value="4" /><span>4</span></label>
-                                    <label class="option-pill"><input type="radio" name="q21" value="5" /><span>5</span></label>
-                                    <label class="option-pill"><input type="radio" name="q21" value="6" /><span>6</span></label>
-                                </div>
-                            </div>
-
-                            <div class="question-row">
-                                <div class="question-text">22. In my work, I deal with emotional problems very calmly.</div>
-                                <div class="options-grid">
-                                    <label class="option-pill"><input type="radio" name="q22" value="0" required /><span>0</span></label>
-                                    <label class="option-pill"><input type="radio" name="q22" value="1" /><span>1</span></label>
-                                    <label class="option-pill"><input type="radio" name="q22" value="2" /><span>2</span></label>
-                                    <label class="option-pill"><input type="radio" name="q22" value="3" /><span>3</span></label>
-                                    <label class="option-pill"><input type="radio" name="q22" value="4" /><span>4</span></label>
-                                    <label class="option-pill"><input type="radio" name="q22" value="5" /><span>5</span></label>
-                                    <label class="option-pill"><input type="radio" name="q22" value="6" /><span>6</span></label>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- SUBMISSION CONTROLS -->
                         <div class="assessment-form-actions">
-                            <button class="btn-primary" type="submit" id="submitAssessmentBtn">
-                                <i class="fas fa-paper-plane"></i> Submit Assessment
+                            <button class="btn-outline" type="button" id="assessmentBackBtn" hidden>
+                                <i class="fas fa-arrow-left"></i> Back
                             </button>
-                            <button class="btn-outline" type="reset" id="resetAssessmentBtn">
+                            <button class="btn-outline" type="button" id="resetAssessmentBtn">
                                 <i class="fas fa-undo"></i> Reset Answers
+                            </button>
+                            <p class="assessment-missing" id="assessmentMissing" role="alert"></p>
+                            <button class="btn-primary" type="button" id="assessmentNextBtn">
+                                Next <i class="fas fa-arrow-right"></i>
+                            </button>
+                            <button class="btn-primary" type="submit" id="submitAssessmentBtn" hidden>
+                                <i class="fas fa-paper-plane"></i> Submit Assessment
                             </button>
                         </div>
 

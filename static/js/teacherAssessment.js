@@ -2,9 +2,88 @@ document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('mbiForm');
     if (form) {
         form.addEventListener('submit', handleAssessmentSubmit);
+        setUpParts(form);
         showAssessmentStatus();
     }
 });
+
+// The 22 questions show one part at a time, so nobody scrolls through them all.
+let currentPart = 1;
+const LAST_PART = 3;
+
+const partRows = (part) => [...document.querySelectorAll(`[data-part="${part}"] .question-row`)];
+const isAnswered = (row) => Boolean(row.querySelector('input:checked'));
+
+function setUpParts(form) {
+    form.addEventListener('change', (event) => {
+        event.target.closest('.question-row')?.classList.remove('is-missing');
+        document.getElementById('assessmentMissing').textContent = '';
+        updatePartCounts();
+    });
+    document.querySelectorAll('[data-step]').forEach(button => {
+        button.addEventListener('click', () => goToPart(Number(button.dataset.step)));
+    });
+    document.getElementById('assessmentNextBtn').addEventListener('click', () => goToPart(currentPart + 1));
+    document.getElementById('assessmentBackBtn').addEventListener('click', () => goToPart(currentPart - 1));
+    document.getElementById('resetAssessmentBtn').addEventListener('click', async () => {
+        const confirmed = await window.askConfirm('Clear your answers in all three parts?', { confirmLabel: 'Clear answers', danger: true });
+        if (!confirmed) return;
+        form.reset();
+        document.querySelectorAll('.question-row.is-missing').forEach(row => row.classList.remove('is-missing'));
+        updatePartCounts();
+        showPart(1);
+    });
+    const nav = document.querySelector('.theme-nav');
+    if (nav) form.style.setProperty('--assessment-nav-height', `${nav.offsetHeight}px`);
+    updatePartCounts();
+}
+
+function updatePartCounts() {
+    document.querySelectorAll('[data-step]').forEach(button => {
+        const rows = partRows(button.dataset.step);
+        const answered = rows.filter(isAnswered).length;
+        button.querySelector('[data-answered]').textContent = answered;
+        button.classList.toggle('is-done', answered === rows.length);
+    });
+}
+
+// Going back is always allowed; going forward needs every earlier part answered.
+function goToPart(part) {
+    if (partsCompleteBefore(part)) showPart(part);
+}
+
+function showPart(part) {
+    currentPart = part;
+    document.querySelectorAll('[data-part]').forEach(section => {
+        section.hidden = Number(section.dataset.part) !== part;
+    });
+    document.querySelectorAll('[data-step]').forEach(button => {
+        if (Number(button.dataset.step) === part) button.setAttribute('aria-current', 'step');
+        else button.removeAttribute('aria-current');
+    });
+    document.getElementById('assessmentBackBtn').hidden = part === 1;
+    document.getElementById('assessmentNextBtn').hidden = part === LAST_PART;
+    document.getElementById('submitAssessmentBtn').hidden = part !== LAST_PART;
+    document.getElementById('assessmentMissing').textContent = '';
+    document.getElementById(`partTitle${part}`).focus({ preventScroll: true });
+    document.querySelector('.app-main-content')?.scrollTo?.({ top: 0 });
+}
+
+// Shows the first part with a blank answer and marks what is missing.
+function partsCompleteBefore(part) {
+    for (let earlier = 1; earlier < part; earlier++) {
+        const missing = partRows(earlier).filter(row => !isAnswered(row));
+        if (!missing.length) continue;
+        if (earlier !== currentPart) showPart(earlier);
+        missing.forEach(row => row.classList.add('is-missing'));
+        document.getElementById('assessmentMissing').textContent =
+            `${missing.length} ${missing.length === 1 ? 'question still needs' : 'questions still need'} an answer.`;
+        missing[0].querySelector('input').focus({ preventScroll: true });
+        missing[0].scrollIntoView?.({ block: 'nearest' });
+        return false;
+    }
+    return true;
+}
 
 // Whether the admin has this trimester's assessment open
 // (supabase/assessment_terms.sql). The database also refuses a submission
@@ -19,7 +98,6 @@ async function showAssessmentStatus() {
         : '';
     note.hidden = false;
     note.classList.toggle('is-closed', !status.open);
-    document.getElementById('assessmentInstructions').hidden = !status.open;
     document.getElementById('mbiForm').hidden = !status.open;
     if (!status.open) {
         note.textContent = `The assessment is closed for ${period}.${takenOn ? ` You took it on ${takenOn}.` : ''} It will open here when your administrator turns it on.`;
@@ -32,6 +110,13 @@ async function showAssessmentStatus() {
 
 async function handleAssessmentSubmit(event) {
     event.preventDefault();
+
+    // Pressing Enter in an earlier part submits the form; treat it as Next.
+    if (currentPart < LAST_PART) {
+        goToPart(currentPart + 1);
+        return;
+    }
+    if (!partsCompleteBefore(LAST_PART + 1)) return;
 
     const submitBtn = document.getElementById('submitAssessmentBtn');
     const resultDiv = document.getElementById('result');
@@ -116,7 +201,7 @@ async function handleAssessmentSubmit(event) {
         await window.showMessage("Submission failed: " + (err.message || err));
     } finally {
         if (submitBtn) {
-            submitBtn.innerHTML = `<i class="fas fa-paper-plane"></i> Submit Survey`;
+            submitBtn.innerHTML = `<i class="fas fa-paper-plane"></i> Submit Assessment`;
             submitBtn.disabled = false;
         }
     }
