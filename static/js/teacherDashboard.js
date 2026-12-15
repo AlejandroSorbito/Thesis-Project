@@ -1436,8 +1436,17 @@ async function initTeacherDashboard() {
             .eq('school_year', getActiveSchoolYear());
         if (ancillaryError) throw ancillaryError;
 
+        // Reallocation requests still waiting for the principal, to mark those duties
+        const { data: pendingReallocations } = await window.supabaseClient
+            .from('teacher_requests')
+            .select('duty_id, duty_title, school_year')
+            .eq('teacher_id', userId)
+            .eq('kind', 'reallocation')
+            .eq('status', 'pending');
+
         // Update Official Workload Table
-        renderOfficialWorkloadTable(teachingLoads || [], ancillaryDuties || []);
+        renderOfficialWorkloadTable(teachingLoads || [], ancillaryDuties || [], pendingReallocations || []);
+        showWorkloadPill(teachingLoads || [], ancillaryDuties || [], profile?.class_program);
 
     } catch (err) {
         console.error("Failed to load teacher dashboard live data:", err);
@@ -1445,7 +1454,29 @@ async function initTeacherDashboard() {
 }
 
 // Render Live Data into Team's Official Workload (From Class Program) Table
-function renderOfficialWorkloadTable(teachingLoads, ancillaryDuties) {
+// "Workload: Optimal · 38.8 WLU" under the class profile, using the same
+// calculation as the principal's view and the printed report.
+function showWorkloadPill(teachingLoads, ancillaryDuties, classProgram) {
+    const pill = document.getElementById('workloadPill');
+    const text = document.getElementById('workloadPillText');
+    if (!pill || !text || !window.calculateWLUDetails) return;
+    const workload = window.calculateWLUDetails({
+        teaching_loads: teachingLoads,
+        ancillary_duties: ancillaryDuties,
+        class_program: classProgram
+    });
+    pill.className = 'workload-pill';
+    if (!workload.totalHours) {
+        text.textContent = 'No workload yet';
+        return;
+    }
+    const level = window.workloadLevel(workload.totalJDS);
+    pill.classList.add(`workload-pill--${level.key}`);
+    text.textContent = `${level.label} · ${workload.totalJDS.toFixed(1)} WLU`;
+    pill.title = `${workload.totalHours} hrs a week, weighted to ${workload.totalJDS.toFixed(1)} WLU`;
+}
+
+function renderOfficialWorkloadTable(teachingLoads, ancillaryDuties, pendingReallocations = []) {
     const tableBody = document.querySelector('#official-workload-section .data-table tbody') || document.querySelector('.data-table tbody');
     if (!tableBody) return;
 
@@ -1477,13 +1508,20 @@ function renderOfficialWorkloadTable(teachingLoads, ancillaryDuties) {
             <td>${load.minutes_per_week} mins/wk</td>
             <td><span class="badge" style="background:#e0f2fe; color:#0369a1; padding:2px 8px; border-radius:4px; font-size:0.8rem;">Teaching</span></td>
             <td>${hours} hrs</td>
-            <td><span class="status-badge status-confirmed"><i class="fas fa-check"></i> Active</span></td>
+            <td><span class="status-badge status-confirmed"><i class="fas fa-check"></i> Assigned</span></td>
         `;
         tableBody.appendChild(tr);
     });
 
-    // Render Ancillary Duties Rows
+    // Render Ancillary Duties Rows. A duty's id changes when the class program
+    // is re-uploaded, so a request also matches by title and school year.
+    const sameTitle = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
     ancillaryDuties.forEach(duty => {
+        const requested = pendingReallocations.some(req => req.duty_id === duty.id
+            || (sameTitle(req.duty_title, duty.duty_title) && (req.school_year || null) === (duty.school_year || null)));
+        const status = requested
+            ? '<span class="status-badge status-pending" title="Your principal has not decided yet"><i class="fas fa-clock"></i> Reallocation requested</span>'
+            : '<span class="status-badge status-confirmed"><i class="fas fa-check"></i> Assigned</span>';
         const tr = document.createElement('tr');
         tr.innerHTML = `
             <td><strong>${duty.duty_title}</strong></td>
@@ -1492,7 +1530,7 @@ function renderOfficialWorkloadTable(teachingLoads, ancillaryDuties) {
             <td>-</td>
             <td><span class="badge" style="background:#fef3c7; color:#b45309; padding:2px 8px; border-radius:4px; font-size:0.8rem;">Ancillary</span></td>
             <td style="color: #C8102E; font-weight: 600;">${duty.hours_per_week} hrs</td>
-            <td><span class="status-badge status-pending"><i class="fas fa-clock"></i> Pending Review</span></td>
+            <td>${status}</td>
         `;
         tableBody.appendChild(tr);
     });

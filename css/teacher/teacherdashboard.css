@@ -241,7 +241,11 @@
 }
 
 .footer-actions-group { display: flex; align-items: center; gap: 1.5rem; }
-.workload-pill { color: #f59e0b; font-weight: 600; border-left: 1px solid #cbd5e1; padding-left: 1.5rem; }
+.workload-pill { color: #64748b; font-weight: 600; border-left: 1px solid #cbd5e1; padding-left: 1.5rem; }
+.workload-pill--underload { color: #0369a1; }
+.workload-pill--optimal { color: #059669; }
+.workload-pill--high, .workload-pill--maximized { color: #d97706; }
+.workload-pill--overload { color: #C8102E; }
 
 /* Intelligence & Recommendations */
 .section-header-custom { margin-top: 2.5rem; margin-bottom: 1rem; }
