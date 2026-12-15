@@ -117,7 +117,7 @@
                             <p>Review individual faculty schedules, instructional assignments, and room allocations.</p>
                         </div>
                         <div class="directory-badge-count">
-                            <span id="facultyCounter">4</span> Faculty Members Listed
+                            <span id="facultyCounter">&hellip;</span> Faculty Members Listed
                         </div>
                     </div>
                     
@@ -128,8 +128,6 @@
                         </div>
                         <div class="filter-pills" id="filterPillsContainer">
                             <button class="filter-pill active" data-filter="all" type="button">All Faculty</button>
-                            <button class="filter-pill" data-filter="Grade 2" type="button">Grade 2</button>
-                            <button class="filter-pill" data-filter="SSES" type="button">SSES</button>
                         </div>
                     </div>
                 </div>
@@ -137,72 +135,9 @@
                 <!-- FACULTY GRID CARD LIST -->
                 <div class="directory-grid" id="facultyGrid">
                     
-                    <!-- Faculty Item 1 -->
-                    <div class="faculty-card" data-tags="Grade 2 SSES" data-name="Beverly Ann C. Matulac" data-role="Adviser: Grade 2 - SSES">
-                        <div class="faculty-avatar-wrapper">
-                            <div class="faculty-avatar avatar-blue">BM</div>
-                            <span class="status-indicator online" title="Status: Active"></span>
-                        </div>
-                        <div class="faculty-info">
-                            <div class="faculty-name">Beverly Ann C. Matulac</div>
-                            <div class="faculty-role"><i class="fas fa-chalkboard-user"></i> Adviser: Grade 2 - SSES</div>
-                            <div class="faculty-meta"><i class="fas fa-door-open"></i> Room 201 &bull; 24 Students</div>
-                        </div>
-                        <button class="faculty-action btn-view-program" data-faculty="matulac" type="button">
-                            <span>View Class Program</span>
-                            <i class="fas fa-arrow-right"></i>
-                        </button>
-                    </div>
-
-                    <!-- Faculty Item 2 -->
-                    <div class="faculty-card" data-tags="Grade 2 Melon" data-name="Maria T. Espineda" data-role="Adviser: Grade 2 - Melon">
-                        <div class="faculty-avatar-wrapper">
-                            <div class="faculty-avatar avatar-purple">ME</div>
-                            <span class="status-indicator online" title="Status: Active"></span>
-                        </div>
-                        <div class="faculty-info">
-                            <div class="faculty-name">Maria T. Espineda</div>
-                            <div class="faculty-role"><i class="fas fa-chalkboard-user"></i> Adviser: Grade 2 - Melon</div>
-                            <div class="faculty-meta"><i class="fas fa-door-open"></i> Room 202 &bull; 26 Students</div>
-                        </div>
-                        <button class="faculty-action btn-view-program" data-faculty="espineda" type="button">
-                            <span>View Class Program</span>
-                            <i class="fas fa-arrow-right"></i>
-                        </button>
-                    </div>
-
-                    <!-- Faculty Item 3 -->
-                    <div class="faculty-card" data-tags="Grade 2 Paho" data-name="Juan Carlos Silva" data-role="Adviser: Grade 2 - Paho">
-                        <div class="faculty-avatar-wrapper">
-                            <div class="faculty-avatar avatar-teal">JS</div>
-                            <span class="status-indicator online" title="Status: Active"></span>
-                        </div>
-                        <div class="faculty-info">
-                            <div class="faculty-name">Juan Carlos Silva</div>
-                            <div class="faculty-role"><i class="fas fa-chalkboard-user"></i> Adviser: Grade 2 - Paho</div>
-                            <div class="faculty-meta"><i class="fas fa-door-open"></i> Room 203 &bull; 25 Students</div>
-                        </div>
-                        <button class="faculty-action btn-view-program" data-faculty="silva" type="button">
-                            <span>View Class Program</span>
-                            <i class="fas fa-arrow-right"></i>
-                        </button>
-                    </div>
-
-                    <!-- Faculty Item 4 -->
-                    <div class="faculty-card" data-tags="Grade 2 Pinya" data-name="Anna L. Gaylan" data-role="Adviser: Grade 2 - Pinya">
-                        <div class="faculty-avatar-wrapper">
-                            <div class="faculty-avatar avatar-amber">AG</div>
-                            <span class="status-indicator online" title="Status: Active"></span>
-                        </div>
-                        <div class="faculty-info">
-                            <div class="faculty-name">Anna L. Gaylan</div>
-                            <div class="faculty-role"><i class="fas fa-chalkboard-user"></i> Adviser: Grade 2 - Pinya</div>
-                            <div class="faculty-meta"><i class="fas fa-door-open"></i> Room 204 &bull; 23 Students</div>
-                        </div>
-                        <button class="faculty-action btn-view-program" data-faculty="gaylan" type="button">
-                            <span>View Class Program</span>
-                            <i class="fas fa-arrow-right"></i>
-                        </button>
+                    <div class="empty-state" style="grid-column: 1 / -1; text-align: center; padding: 3rem; color: #64748b;">
+                        <i class="fas fa-spinner fa-spin" style="font-size: 2rem; margin-bottom: 1rem; display: block;"></i>
+                        Loading faculty...
                     </div>
 
                 </div>

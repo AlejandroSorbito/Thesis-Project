@@ -42,7 +42,7 @@ async function loadFacultyDirectory() {
                 <div class="empty-state" style="grid-column: 1 / -1; text-align: center; padding: 3rem; color: #ef4444;">
                     <i class="fas fa-triangle-exclamation" style="font-size: 2.5rem; margin-bottom: 1rem; display: block;"></i>
                     <h3>Error loading faculty records</h3>
-                    <p style="color: #64748b;">${error.message}</p>
+                    <p style="color: #64748b;">Refresh the page to try again.</p>
                 </div>
             `;
             if (counter) counter.textContent = '0';
@@ -65,6 +65,7 @@ async function loadFacultyDirectory() {
         }
 
         if (counter) counter.textContent = teachers.length;
+        buildGradePills(teachers);
 
         const avatarColors = ['avatar-blue', 'avatar-purple', 'avatar-green', 'avatar-amber'];
 
@@ -115,6 +116,7 @@ async function loadFacultyDirectory() {
 
     } catch (err) {
         console.error('[FacultyDirectory] Unexpected exception:', err);
+        grid.textContent = 'Could not load the faculty list. Refresh the page to try again.';
     }
 }
 
@@ -164,7 +166,26 @@ function filterDirectory() {
 }
 
 /**
- * Initializes button tag filters (All Faculty, Grade 2, SSES)
+ * One filter button per grade level the school's teachers actually have,
+ * after "All Faculty".
+ */
+function buildGradePills(teachers) {
+    const container = document.getElementById('filterPillsContainer');
+    if (!container) return;
+    const grades = [...new Set(teachers.map((t) => (t.grade_level || '').trim()).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    grades.forEach((grade) => {
+        const button = document.createElement('button');
+        button.className = 'filter-pill';
+        button.type = 'button';
+        button.dataset.filter = grade;
+        button.textContent = grade;
+        container.appendChild(button);
+    });
+}
+
+/**
+ * Initializes the filter buttons (All Faculty and one per grade level)
  */
 function initFilterPills() {
     const filterButtons = document.querySelectorAll('.filter-pill');
