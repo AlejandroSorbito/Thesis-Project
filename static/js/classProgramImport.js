@@ -482,7 +482,9 @@ function gradeLevelFromSection(section) {
  * Shows the draft for the teacher to check and correct. Resolves with the
  * reviewed class program, or null if the teacher cancels.
  */
-window.openClassProgramReview = function (draft, { fileName, quality, currentDuties, defaultSchoolYear }) {
+// term: the trimester from my_class_program_status() (supabase/school_terms.sql),
+// or null when no trimester dates are set. Its school year can't be changed.
+window.openClassProgramReview = function (draft, { fileName, quality, currentDuties, defaultSchoolYear, term = null }) {
     const modal = document.getElementById('classProgramReviewModal');
     const byId = (id) => document.getElementById(id);
     const scheduleBody = byId('reviewScheduleRows');
@@ -509,10 +511,13 @@ window.openClassProgramReview = function (draft, { fileName, quality, currentDut
         reviewMale: draft.male ?? '',
         reviewFemale: draft.female ?? ''
     };
+    const termYear = term?.term ? term.school_year : '';
+    if (termYear) fields.reviewSchoolYear = termYear;
     Object.entries(fields).forEach(([id, value]) => { byId(id).value = value; });
+    byId('reviewSchoolYear').readOnly = Boolean(termYear);
     if (!draft.section) missing.push('section');
     if (!draft.room) missing.push('room');
-    if (!draft.schoolYear) missing.push('school year');
+    if (!draft.schoolYear && !termYear) missing.push('school year');
     if (draft.male === null && draft.female === null) missing.push('number of boys and girls');
 
     const noTimetable = !draft.isWorkloadTemplate && !draft.scheduleMatrix.length;
@@ -620,9 +625,13 @@ window.openClassProgramReview = function (draft, { fileName, quality, currentDut
         byId('reviewLoadsTotal').textContent = loads.length ? `${(totalMinutes / 60).toFixed(1)} hrs/week` : '';
 
         const schoolYear = normaliseSchoolYear(byId('reviewSchoolYear').value);
-        byId('reviewSchoolYearHint').textContent = schoolYear
-            ? `Saving replaces your class program for SY ${schoolYear}. The current one is kept under Previous uploads.`
-            : 'Enter the school year as YYYY-YYYY, e.g. 2026-2027.';
+        byId('reviewSchoolYearHint').textContent = termYear
+            ? (term.first_uploaded_at
+                ? `This replaces your Trimester ${term.term} class program for SY ${termYear}. The current one is kept under Previous uploads.`
+                : `This is your Trimester ${term.term} class program for SY ${termYear}. You can change it for 7 days after saving; then it is locked until the next trimester.`)
+            : schoolYear
+                ? `Saving replaces your class program for SY ${schoolYear}. The current one is kept under Previous uploads.`
+                : 'Enter the school year as YYYY-YYYY, e.g. 2026-2027.';
         const choice = dutyChoice();
         dutyEditor.hidden = choice !== 'yes';
         const problem = dutyProblem();

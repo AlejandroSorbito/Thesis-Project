@@ -38,6 +38,10 @@
                     <span>Principal Accounts</span>
                     <span class="principal-pending-badge" id="principalPendingNavBadge" hidden></span>
                 </a>
+                <a href="#termsSection" class="app-sidebar-link">
+                    <i class="fas fa-calendar-days"></i>
+                    <span>Trimester Calendar</span>
+                </a>
                 <a href="#demographicsSection" class="app-sidebar-link">
                     <i class="fas fa-chart-pie"></i>
                     <span>Demographics Overview</span>
@@ -187,6 +191,44 @@
                             <tbody id="principalAccountsBody"></tbody>
                         </table>
                     </div>
+                </section>
+
+                <!-- TRIMESTER CALENDAR (supabase/school_terms.sql) -->
+                <section class="card admin-card-full" id="termsSection">
+                    <div class="directory-toolbar">
+                        <div class="toolbar-title-block">
+                            <h3><i class="fas fa-calendar-days text-blue"></i> Trimester Calendar</h3>
+                            <p>Teachers can correct their first class program upload of a trimester for 7 days. After that it is locked until the next trimester starts, unless their principal reopens it.</p>
+                        </div>
+                    </div>
+                    <form id="termsForm" class="terms-form" novalidate>
+                        <label class="terms-year">School year
+                            <select id="termsSchoolYear" class="admin-search-input"></select>
+                        </label>
+                                <div class="terms-row">
+                                    <span class="terms-name">Trimester 1</span>
+                                    <label>Starts <input type="date" id="term1Start"></label>
+                                    <label>Ends <input type="date" id="term1End"></label>
+                                    <span class="terms-days" id="term1Days"></span>
+                                </div>
+                                <div class="terms-row">
+                                    <span class="terms-name">Trimester 2</span>
+                                    <label>Starts <input type="date" id="term2Start"></label>
+                                    <label>Ends <input type="date" id="term2End"></label>
+                                    <span class="terms-days" id="term2Days"></span>
+                                </div>
+                                <div class="terms-row">
+                                    <span class="terms-name">Trimester 3</span>
+                                    <label>Starts <input type="date" id="term3Start"></label>
+                                    <label>Ends <input type="date" id="term3End"></label>
+                                    <span class="terms-days" id="term3Days"></span>
+                                </div>
+                        <p class="terms-message" id="termsMessage" role="status"></p>
+                        <div class="terms-actions">
+                            <button type="button" class="btn-outline" id="termsSuggestBtn" title="Uses Trimester 1's start date">Suggest dates (67 school days each)</button>
+                            <button type="submit" class="btn-primary" id="termsSaveBtn"><i class="fas fa-save"></i> Save dates</button>
+                        </div>
+                    </form>
                 </section>
 
                 <!-- SELECTED SCHOOL DEMOGRAPHICS SUMMARY -->
@@ -441,5 +483,6 @@
     <script src="../../static/js/adminSchoolManager.js"></script>
     <script src="../../static/js/workloadManager.js"></script>
     <script src="../../static/js/adminDashboard.js"></script>
+    <script src="../../static/js/schoolTerms.js"></script>
 </body>
 </html>

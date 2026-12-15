@@ -526,3 +526,16 @@
 .grade-desc--fs { background: #fef3c7; color: #92400e; }
 .grade-desc--dnme { background: #fee2e2; color: #b91c1c; }
 .grade-desc--none { background: #f1f5f9; color: #64748b; }
+
+/* Trimester upload lock */
+.upload-term-status { margin-top: 0.6rem; padding: 0.6rem 0.8rem; border-radius: 8px; background: #f8fafc; border: 1px solid #e2e8f0; font-size: 0.82rem; color: #334155; }
+.upload-term-status p { margin: 0 0 0.4rem; }
+.upload-term-status p:last-child { margin-bottom: 0; }
+.upload-term-status.is-locked { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
+.upload-term-status[hidden], .reopen-form[hidden], #askReopenBtn[hidden] { display: none; }
+.reopen-form { margin-top: 0.5rem; display: flex; flex-direction: column; gap: 0.35rem; }
+.reopen-form label { font-weight: 600; font-size: 0.8rem; }
+.reopen-form textarea { width: 100%; box-sizing: border-box; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px; font: inherit; resize: vertical; }
+.reopen-actions { display: flex; gap: 0.5rem; justify-content: flex-end; }
+.upload-btn.is-disabled { opacity: 0.5; pointer-events: none; }
+#uploadProgramBtn:disabled { opacity: 0.55; cursor: not-allowed; }

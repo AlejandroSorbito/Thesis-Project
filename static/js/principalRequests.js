@@ -8,7 +8,7 @@
 // school's teachers after it has worked out their workload.
 
 (function () {
-    const KIND_LABEL = { leave: 'Leave', reallocation: 'Workload reallocation' };
+    const KIND_LABEL = { leave: 'Leave', reallocation: 'Workload reallocation', reupload: 'Reopen class program' };
     const STATUS_LABEL = { pending: 'Pending', approved: 'Approved', declined: 'Declined', cancelled: 'Cancelled by teacher' };
     const NO_MOVE = '';
 
@@ -92,6 +92,9 @@
             rows.push(['Leave', request.leave_type]);
             rows.push(['Dates', `${formatDate(request.start_date)}${request.start_date === request.end_date ? '' : ` to ${formatDate(request.end_date)}`} (${days} day${days === 1 ? '' : 's'})`]);
             rows.push(['Substitute', request.substitute_id ? nameOf(request.substitute_id) : 'None named; assign one if needed']);
+        } else if (request.kind === 'reupload') {
+            rows.push(['Class program', `Trimester ${request.term}, SY ${request.school_year}`]);
+            rows.push(['If approved', 'The teacher can upload a corrected class program for the next 7 days. The current one stays in their history.']);
         } else {
             rows.push(['Duty', `${request.duty_title}${request.duty_hours ? ` · ${request.duty_hours} hrs/week · ${dutyWlu(request).toFixed(1)} WLU` : ''}`]);
             rows.push(['Proposed teacher', request.proposed_assignee_id ? nameOf(request.proposed_assignee_id) : 'None; the teacher left it to you']);
@@ -184,7 +187,10 @@
         note.rows = 2;
         note.id = `note-${request.id}`;
         noteLabel.htmlFor = note.id;
-        note.placeholder = request.kind === 'leave' ? 'e.g. Approved. Ms. Cruz will cover your class.' : 'e.g. Approved; Mr. Santos takes over from Monday.';
+        note.placeholder = {
+            leave: 'e.g. Approved. Ms. Cruz will cover your class.',
+            reupload: 'e.g. Approved. Upload the corrected file this week.'
+        }[request.kind] || 'e.g. Approved; Mr. Santos takes over from Monday.';
         form.appendChild(noteLabel);
         form.appendChild(note);
 

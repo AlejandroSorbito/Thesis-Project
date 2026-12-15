@@ -177,6 +177,18 @@
                             </div>
                             <p>Upload your official DepEd class program as a spreadsheet (<strong>.xlsx, .xls, .ods, .csv</strong>) or a clear photo (<strong>.jpg, .png</strong>). You can check and correct it before it is saved.</p>
                             <span class="active-period-badge"><i class="fas fa-calendar-alt"></i> <span id="activeAcademicPeriod">School year not set</span></span>
+                            <div class="upload-term-status" id="uploadTermStatus" hidden>
+                                <p id="uploadTermText"></p>
+                                <button type="button" class="btn-outline btn-small" id="askReopenBtn" hidden><i class="fas fa-unlock"></i> Ask principal to reopen</button>
+                                <form class="reopen-form" id="reopenForm" hidden>
+                                    <label for="reopenReason">What needs fixing?</label>
+                                    <textarea id="reopenReason" rows="2" maxlength="500" required placeholder="e.g. The photo misread my Friday subjects."></textarea>
+                                    <div class="reopen-actions">
+                                        <button type="button" class="btn-outline btn-small" id="reopenCancelBtn">Cancel</button>
+                                        <button type="submit" class="btn-primary btn-small" id="reopenSendBtn">Send to principal</button>
+                                    </div>
+                                </form>
+                            </div>
                         </div>
                         <div class="upload-controls">
                             <label class="upload-btn">
@@ -194,14 +206,14 @@
                     <summary class="card-title">
                         <i class="fas fa-clock-rotate-left"></i> Previous uploads <span id="classProgramHistoryCount"></span>
                     </summary>
-                    <p class="history-note">Saved automatically each time you replace your class program. Only you can see these. To share one, print it.</p>
+                    <p class="history-note">Saved automatically each time you replace your class program, labelled with the trimester it was for. Only you can see these. To share one, print it.</p>
                     <div class="data-table-wrapper">
                         <table class="data-table">
                             <thead>
-                                <tr><th>Saved on</th><th>School year</th><th>Contents</th><th></th></tr>
+                                <tr><th>Saved on</th><th>School year</th><th>Trimester</th><th>Contents</th><th></th></tr>
                             </thead>
                             <tbody id="classProgramHistoryRows">
-                                <tr><td colspan="4" class="history-empty">Loading...</td></tr>
+                                <tr><td colspan="5" class="history-empty">Loading...</td></tr>
                             </tbody>
                         </table>
                     </div>

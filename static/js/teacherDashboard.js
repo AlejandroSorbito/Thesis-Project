@@ -164,8 +164,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     await loadWorkload();
-    showActivePeriod();
+    await loadClassProgramStatus();
     setupClassProgramUpload(userId);
+    setupReopenRequest();
     loadClassProgramHistory(userId);
     loadLatestBurnoutAssessment(userId);
     setupPrintReport(userId);
@@ -230,6 +231,10 @@ function setupClassProgramUpload(userId) {
     });
 
     uploadBtn.addEventListener('click', async () => {
+        if (window.classProgramStatus?.locked) {
+            alert(lockedMessage(window.classProgramStatus));
+            return;
+        }
         if (!fileInput.files || fileInput.files.length === 0) {
             alert("Please choose a class program file first.");
             resetButtonState();
@@ -254,7 +259,8 @@ function setupClassProgramUpload(userId) {
                 uploadBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Reading photo... ${percent}%`;
             });
             const draft = window.extractClassProgram(grid);
-            const defaultSchoolYear = getActiveSchoolYear();
+            const termStatus = window.classProgramStatus?.term ? window.classProgramStatus : null;
+            const defaultSchoolYear = termStatus?.school_year || getActiveSchoolYear();
 
             let currentDuties = [];
             if (!draft.ancillaryDuties) {
@@ -272,7 +278,8 @@ function setupClassProgramUpload(userId) {
                 fileName: selectedFile.name,
                 quality: grid.quality,
                 currentDuties,
-                defaultSchoolYear
+                defaultSchoolYear,
+                term: termStatus
             });
             if (!reviewed) {
                 resetButtonState();
@@ -315,7 +322,7 @@ async function loadClassProgramHistory(userId) {
     const showMessage = (text) => {
         const tr = document.createElement('tr');
         const td = document.createElement('td');
-        td.colSpan = 4;
+        td.colSpan = 5;
         td.className = 'history-empty';
         td.textContent = text;
         tr.appendChild(td);
@@ -360,6 +367,9 @@ async function loadClassProgramHistory(userId) {
         const yearCell = document.createElement('td');
         yearCell.textContent = row.school_year;
 
+        const termCell = document.createElement('td');
+        termCell.textContent = row.term ? `Trimester ${row.term}` : '—';
+
         const contentsCell = document.createElement('td');
         contentsCell.textContent = `${teachingCount} teaching load${teachingCount === 1 ? '' : 's'} · ${dutyCount} dut${dutyCount === 1 ? 'y' : 'ies'}`;
 
@@ -390,7 +400,8 @@ async function loadClassProgramHistory(userId) {
                     teachingLoads: row.teaching_loads || [],
                     ancillaryDuties: row.ancillary_duties || [],
                     schoolYear: row.school_year,
-                    versionNote: `Archived class program, saved on ${formatDate(row.saved_at)}. Burnout scores are from the latest assessment.`
+                    term: row.term,
+                    versionNote: `Archived ${row.term ? `Trimester ${row.term} ` : ''}class program, saved on ${formatDate(row.saved_at)}. Burnout scores are from the latest assessment.`
                 });
             } catch (err) {
                 console.error('Could not print saved class program:', err);
@@ -405,6 +416,10 @@ async function loadClassProgramHistory(userId) {
         restoreBtn.className = 'btn-primary btn-small';
         restoreBtn.innerHTML = '<i class="fas fa-rotate-left"></i> Restore';
         restoreBtn.addEventListener('click', async () => {
+            if (window.classProgramStatus?.locked) {
+                alert(lockedMessage(window.classProgramStatus));
+                return;
+            }
             if (!window.confirm(`Restore the class program saved on ${formatDate(row.saved_at)} for SY ${row.school_year}? Your current version will be saved under Previous uploads first.`)) {
                 return;
             }
@@ -421,7 +436,7 @@ async function loadClassProgramHistory(userId) {
         });
 
         actionsCell.append(printBtn, restoreBtn);
-        tr.append(savedCell, yearCell, contentsCell, actionsCell);
+        tr.append(savedCell, yearCell, termCell, contentsCell, actionsCell);
         tableBody.appendChild(tr);
     }
 }
@@ -460,7 +475,104 @@ function showTaskBreakdown(coreHours, ancillaryHours) {
 // The "SY ..." badge on the class program upload card.
 function showActivePeriod() {
     const badge = document.getElementById('activeAcademicPeriod');
-    if (badge) badge.textContent = `SY ${getActiveSchoolYear()}`;
+    const status = window.classProgramStatus;
+    if (badge) {
+        badge.textContent = status?.term
+            ? `SY ${status.school_year} · Trimester ${status.term}`
+            : `SY ${getActiveSchoolYear()}`;
+    }
+}
+
+// ---------- Trimester upload lock (supabase/school_terms.sql) ----------
+// The first upload of a trimester can be changed for 7 days, then it is locked
+// until the next trimester unless the principal reopens it.
+
+const formatShortDate = (value) => new Date(String(value).length === 10 ? `${value}T00:00:00` : value)
+    .toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+const formatDateTime = (value) => new Date(value)
+    .toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+
+function lockedMessage(status) {
+    const until = status.next_term_starts
+        ? `until the next trimester starts on ${formatShortDate(status.next_term_starts)}`
+        : 'for the rest of this trimester';
+    return `Your Trimester ${status.term} class program is locked ${until}. To fix a mistake, ask your principal to reopen it.`;
+}
+
+async function loadClassProgramStatus() {
+    const { data, error } = await window.supabaseClient.rpc('my_class_program_status');
+    // Before supabase/school_terms.sql is run, uploads work without a lock.
+    if (error) console.warn('Trimester upload status unavailable:', error.message);
+    window.classProgramStatus = error ? null : data;
+    renderUploadStatus(window.classProgramStatus);
+    showActivePeriod();
+}
+
+function renderUploadStatus(status) {
+    const box = document.getElementById('uploadTermStatus');
+    if (!box) return;
+    const text = document.getElementById('uploadTermText');
+    const askBtn = document.getElementById('askReopenBtn');
+    const uploadBtn = document.getElementById('uploadProgramBtn');
+    const fileInput = document.getElementById('classProgramFile');
+    const locked = Boolean(status?.locked);
+
+    box.hidden = !status?.term;
+    box.classList.toggle('is-locked', locked);
+    if (uploadBtn) uploadBtn.disabled = locked;
+    if (fileInput) {
+        fileInput.disabled = locked;
+        fileInput.closest('label')?.classList.toggle('is-disabled', locked);
+    }
+    askBtn.hidden = !locked || status.reopen_pending;
+    if (!status?.term) return;
+
+    const period = `Trimester ${status.term} (${formatShortDate(status.starts_on)} to ${formatShortDate(status.ends_on)})`;
+    if (locked) {
+        text.textContent = `${lockedMessage(status)}${status.reopen_pending ? ' Your request to reopen it is waiting for your principal.' : ''}`;
+    } else if (status.first_uploaded_at) {
+        text.textContent = `You can still change your ${period} class program until ${formatDateTime(status.editable_until)}. After that it is locked until the next trimester.`;
+    } else {
+        text.textContent = `${period}: after your first upload you have 7 days to correct it. Then it is locked until the next trimester.`;
+    }
+}
+
+function setupReopenRequest() {
+    const askBtn = document.getElementById('askReopenBtn');
+    const form = document.getElementById('reopenForm');
+    if (!askBtn || !form) return;
+    const reason = document.getElementById('reopenReason');
+    const sendBtn = document.getElementById('reopenSendBtn');
+
+    askBtn.addEventListener('click', () => {
+        form.hidden = false;
+        askBtn.hidden = true;
+        reason.focus();
+    });
+    document.getElementById('reopenCancelBtn').addEventListener('click', () => {
+        form.hidden = true;
+        askBtn.hidden = false;
+    });
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (!reason.value.trim()) {
+            reason.focus();
+            return;
+        }
+        sendBtn.disabled = true;
+        // The database fills in the trimester and checks that it is locked.
+        const { error } = await window.supabaseClient.from('teacher_requests').insert({ kind: 'reupload', reason: reason.value.trim() });
+        sendBtn.disabled = false;
+        if (error) {
+            alert(`Your request could not be sent: ${error.message}`);
+            return;
+        }
+        form.hidden = true;
+        reason.value = '';
+        alert('Your request was sent to your principal. You will get a notification when they answer, and you can follow it under My Requests.');
+        await loadClassProgramStatus();
+        window.reloadMyRequests?.();
+    });
 }
 
 async function applyExtractedProgramToDashboard(data) {
@@ -1356,7 +1468,9 @@ function setupPrintReport(userId) {
             await printWorkloadReport(userId, {
                 teachingLoads: teachingResult.data || [],
                 ancillaryDuties: ancillaryResult.data || [],
-                schoolYear
+                schoolYear,
+                // The saved class program records the trimester it was uploaded for.
+                term: window.currentExtractedProgram?.schoolYear === schoolYear ? window.currentExtractedProgram.term : null
             });
         } catch (error) {
             console.error('Could not generate workload report:', error);
@@ -1371,7 +1485,7 @@ function setupPrintReport(userId) {
  * Fills the hidden print report with the given workload and opens the print
  * dialog. versionNote marks a printout of an archived class program.
  */
-async function printWorkloadReport(userId, { teachingLoads, ancillaryDuties, schoolYear, versionNote = '' }) {
+async function printWorkloadReport(userId, { teachingLoads, ancillaryDuties, schoolYear, term = null, versionNote = '' }) {
     const [profileResult, assessmentResult] = await Promise.all([
         window.supabaseClient.from('profiles').select('*').eq('id', userId).single(),
         window.supabaseClient.from('burnout_assessments').select('*').eq('teacher_id', userId).order('created_at', { ascending: false }).limit(1)
@@ -1401,7 +1515,7 @@ async function printWorkloadReport(userId, { teachingLoads, ancillaryDuties, sch
     };
 
     setText('printSchoolName', school);
-    document.getElementById('printAcademicPeriod').textContent = `SY ${schoolYear}`;
+    document.getElementById('printAcademicPeriod').textContent = `SY ${schoolYear}${term ? ` · Trimester ${term}` : ''}`;
     setText('printGeneratedDate', new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }));
     setText('printTeacherCode', profile.teacher_code || 'Not assigned');
     setText('printTeacherRole', profile.role || 'Teacher');

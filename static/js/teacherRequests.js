@@ -154,6 +154,12 @@
                 details: `${dateRange(request.start_date, request.end_date)} (${days} day${days === 1 ? '' : 's'}) · Substitute: ${substitute}`
             };
         }
+        if (request.kind === 'reupload') {
+            return {
+                title: 'Reopen class program',
+                details: `Trimester ${request.term}, SY ${request.school_year}`
+            };
+        }
         const hours = request.duty_hours ? ` (${request.duty_hours} hrs/week)` : '';
         const assignee = request.proposed_assignee_id ? (nameOf(request.proposed_assignee_id) || 'a colleague') : 'principal to decide';
         const moved = request.duty_moved_to ? ` · Moved to ${nameOf(request.duty_moved_to) || 'a colleague'}` : '';
@@ -162,6 +168,9 @@
             details: `${request.duty_title}${hours} · Proposed: ${assignee}${request.effective_date ? ` · From ${formatDate(request.effective_date)}` : ''}${moved}`
         };
     }
+
+    // Also called by the dashboard after a reopen request (teacherDashboard.js).
+    window.reloadMyRequests = () => loadMyRequests();
 
     async function loadMyRequests() {
         const tableBody = document.getElementById('absenceTableBody');
@@ -185,7 +194,7 @@
         }
         updatePendingCount((requests || []).filter((r) => r.status === 'pending').length);
         if (!requests || requests.length === 0) {
-            message('You have not filed any leave or reallocation requests.');
+            message('You have not filed any requests yet.');
             return;
         }
 
@@ -251,7 +260,7 @@
     }
 
     async function cancelRequest(request, button) {
-        const what = request.kind === 'leave' ? 'leave request' : 'reallocation request';
+        const what = { leave: 'leave request', reupload: 'request to reopen your class program' }[request.kind] || 'reallocation request';
         if (!window.confirm(`Cancel this ${what}? Your principal will no longer see it as pending.`)) return;
         button.disabled = true;
         const { error } = await db().rpc('cancel_teacher_request', { p_request_id: request.id });

@@ -1054,6 +1054,7 @@
 }
 .request-kind--leave { background: #e0f2fe; color: #0369a1; }
 .request-kind--reallocation { background: #ede9fe; color: #6d28d9; }
+.request-kind--reupload { background: #fef3c7; color: #92400e; }
 .request-status--pending { background: #fef3c7; color: #92400e; }
 .request-status--approved { background: #dcfce7; color: #15803d; }
 .request-status--declined { background: #fee2e2; color: #b91c1c; }
