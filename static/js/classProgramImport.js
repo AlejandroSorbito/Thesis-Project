@@ -2,7 +2,8 @@
 // a draft the teacher reviews before anything is saved.
 //
 //   readClassProgramFile(file) -> grid of cells (+ photo quality info)
-//   extractClassProgram(grid)  -> draft (details, timetable, loads)
+//   extractClassProgram(grid, teacher) -> draft (details, timetable, loads, and
+//       which subjects carry the teacher's name: classProgramTeachers.js)
 //   openClassProgramReview()   -> teacher edits the draft, then saves or cancels
 
 const SPREADSHEET_EXTENSIONS = ['xlsx', 'xls', 'xlsm', 'xlsb', 'ods', 'csv'];
@@ -92,9 +93,11 @@ async function readSpreadsheet(file) {
     const sheet = workbook.Sheets[templateSheet || workbook.SheetNames[0]];
     // raw: false returns the text Excel displays, so time cells read "7:30 AM"
     // rather than a day fraction.
-    const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '', raw: false });
+    const rows = fillMergedCells(XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '', raw: false }), sheet['!merges']);
     return {
-        rows: fillMergedCells(rows, sheet['!merges']).map((row) => (row || []).map(cellText)),
+        rows: Array.from(rows, (row) => (row || []).map(cellText)),
+        // With line breaks kept: a teacher's name is often the cell's second line.
+        lineRows: Array.from(rows, (row) => (row || []).map((cell) => String(cell ?? ''))),
         isWorkloadTemplate: Boolean(templateSheet),
         quality: null
     };
@@ -223,6 +226,7 @@ function wordsToLines(words) {
 
 function headerColumnKey(text) {
     const lower = text.toLowerCase();
+    if (/teacher|guro/.test(lower) && !/advis/.test(lower)) return 'teacher';
     if (/min|allot/.test(lower)) return 'min';
     if (/^time/.test(lower)) return 'time';
     return DAY_KEYS.find((day) => lower.startsWith(day)) || null;
@@ -241,7 +245,7 @@ function linesToGrid(lines) {
     const columns = [];
     lines[headerIndex].forEach((cell) => {
         const key = headerColumnKey(cell.text);
-        if (key && !columns.some((column) => column.key === key)) {
+        if (key && (key === 'teacher' || !columns.some((column) => column.key === key))) {
             columns.push({ key, centre: (cell.x0 + cell.x1) / 2 });
         }
     });
@@ -352,19 +356,23 @@ function extractDetails(rows) {
     };
 }
 
+// Returns the timetable rows, plus where they were found for the name matching.
 function extractSchedule(rows, lowConfidence) {
     const headerIndex = rows.findIndex((row) =>
         row.filter((cell) => DAY_KEYS.includes(headerColumnKey(cell))).length >= 3);
-    if (headerIndex < 0) return [];
+    if (headerIndex < 0) return { schedule: [], layout: null };
 
     const columnOf = {};
+    const teacherColumns = [];
     rows[headerIndex].forEach((cell, i) => {
         const key = headerColumnKey(cell);
-        if (key && columnOf[key] === undefined) columnOf[key] = i;
+        if (key === 'teacher') teacherColumns.push(i);
+        else if (key && columnOf[key] === undefined) columnOf[key] = i;
     });
     if (columnOf.time === undefined) columnOf.time = 0;
 
     const schedule = [];
+    const rowIndexes = [];
     rows.slice(headerIndex + 1).forEach((row, offset) => {
         const time = normaliseTime(row[columnOf.time]);
         if (!looksLikeTime(time)) return;
@@ -381,8 +389,9 @@ function extractSchedule(rows, lowConfidence) {
             if (flags[column]) entry.doubtful.push(key);
         });
         schedule.push(entry);
+        rowIndexes.push(headerIndex + 1 + offset);
     });
-    return schedule;
+    return { schedule, layout: { headerIndex, columnOf, teacherColumns, rowIndexes } };
 }
 
 // Workload Data template: one row per subject or duty with its weekly amount.
@@ -423,10 +432,23 @@ function parseWorkloadTemplateRows(rows) {
     return { teachingLoads, ancillaryDuties };
 }
 
-window.extractClassProgram = function ({ rows, lowConfidence, isWorkloadTemplate }) {
+// teacher: { first, last } from the profile, to find the subjects they teach.
+window.extractClassProgram = function ({ rows, lineRows, lowConfidence, isWorkloadTemplate }, teacher = null) {
+    const { schedule, layout } = isWorkloadTemplate ? { schedule: [], layout: null } : extractSchedule(rows, lowConfidence);
+    const details = extractDetails(rows);
+    const teacherMatch = teacher && layout
+        ? window.matchClassProgramTeacher({
+            ...layout,
+            rows: lineRows || rows,
+            schedule,
+            hasSection: Boolean(details.section),
+            timeOf: (row) => normaliseTime(row[layout.columnOf.time])
+        }, teacher)
+        : null;
     const draft = {
-        ...extractDetails(rows),
-        scheduleMatrix: isWorkloadTemplate ? [] : extractSchedule(rows, lowConfidence),
+        ...details,
+        scheduleMatrix: schedule,
+        teacherMatch,
         isWorkloadTemplate,
         templateLoads: null,
         ancillaryDuties: null
@@ -588,10 +610,21 @@ window.openClassProgramReview = function (draft, { fileName, quality, currentDut
     }
 
     // Which timetable subjects the teacher teaches themselves. Starts from
-    // their last answer; with none, every subject is ticked.
+    // their name in the file, or their last answer; with neither, every subject
+    // is ticked. A name that only might be theirs is left for them to tick.
     const subjectKey = (name) => cellText(name).toLowerCase();
     const previouslyTaught = Array.isArray(taughtSubjects) ? window.taughtSubjectFilter({ taughtSubjects }) : null;
     const taughtChoice = new Map();
+    const match = draft.teacherMatch;
+    if (match && ['own', 'found', 'maybe'].includes(match.status)) {
+        match.subjects.forEach(({ subject, mine }, key) => {
+            taughtChoice.set(key, mine === null ? Boolean(previouslyTaught?.(subject)) : mine === true);
+        });
+    }
+    const teacherNote = byId('reviewTeacherNote');
+    teacherNote.hidden = !match;
+    teacherNote.textContent = match ? window.classProgramTeacherNote(match) : '';
+    teacherNote.classList.toggle('is-unsure', Boolean(match) && !['own', 'found'].includes(match.status));
     const teachesSubject = (name) => {
         const key = subjectKey(name);
         if (!taughtChoice.has(key)) taughtChoice.set(key, previouslyTaught ? previouslyTaught(name) : true);
@@ -628,7 +661,11 @@ window.openClassProgramReview = function (draft, { fileName, quality, currentDut
                 const hours = `${(load.minutes_per_week / 60).toFixed(1)} hrs/week`;
                 if (!fromTimetable) return `<li><span>${escapeHtml(load.subject_category)}</span><strong>${hours}</strong></li>`;
                 const taught = teachesSubject(load.subject_category);
-                return `<li class="${taught ? '' : 'is-not-taught'}"><label><input type="checkbox" data-subject="${escapeHtml(subjectKey(load.subject_category))}"${taught ? ' checked' : ''}> ${escapeHtml(load.subject_category)}</label>`
+                const named = match?.subjects.get(subjectKey(load.subject_category));
+                const teacherTag = named?.teacher && !load.subject_category.includes(named.teacher)
+                    ? ` <small>${escapeHtml(named.teacher)}</small>` : '';
+                const askTag = named?.mine === 'maybe' ? ' <small class="review-ask">Is this you?</small>' : '';
+                return `<li class="${taught ? '' : 'is-not-taught'}"><label><input type="checkbox" data-subject="${escapeHtml(subjectKey(load.subject_category))}"${taught ? ' checked' : ''}> <span class="review-load-name">${escapeHtml(load.subject_category)}</span>${teacherTag}${askTag}</label>`
                     + `<strong>${taught ? hours : 'Not counted'}</strong></li>`;
             }).join('')
             : '<li class="review-empty">No teaching subjects yet.</li>';

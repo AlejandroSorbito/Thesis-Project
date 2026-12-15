@@ -813,7 +813,8 @@
                 <button class="btn-outline btn-small" id="reviewAddRowBtn" type="button"><i class="fas fa-plus"></i> Add row</button>
 
                 <h3 class="review-heading">Teaching load <span class="review-total" id="reviewLoadsTotal"></span></h3>
-                <p class="field-hint">Worked out from the timetable. Untick any subject another teacher takes, so only your own classes count. Breaks, recess, lunch, flag ceremony and vacant periods are not counted. You can change this later on your profile page.</p>
+                <p class="field-hint">Worked out from the timetable. Tick only the subjects you teach yourself, so only your own classes count. Breaks, recess, lunch, flag ceremony and vacant periods are not counted. You can change this later on your profile page.</p>
+                <p class="review-teacher-note" id="reviewTeacherNote" role="status" hidden></p>
                 <ul class="review-loads" id="reviewLoads"></ul>
 
                 <h3 class="review-heading">Ancillary duties</h3>
@@ -994,6 +995,7 @@
     <script src="../../static/js/esf7Parser.js"></script>
     <script src="../../static/js/teacherDashboard.js"></script>
     <script src="../../static/js/workloadManager.js"></script>
+    <script src="../../static/js/classProgramTeachers.js"></script>
     <script src="../../static/js/classProgramImport.js"></script>
     <script src="../../static/js/teacherRequests.js"></script>
     <script src="../../static/js/learnerGrades.js"></script>

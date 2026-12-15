@@ -353,9 +353,14 @@
 .review-loads { list-style: none; margin: 0; padding: 0; max-width: 560px; }
 .review-loads li { display: flex; justify-content: space-between; padding: 0.35rem 0; border-bottom: 1px solid #f1f5f9; font-size: 0.85rem; }
 .review-loads .review-empty { color: var(--text-muted); }
+.review-teacher-note { max-width: 560px; margin: 0.5rem 0; padding: 0.6rem 0.85rem; border-radius: 8px; border: 1px solid #a7f3d0; background: #ecfdf5; color: #065f46; font-size: 0.85rem; line-height: 1.45; }
+.review-teacher-note.is-unsure { border-color: #fcd34d; background: #fffbeb; color: #92400e; }
+.review-teacher-note[hidden] { display: none; }
+.review-loads small { display: inline-block; margin-left: 0.35rem; color: #64748b; font-size: 0.78rem; }
+.review-loads .review-ask { padding: 0.1rem 0.45rem; border-radius: 999px; background: #fef3c7; color: #92400e; font-weight: 700; }
 .review-loads label { display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer; }
 .review-loads li.is-not-taught { color: #94a3b8; }
-.review-loads li.is-not-taught label { text-decoration: line-through; }
+.review-loads li.is-not-taught .review-load-name { text-decoration: line-through; }
 .not-taught-cell { color: #94a3b8; background: #f8fafc; font-style: italic; }
 .review-duty-choice { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin: 0 0 0.75rem; padding: 0.75rem 1rem; border: 1px solid var(--border-color); border-radius: 8px; }
 .review-duty-choice legend { padding: 0 0.35rem; font-size: 0.85rem; font-weight: 600; color: var(--text-slate); }

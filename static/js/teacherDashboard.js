@@ -258,7 +258,9 @@ function setupClassProgramUpload(userId) {
             const grid = await window.readClassProgramFile(selectedFile, (percent) => {
                 uploadBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Reading photo... ${percent}%`;
             });
-            const draft = window.extractClassProgram(grid);
+            // Their name in the file decides which subjects start ticked.
+            const { data: owner } = await window.supabaseClient.from('profiles').select('first_name, last_name').eq('id', userId).maybeSingle();
+            const draft = window.extractClassProgram(grid, owner ? { first: owner.first_name, last: owner.last_name } : null);
             const termStatus = window.classProgramStatus?.term ? window.classProgramStatus : null;
             const defaultSchoolYear = termStatus?.school_year || getActiveSchoolYear();
 
