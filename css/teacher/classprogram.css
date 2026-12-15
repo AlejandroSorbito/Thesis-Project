@@ -207,6 +207,16 @@
     color: #b45309;
 }
 
+.timetable .not-taught-cell {
+    background: #f8fafc;
+    color: #94a3b8;
+    font-style: italic;
+}
+
+.timetable-legend { margin: 0.5rem 0 0; font-size: 0.8rem; color: #64748b; display: flex; align-items: center; gap: 0.4rem; }
+.timetable-legend[hidden] { display: none; }
+.not-taught-swatch { width: 14px; height: 14px; border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 3px; }
+
 .program-signatories {
     display: flex;
     justify-content: space-between;

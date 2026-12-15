@@ -339,6 +339,20 @@
                                     </div>
                                 </div>
                             </section>
+
+                            <section class="card profile-card taught-subjects-card" id="taughtSubjectsCard" hidden>
+                                <div class="section-heading">
+                                    <h3>Subjects I Teach</h3>
+                                    <span class="section-tag" id="taughtSubjectsPeriod">This trimester</span>
+                                </div>
+                                <p class="taught-intro">Your class program lists every subject your class takes. Tick only the subjects you teach yourself. Subjects another teacher takes are left out of your workload.</p>
+                                <ul class="taught-list" id="taughtSubjectsList"></ul>
+                                <p class="taught-total" id="taughtSubjectsTotal"></p>
+                                <div class="taught-actions">
+                                    <p class="taught-status" id="taughtSubjectsStatus" role="status"></p>
+                                    <button class="btn-primary btn-small" id="saveTaughtSubjectsBtn" type="button" disabled>Save subjects</button>
+                                </div>
+                            </section>
                         </main>
                     </div>
                 </div>
@@ -366,6 +380,9 @@
     <script src="../../js/sidebarToggle.js"></script>
     <script src="../../static/js/yearStarted.js"></script>
     <script src="../../static/js/teacherProfile.js"></script>
+    <script src="../../static/js/workloadManager.js"></script>
+    <script src="../../static/js/classProgramHistory.js"></script>
+    <script src="../../static/js/taughtSubjects.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             // Year started stepper: an empty box starts at this year.

@@ -215,6 +215,27 @@
     transition: box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
+.taught-subjects-card { margin-top: 1.75rem; }
+.taught-subjects-card[hidden] { display: none; }
+.taught-intro { margin: 0 0 1rem; font-size: 0.88rem; color: #475569; line-height: 1.5; }
+.taught-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 0.5rem; }
+.taught-list li { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.55rem 0.75rem; border: 1px solid #e2e8f0; border-radius: 10px; background: #f8fafc; font-size: 0.88rem; }
+.taught-list li.is-not-taught { background: #ffffff; color: #94a3b8; }
+.taught-list li.is-not-taught label span { text-decoration: line-through; }
+.taught-list label { display: inline-flex; align-items: center; gap: 0.55rem; cursor: pointer; font-weight: 600; }
+.taught-list input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--deped-blue, #0038A8); }
+.taught-list input:disabled + span { cursor: not-allowed; }
+.taught-hours { font-size: 0.8rem; color: #64748b; white-space: nowrap; }
+.taught-list li.is-not-taught .taught-hours { color: #cbd5e1; }
+.taught-empty { grid-column: 1 / -1; color: #64748b; background: transparent !important; border-style: dashed !important; }
+.taught-total { margin: 0.9rem 0 0; font-weight: 700; color: #0f172a; font-size: 0.9rem; }
+.taught-actions { display: flex; justify-content: flex-end; align-items: center; gap: 1rem; margin-top: 0.75rem; }
+.taught-actions .btn-primary[hidden] { display: none; }
+.taught-status { margin: 0; font-size: 0.82rem; color: #64748b; }
+.taught-status.is-problem { color: #b91c1c; }
+.taught-status.is-saved { color: #047857; }
+.taught-status.is-locked { color: #92400e; background: #fffbeb; border: 1px solid #fcd34d; border-radius: 8px; padding: 0.5rem 0.75rem; }
+
 .profile-card:hover {
     box-shadow: 0 14px 30px -4px rgba(15, 23, 42, 0.06);
     border-color: #cbd5e1;

@@ -10,6 +10,44 @@ window.scheduleRowMinutes = function (row) {
     return parseInt(row.min, 10) || parseTimeToMinutes(row.time)?.durationMins || 0;
 };
 
+const SUBJECT_DAY_KEYS = ['mon', 'tue', 'wed', 'thu', 'fri'];
+const subjectKey = (value) => String(value ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
+
+// A timetable entry that is teaching time (not empty, not a break).
+window.isTeachingSubject = function (name) {
+    const lower = subjectKey(name);
+    return Boolean(lower) && !window.NON_TEACHING_KEYWORDS.some((keyword) => lower.includes(keyword));
+};
+
+// The class program lists every subject the class takes. Its taughtSubjects
+// holds the ones this teacher teaches; when it isn't set they teach them all.
+// Returns a test for one timetable entry.
+window.taughtSubjectFilter = function (classProgram) {
+    const list = classProgram?.taughtSubjects;
+    if (!Array.isArray(list)) return () => true;
+    const taught = new Set(list.map(subjectKey));
+    return (subject) => taught.has(subjectKey(subject));
+};
+
+// Minutes per week for each subject in the timetable, in the shape of the
+// teaching_loads table. Pass taughtSubjects to keep only those subjects.
+window.deriveTeachingLoads = function (scheduleMatrix, gradeLevel, taughtSubjects = null) {
+    const teaches = window.taughtSubjectFilter({ taughtSubjects });
+    const totals = new Map();
+    (scheduleMatrix || []).forEach((row) => {
+        const minutes = window.scheduleRowMinutes(row);
+        SUBJECT_DAY_KEYS.forEach((day) => {
+            const subject = String(row[day] ?? '').replace(/\s+/g, ' ').trim();
+            if (!window.isTeachingSubject(subject) || !teaches(subject)) return;
+            const key = subjectKey(subject);
+            const entry = totals.get(key) || { subject_category: subject, grade_level: gradeLevel, minutes_per_week: 0 };
+            entry.minutes_per_week += minutes;
+            totals.set(key, entry);
+        });
+    });
+    return [...totals.values()].filter((load) => load.minutes_per_week > 0);
+};
+
 window.dutyTitle = function (duty) {
     return duty.duty_name || duty.duty_title || duty.name || duty.title || '';
 };
@@ -48,19 +86,8 @@ window.calculateWLUDetails = function(teacherProfile) {
     // Fallback to uploaded Class Program when teaching_loads table is empty
     const cp = teacherProfile.class_program;
     if (teachingHours === 0 && cp) {
-        let cpMins = 0;
-        if (Array.isArray(cp.scheduleMatrix) && cp.scheduleMatrix.length > 0) {
-            const dayKeys = ['mon', 'tue', 'wed', 'thu', 'fri'];
-            cp.scheduleMatrix.forEach(row => {
-                const rowMin = window.scheduleRowMinutes(row);
-                dayKeys.forEach(k => {
-                    const val = (row[k] || '').trim().toLowerCase();
-                    if (val && !window.NON_TEACHING_KEYWORDS.some(kw => val.includes(kw))) {
-                        cpMins += rowMin;
-                    }
-                });
-            });
-        }
+        const cpMins = window.deriveTeachingLoads(cp.scheduleMatrix, '', cp.taughtSubjects)
+            .reduce((sum, load) => sum + load.minutes_per_week, 0);
         if (cpMins > 0) {
             teachingHours = cpMins / 60;
         } else if (parseFloat(cp.coreHours || 0) > 0) {
@@ -378,6 +405,10 @@ function calculateWSI(data) {
     let afterHoursMins = 0;
 
     const breakKeywords = ['break', 'recess', 'lunch'];
+    // Periods of subjects another teacher takes are not this teacher's teaching
+    // time; with a subject list, a period counts for the days they teach it.
+    const teaches = window.taughtSubjectFilter(data);
+    const hasSubjectList = Array.isArray(data.taughtSubjects);
 
     data.scheduleMatrix.forEach(row => {
         const timeObj = parseTimeToMinutes(row.time);
@@ -395,6 +426,9 @@ function calculateWSI(data) {
             breakMins += durationMins;
         } else if (isAfterHours) {
             afterHoursMins += durationMins;
+        } else if (hasSubjectList) {
+            const taughtDays = SUBJECT_DAY_KEYS.filter((day) => window.isTeachingSubject(row[day]) && teaches(row[day])).length;
+            teachingMins += durationMins * taughtDays / SUBJECT_DAY_KEYS.length;
         } else {
             teachingMins += durationMins;
         }

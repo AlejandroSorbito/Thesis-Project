@@ -279,7 +279,8 @@ function setupClassProgramUpload(userId) {
                 quality: grid.quality,
                 currentDuties,
                 defaultSchoolYear,
-                term: termStatus
+                term: termStatus,
+                taughtSubjects: window.currentExtractedProgram?.taughtSubjects ?? null
             });
             if (!reviewed) {
                 resetButtonState();
@@ -639,7 +640,7 @@ async function applyExtractedProgramToDashboard(data) {
     // Weekly Task Breakdown: the saved workload rows, or the timetable itself
     // when there are none yet.
     const totals = window.dashboardWorkloadTotals || { teachingHours: 0, ancillaryHours: 0 };
-    const timetableMinutes = window.deriveTeachingLoads(data.scheduleMatrix, '')
+    const timetableMinutes = window.deriveTeachingLoads(data.scheduleMatrix, '', data.taughtSubjects)
         .reduce((sum, load) => sum + load.minutes_per_week, 0);
     showTaskBreakdown(totals.teachingHours || timetableMinutes / 60, totals.ancillaryHours);
 
@@ -654,6 +655,10 @@ async function applyExtractedProgramToDashboard(data) {
     if (timetableBody) {
         if (data.scheduleMatrix && data.scheduleMatrix.length > 0) {
             timetableBody.innerHTML = '';
+            const teaches = window.taughtSubjectFilter(data);
+            const dayCell = (value) => (window.isTeachingSubject(value) && !teaches(value)
+                ? `<td class="not-taught-cell" title="Taught by another teacher">${value}</td>`
+                : `<td>${value || ''}</td>`);
             data.scheduleMatrix.forEach(row => {
                 const tr = document.createElement('tr');
                 const isRecess = (row.mon || '').toLowerCase().includes('recess');
@@ -662,11 +667,7 @@ async function applyExtractedProgramToDashboard(data) {
                 }
                 tr.innerHTML = `
                     <td class="time-col"><strong>${row.time || ''}</strong></td>
-                    <td>${row.mon || ''}</td>
-                    <td>${row.tue || ''}</td>
-                    <td>${row.wed || ''}</td>
-                    <td>${row.thu || ''}</td>
-                    <td>${row.fri || ''}</td>
+                    ${['mon', 'tue', 'wed', 'thu', 'fri'].map((day) => dayCell(row[day])).join('')}
                 `;
                 timetableBody.appendChild(tr);
             });
@@ -706,7 +707,7 @@ async function applyExtractedProgramToDashboard(data) {
     if (bBar) bBar.style.width = `${boysPct}%`;
     if (gBar) gBar.style.width = `${girlsPct}%`;
 
-    const subjectCount = window.deriveTeachingLoads(data.scheduleMatrix, '').length;
+    const subjectCount = window.deriveTeachingLoads(data.scheduleMatrix, '', data.taughtSubjects).length;
 
     const coreTitleEl = document.getElementById('dashCoreSubjectsTitle');
     const subjQuickStatEl = document.getElementById('dashSubjectsCount');
@@ -759,6 +760,7 @@ function renderWorkloadFromClassProgram(data) {
 
     const subjectsMap = {};
     let grandTotalMinutes = 0;
+    const teaches = window.taughtSubjectFilter(data);
 
     data.scheduleMatrix.forEach(row => {
         const rowMin = window.scheduleRowMinutes(row);
@@ -766,7 +768,7 @@ function renderWorkloadFromClassProgram(data) {
 
         dayColumns.forEach(day => {
             const rawSubj = (row[day.key] || '').trim();
-            if (isNonTeaching(rawSubj)) return;
+            if (isNonTeaching(rawSubj) || !teaches(rawSubj)) return;
 
             const normKey = rawSubj.toLowerCase();
             if (!subjectsMap[normKey]) {
@@ -809,7 +811,7 @@ function renderWorkloadFromClassProgram(data) {
                 <td>${item.time || '-'}</td>
                 <td><span class="badge" style="background:#e0f2fe; color:#0369a1; padding:2px 8px; border-radius:4px; font-size:0.8rem;">Teaching</span></td>
                 <td>${hoursStr}</td>
-                <td><span class="status-badge status-confirmed"><i class="fas fa-check"></i> Active</span></td>
+                <td><span class="status-badge status-confirmed"><i class="fas fa-check"></i> Assigned</span></td>
             </tr>
         `;
     }).join('');

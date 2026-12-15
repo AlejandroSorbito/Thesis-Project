@@ -46,10 +46,6 @@ function cellText(value) {
 
 const normaliseSchoolYear = (text) => window.normaliseSchoolYear(text);
 
-function isTeachingSubject(name) {
-    const lower = cellText(name).toLowerCase();
-    return Boolean(lower) && !window.NON_TEACHING_KEYWORDS.some((keyword) => lower.includes(keyword));
-}
 
 function looksLikeTime(text) {
     return /\d/.test(text) && /[:.\-–]/.test(text);
@@ -443,24 +439,6 @@ window.extractClassProgram = function ({ rows, lowConfidence, isWorkloadTemplate
     return draft;
 };
 
-// Minutes per week for each subject in the timetable, in the shape of the
-// teaching_loads table.
-window.deriveTeachingLoads = function (scheduleMatrix, gradeLevel) {
-    const totals = new Map();
-    (scheduleMatrix || []).forEach((row) => {
-        const minutes = window.scheduleRowMinutes(row);
-        DAY_KEYS.forEach((day) => {
-            const subject = cellText(row[day]);
-            if (!isTeachingSubject(subject)) return;
-            const key = subject.toLowerCase();
-            const entry = totals.get(key) || { subject_category: subject, grade_level: gradeLevel, minutes_per_week: 0 };
-            entry.minutes_per_week += minutes;
-            totals.set(key, entry);
-        });
-    });
-    return [...totals.values()].filter((load) => load.minutes_per_week > 0);
-};
-
 // --------------------------------------------------------------- review screen
 
 function escapeHtml(value) {
@@ -484,7 +462,7 @@ function gradeLevelFromSection(section) {
  */
 // term: the trimester from my_class_program_status() (supabase/school_terms.sql),
 // or null when no trimester dates are set. Its school year can't be changed.
-window.openClassProgramReview = function (draft, { fileName, quality, currentDuties, defaultSchoolYear, term = null }) {
+window.openClassProgramReview = function (draft, { fileName, quality, currentDuties, defaultSchoolYear, term = null, taughtSubjects = null }) {
     const modal = document.getElementById('classProgramReviewModal');
     const byId = (id) => document.getElementById(id);
     const scheduleBody = byId('reviewScheduleRows');
@@ -609,19 +587,59 @@ window.openClassProgramReview = function (draft, { fileName, quality, currentDut
         return null;
     }
 
-    function currentLoads() {
+    // Which timetable subjects the teacher teaches themselves. Starts from
+    // their last answer; with none, every subject is ticked.
+    const subjectKey = (name) => cellText(name).toLowerCase();
+    const previouslyTaught = Array.isArray(taughtSubjects) ? window.taughtSubjectFilter({ taughtSubjects }) : null;
+    const taughtChoice = new Map();
+    const teachesSubject = (name) => {
+        const key = subjectKey(name);
+        if (!taughtChoice.has(key)) taughtChoice.set(key, previouslyTaught ? previouslyTaught(name) : true);
+        return taughtChoice.get(key);
+    };
+
+    // Every subject in the timetable, and the teacher's ticked ones.
+    function timetableLoads() {
         const schedule = readSchedule();
         const gradeLevel = gradeLevelFromSection(byId('reviewSection').value.trim());
-        if (schedule.length || !draft.templateLoads) return window.deriveTeachingLoads(schedule, gradeLevel);
-        return draft.templateLoads;
+        if (schedule.length || !draft.templateLoads) return { all: window.deriveTeachingLoads(schedule, gradeLevel), fromTimetable: true };
+        return { all: draft.templateLoads, fromTimetable: false };
+    }
+
+    function currentLoads() {
+        const { all, fromTimetable } = timetableLoads();
+        return fromTimetable ? all.filter((load) => teachesSubject(load.subject_category)) : all;
+    }
+
+    // null when every subject is ticked, so new subjects in a later upload count too.
+    function taughtSubjectList() {
+        const { all, fromTimetable } = timetableLoads();
+        if (!fromTimetable) return null;
+        const ticked = all.filter((load) => teachesSubject(load.subject_category)).map((load) => load.subject_category);
+        return ticked.length === all.length ? null : ticked;
+    }
+
+    function renderLoads() {
+        const { all, fromTimetable } = timetableLoads();
+        const list = byId('reviewLoads');
+        const focusedKey = list.contains(document.activeElement) ? document.activeElement.dataset.subject : null;
+        list.innerHTML = all.length
+            ? all.map((load) => {
+                const hours = `${(load.minutes_per_week / 60).toFixed(1)} hrs/week`;
+                if (!fromTimetable) return `<li><span>${escapeHtml(load.subject_category)}</span><strong>${hours}</strong></li>`;
+                const taught = teachesSubject(load.subject_category);
+                return `<li class="${taught ? '' : 'is-not-taught'}"><label><input type="checkbox" data-subject="${escapeHtml(subjectKey(load.subject_category))}"${taught ? ' checked' : ''}> ${escapeHtml(load.subject_category)}</label>`
+                    + `<strong>${taught ? hours : 'Not counted'}</strong></li>`;
+            }).join('')
+            : '<li class="review-empty">No teaching subjects yet.</li>';
+        if (focusedKey) list.querySelector(`[data-subject="${CSS.escape(focusedKey)}"]`)?.focus();
+        return { all, fromTimetable };
     }
 
     function refresh() {
+        const { all, fromTimetable } = renderLoads();
         const loads = currentLoads();
         const totalMinutes = loads.reduce((sum, load) => sum + load.minutes_per_week, 0);
-        byId('reviewLoads').innerHTML = loads.length
-            ? loads.map((load) => `<li><span>${escapeHtml(load.subject_category)}</span><strong>${(load.minutes_per_week / 60).toFixed(1)} hrs/week</strong></li>`).join('')
-            : '<li class="review-empty">No teaching subjects yet.</li>';
         byId('reviewLoadsTotal').textContent = loads.length ? `${(totalMinutes / 60).toFixed(1)} hrs/week` : '';
 
         const schoolYear = normaliseSchoolYear(byId('reviewSchoolYear').value);
@@ -654,6 +672,8 @@ window.openClassProgramReview = function (draft, { fileName, quality, currentDut
             blocker = { message: 'Enter the school year (e.g. 2026-2027).', target: byId('reviewSchoolYear') };
         } else if (problem) {
             blocker = { message: problem, target: dutyChoice() === 'yes' ? dutyEditor : modal.querySelector('.review-duty-choice') };
+        } else if (fromTimetable && all.length && !loads.length) {
+            blocker = { message: 'Tick the subjects you teach yourself.', target: byId('reviewLoads') };
         } else if (!loads.length && !duties.length) {
             blocker = { message: 'Add your timetable before uploading.', target: scheduleBody };
         } else {
@@ -687,6 +707,9 @@ window.openClassProgramReview = function (draft, { fileName, quality, currentDut
     }
 
     function onInput(e) {
+        if (e.target.dataset.subject !== undefined) {
+            taughtChoice.set(e.target.dataset.subject, e.target.checked);
+        }
         if (e.target.classList.contains('is-doubtful')) {
             e.target.classList.remove('is-doubtful');
             e.target.removeAttribute('title');
@@ -748,7 +771,8 @@ window.openClassProgramReview = function (draft, { fileName, quality, currentDut
                     totalLogged: round(teachingMinutes / 60 + ancillaryHours),
                     // The teacher's explicit answer, so "none" isn't mistaken for "skipped".
                     ancillaryAnswer: { hasDuties: dutyChoice() === 'yes', answeredAt: new Date().toISOString() },
-                    scheduleMatrix: schedule
+                    scheduleMatrix: schedule,
+                    taughtSubjects: taughtSubjectList()
                 },
                 keepCurrentProgram: draft.isWorkloadTemplate && !schedule.length
             });

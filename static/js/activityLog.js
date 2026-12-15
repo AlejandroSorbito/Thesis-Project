@@ -4,6 +4,7 @@
 // category matches the history page filter; important entries show under "Relevant".
 window.ACTIVITY_TYPES = {
     'class_program.upload': { title: 'Class program uploaded', category: 'submission', icon: 'fa-file-arrow-up', important: true },
+    'class_program.subjects': { title: 'Subjects taught updated', category: 'update', icon: 'fa-list-check', important: true },
     'class_program.restore': { title: 'Earlier class program restored', category: 'update', icon: 'fa-rotate-left', important: true },
     'assessment.submit': { title: 'Well-being assessment submitted', category: 'submission', icon: 'fa-clipboard-check', important: true },
     'profile.update': { title: 'Profile details updated', category: 'update', icon: 'fa-pen-to-square' },

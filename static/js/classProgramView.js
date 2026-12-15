@@ -66,17 +66,26 @@ function isNonTeaching(text) {
     return window.NON_TEACHING_KEYWORDS.some((keyword) => lower.includes(keyword));
 }
 
-function renderTimetable(rows) {
+function renderTimetable(program) {
+    const rows = program.scheduleMatrix;
+    const teaches = window.taughtSubjectFilter(program);
+    const notTaught = (cell) => window.isTeachingSubject(cell) && !teaches(cell);
+    const cellAttrs = (cell) => (isNonTeaching(cell) ? ' class="break-cell"'
+        : notTaught(cell) ? ' class="not-taught-cell" title="Taught by another teacher"' : '');
+    let anyNotTaught = false;
     document.getElementById('matrix-body').innerHTML = rows.map((row) => {
         const cells = DAY_KEYS.map((day) => String(row[day] || '').trim());
+        if (cells.some(notTaught)) anyNotTaught = true;
         const time = `<td class="time-col">${escapeHtml(row.time)}</td>`;
         // The same entry every day (e.g. Recess) is shown once across the week.
         if (cells[0] && cells.every((cell) => cell === cells[0])) {
             const rowClass = isNonTeaching(cells[0]) ? ' class="break-row"' : '';
-            return `<tr${rowClass}>${time}<td colspan="5">${escapeHtml(cells[0])}</td></tr>`;
+            return `<tr${rowClass}>${time}<td colspan="5"${rowClass ? '' : cellAttrs(cells[0])}>${escapeHtml(cells[0])}</td></tr>`;
         }
-        return `<tr>${time}${cells.map((cell) => `<td${isNonTeaching(cell) ? ' class="break-cell"' : ''}>${escapeHtml(cell)}</td>`).join('')}</tr>`;
+        return `<tr>${time}${cells.map((cell) => `<td${cellAttrs(cell)}>${escapeHtml(cell)}</td>`).join('')}</tr>`;
     }).join('');
+    const legend = document.getElementById('timetableLegend');
+    if (legend) legend.hidden = !anyNotTaught;
 }
 
 async function loadClassProgramPage() {
@@ -138,7 +147,7 @@ async function loadClassProgramPage() {
     setText('statAncillaryNote', duties.map(window.dutyTitle).filter(Boolean).join(', ') || noDutiesNote);
 
     setText('programSchoolYear', schoolYear);
-    renderTimetable(program.scheduleMatrix);
+    renderTimetable(program);
 
     setText('signatureTeacher', name);
     setText('signaturePrincipal', await principalNameFor(teacher, program));
