@@ -4,6 +4,7 @@
     let selectedDate = new Date();
     let userRole = 'teacher';
     let userId = null;
+    let mySchool = '';
     let schoolTeachers = []; // the principal's own teachers, for the audience list
 
     if (document.readyState === 'loading') {
@@ -36,12 +37,13 @@
                     userId = session.user.id;
                     const { data: profile } = await window.supabaseClient
                         .from('profiles')
-                        .select('role, school')
+                        .select('role, school, assigned_institution')
                         .eq('id', userId)
                         .maybeSingle();
 
                     if (profile && profile.role) {
                         userRole = profile.role.toLowerCase();
+                        mySchool = profile.school || profile.assigned_institution || '';
                         sessionStorage.setItem('kandili_user_role', profile.role);
                         if (userRole === 'principal') schoolTeachers = await loadSchoolTeachers(profile.school);
                         updateUserRoleBadge(userRole);
@@ -86,7 +88,7 @@
 
         if (userRole === 'principal' || userRole === 'admin') {
             eventTypeSelect.innerHTML = `
-                <option value="schoolwide">Schoolwide Event (Visible to entire school)</option>
+                <option value="schoolwide">${userRole === 'admin' ? 'All Schools Event (Visible to every school)' : 'Schoolwide Event (Visible to your school only)'}</option>
                 <option value="personal">Personal Note (Visible only to you)</option>
             `;
         } else {
@@ -216,9 +218,14 @@
         try {
             if (row.description?.trim().startsWith('{')) details = JSON.parse(row.description);
         } catch (err) { /* plain text description */ }
-        const canManage = userRole === 'principal' || userRole === 'admin'
-            ? row.event_type === 'schoolwide' || row.created_by === userId
-            : row.event_type === 'personal' && row.created_by === userId;
+        // Mirrors the rules in supabase/events_by_school.sql. Without that file
+        // the events have no school column and any principal can change them.
+        const isOwn = row.created_by === userId;
+        const sameSchool = row.school === undefined
+            || (row.school || '').trim().toLowerCase() === mySchool.trim().toLowerCase() && Boolean(mySchool);
+        const canManage = userRole === 'admin' ? row.event_type === 'schoolwide' || isOwn
+            : userRole === 'principal' ? isOwn || (row.event_type === 'schoolwide' && sameSchool)
+            : row.event_type === 'personal' && isOwn;
         return {
             id: row.id,
             date: row.start_time ? row.start_time.split('T')[0] : formatDateKey(new Date()),
@@ -230,6 +237,7 @@
             target: details.target || 'All Faculty',
             daysSpan: parseInt(details.daysSpan, 10) || 1,
             createdBy: row.created_by,
+            school: row.school, // null: every school
             canManage
         };
     }
@@ -247,6 +255,12 @@
 
     function escapeHtml(value) {
         return String(value ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    }
+
+    function scopeLabel(event) {
+        if (event.type !== 'schoolwide') return 'Personal Note';
+        if (event.school === null) return 'All Schools Event';
+        return userRole === 'admin' && event.school ? `Schoolwide Event: ${event.school}` : 'Schoolwide Event';
     }
 
     function isEventOnDate(event, dateObj) {
@@ -372,7 +386,7 @@
                             <span><i class="far fa-clock" style="width: 14px; color: #0038A8;"></i> ${escapeHtml(event.time)}</span>
                             <span><i class="fas fa-users" style="width: 14px; color: #059669;"></i> Target: <strong>${escapeHtml(event.target)}</strong></span>
                             <span style="font-size: 0.75rem; text-transform: capitalize; font-weight: 600; color: ${event.type === 'schoolwide' ? '#0038A8' : '#059669'}; margin-top: 2px;">
-                                &bull; ${event.type === 'schoolwide' ? 'Schoolwide Event' : 'Personal Note'} ${event.daysSpan > 1 ? `(${event.daysSpan}-Day Span)` : ''}
+                                &bull; ${escapeHtml(scopeLabel(event))} ${event.daysSpan > 1 ? `(${event.daysSpan}-Day Span)` : ''}
                             </span>
                         </div>
                     </div>
@@ -409,6 +423,9 @@
         byId('eventDaysSpan').value = event?.daysSpan || 1;
         if (event) {
             byId('eventType').value = event.type;
+            if (userRole === 'admin' && event.type === 'schoolwide' && event.school) {
+                byId('eventType').selectedOptions[0].textContent = `Schoolwide Event (Visible to ${event.school})`;
+            }
             const audience = byId('targetAudience');
             if (![...audience.options].some((option) => option.value === event.target)) {
                 audience.add(new Option(event.target, event.target));
