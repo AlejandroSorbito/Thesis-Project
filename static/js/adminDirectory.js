@@ -223,7 +223,7 @@ async function saveEditor() {
 
     const yearStarted = window.readYearStarted(byId('editYearStarted'));
     if (yearStarted.error) {
-        alert(yearStarted.error);
+        await window.showMessage(yearStarted.error);
         byId('editYearStarted').focus();
         return;
     }
@@ -231,15 +231,15 @@ async function saveEditor() {
     updates.years_in_service = yearStarted.year === null ? null : window.yearsInServiceFrom(yearStarted.year);
 
     if (!updates.first_name || !updates.last_name) {
-        alert('First and last name are required.');
+        await window.showMessage('First and last name are required.');
         return;
     }
     if (!updates.school) {
-        alert('Select the school this person belongs to.');
+        await window.showMessage('Select the school this person belongs to.');
         return;
     }
     const currentSchool = person.school || '';
-    if (updates.school !== currentSchool && !confirm(
+    if (updates.school !== currentSchool && !await window.askConfirm(
         `Move ${displayName(person)} from ${currentSchool || 'no school'} to ${updates.school}? ` +
         'They will then appear to that school\'s principal instead.'
     )) {
@@ -256,7 +256,7 @@ async function saveEditor() {
             .select(DIRECTORY_COLUMNS);
         if (error) throw error;
         if (!data?.length) {
-            alert('The profile was not saved: you may not have permission to edit it, or it no longer exists.');
+            await window.showMessage('The profile was not saved: you may not have permission to edit it, or it no longer exists.');
             return;
         }
 
@@ -266,10 +266,10 @@ async function saveEditor() {
         fillFilterOptions();
         renderDirectory();
         closeEditor();
-        alert(`${displayName(data[0])}'s profile was updated.`);
+        await window.showMessage(`${displayName(data[0])}'s profile was updated.`);
     } catch (err) {
         console.error('Could not save the profile:', err);
-        alert(`The profile was not saved: ${err.message || 'network error'}`);
+        await window.showMessage(`The profile was not saved: ${err.message || 'network error'}`);
     } finally {
         saveBtn.disabled = false;
     }

@@ -9,12 +9,12 @@ document.addEventListener('DOMContentLoaded', () => {
             const confirmPassword = document.getElementById('confirmPassword')?.value;
 
             if (confirmPassword && newPassword !== confirmPassword) {
-                alert("Passwords do not match!");
+                await window.showMessage("Passwords do not match!");
                 return;
             }
 
             if (!newPassword || newPassword.length < 6) {
-                alert("Password must be at least 6 characters long.");
+                await window.showMessage("Password must be at least 6 characters long.");
                 return;
             }
 
@@ -25,9 +25,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (error) {
                 console.error("Password update error:", error.message);
-                alert("Failed to update password: " + error.message);
+                await window.showMessage("Failed to update password: " + error.message);
             } else {
-                alert("Password set successfully! Redirecting to login...");
+                await window.showMessage("Password set successfully! Redirecting to login...");
                 window.location.href = "login.html";
             }
         });

@@ -146,7 +146,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
         const yearStarted = window.readYearStarted(document.getElementById('editYearStarted'));
         if (yearStarted.error) {
-            alert(yearStarted.error);
+            await window.showMessage(yearStarted.error);
             document.getElementById('editYearStarted').focus();
             return;
         }
@@ -179,7 +179,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (await loadProfile()) closeEditModal();
         } catch (err) {
             console.error('Principal profile update failed:', err);
-            alert(`Could not update profile: ${err.message || err}`);
+            await window.showMessage(`Could not update profile: ${err.message || err}`);
         } finally {
             if (submitBtn) {
                 submitBtn.disabled = false;
@@ -201,12 +201,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (!file) return;
 
         if (file.size > 2 * 1024 * 1024) {
-            alert('File size exceeds 2MB limit. Please choose a smaller image.');
+            await window.showMessage('File size exceeds 2MB limit. Please choose a smaller image.');
             photoInput.value = '';
             return;
         }
         if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-            alert('Invalid file format. Please upload a JPG, PNG, or WebP image.');
+            await window.showMessage('Invalid file format. Please upload a JPG, PNG, or WebP image.');
             photoInput.value = '';
             return;
         }
@@ -238,10 +238,10 @@ document.addEventListener('DOMContentLoaded', async () => {
             const avatarImg = document.getElementById('profileImageDisplay');
             if (avatarImg) avatarImg.src = `${publicUrl}?t=${Date.now()}`;
             window.logActivity?.('profile.photo', 'Profile page');
-            alert('Profile picture updated successfully!');
+            await window.showMessage('Profile picture updated successfully!');
         } catch (err) {
             console.error('Profile photo upload failed:', err);
-            alert(`Upload failed: ${err.message || err}`);
+            await window.showMessage(`Upload failed: ${err.message || err}`);
         } finally {
             photoInput.value = '';
             if (photoBtn) {

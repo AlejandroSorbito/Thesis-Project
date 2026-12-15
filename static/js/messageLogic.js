@@ -269,7 +269,7 @@ function setupComposeForm() {
         const recipientId = recipientSelect?.value;
 
         if (!recipientId || !messageText) {
-            alert("Please select a recipient and enter a message.");
+            await window.showMessage("Please select a recipient and enter a message.");
             return;
         }
 
@@ -294,9 +294,9 @@ function setupComposeForm() {
         submitBtn.disabled = false;
 
         if (error) {
-            alert("Failed to send message: " + error.message);
+            await window.showMessage("Failed to send message: " + error.message);
         } else {
-            alert("Message sent successfully!");
+            await window.showMessage("Message sent successfully!");
             document.getElementById('message').value = '';
             if (document.getElementById('subject')) document.getElementById('subject').value = '';
             

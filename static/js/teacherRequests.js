@@ -75,7 +75,7 @@
         const people = await loadSchoolPeople();
         const principal = people.principals[0];
         if (!principal) {
-            alert(people.error
+            await window.showMessage(people.error
                 ? `Could not find your principal: ${people.error}`
                 : 'No principal is registered for your school yet, so the request could not be sent. Please ask the administrator to check your school.');
             return null;
@@ -87,7 +87,7 @@
         const { error } = await db().from('teacher_requests').insert(row);
         if (error) {
             console.error('Could not file the request:', error.message);
-            alert(`The request could not be sent. ${problemText(error)}`);
+            await window.showMessage(`The request could not be sent. ${problemText(error)}`);
             return false;
         }
         return true;
@@ -134,7 +134,7 @@
         });
         if (!filed) return false;
 
-        alert(`Your leave request was sent to ${personName(principal)} for approval. You can follow it in My Requests.`);
+        await window.showMessage(`Your leave request was sent to ${personName(principal)} for approval. You can follow it in My Requests.`);
         await loadMyRequests();
         return true;
     };
@@ -261,12 +261,12 @@
 
     async function cancelRequest(request, button) {
         const what = { leave: 'leave request', reupload: 'request to reopen your class program' }[request.kind] || 'reallocation request';
-        if (!window.confirm(`Cancel this ${what}? Your principal will no longer see it as pending.`)) return;
+        if (!await window.askConfirm(`Cancel this ${what}? Your principal will no longer see it as pending.`, { confirmLabel: 'Cancel request', cancelLabel: 'Keep it', danger: true })) return;
         button.disabled = true;
         const { error } = await db().rpc('cancel_teacher_request', { p_request_id: request.id });
         if (error) {
             button.disabled = false;
-            alert(`The request could not be cancelled. ${problemText(error)}`);
+            await window.showMessage(`The request could not be cancelled. ${problemText(error)}`);
             return;
         }
         await loadMyRequests();
@@ -363,11 +363,11 @@
         const remarks = document.getElementById('justificationTextarea')?.value.trim();
         const assigneeInput = document.getElementById('proposedAssigneeInput');
 
-        if (!dutyChoice) { alert('Please choose the duty you want moved.'); return; }
-        if (!effectiveDate) { alert('Please choose an effective date.'); return; }
-        if (!remarks) { alert('Please explain why the duty should be moved.'); return; }
+        if (!dutyChoice) { await window.showMessage('Please choose the duty you want moved.'); return; }
+        if (!effectiveDate) { await window.showMessage('Please choose an effective date.'); return; }
+        if (!remarks) { await window.showMessage('Please explain why the duty should be moved.'); return; }
         if (assigneeInput?.value.trim() && !assigneeInput.dataset.id) {
-            alert('Please pick the proposed teacher from the list, or clear the field to let the principal decide.');
+            await window.showMessage('Please pick the proposed teacher from the list, or clear the field to let the principal decide.');
             return;
         }
 
@@ -392,7 +392,7 @@
             });
             if (!filed) return;
 
-            alert(`Your reallocation request was sent to ${personName(principal)} for approval. You can follow it in My Requests.`);
+            await window.showMessage(`Your reallocation request was sent to ${personName(principal)} for approval. You can follow it in My Requests.`);
             document.getElementById('justificationTextarea').value = '';
             if (assigneeInput) { assigneeInput.value = ''; delete assigneeInput.dataset.id; }
             document.getElementById('requestAdjustmentModal')?.classList.remove('active');

@@ -135,7 +135,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         const yearStarted = window.readYearStarted(document.getElementById('input-year-started'));
         if (yearStarted.error) {
-            alert(yearStarted.error);
+            await window.showMessage(yearStarted.error);
             document.getElementById('input-year-started').focus();
             return;
         }
@@ -165,7 +165,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
         if (metadataError) {
             console.error("Middle name update failed:", metadataError);
-            alert("Could not update middle name: " + metadataError.message);
+            await window.showMessage("Could not update middle name: " + metadataError.message);
             return;
         }
         session.user.user_metadata = { ...session.user.user_metadata, middle_name: middleName };
@@ -177,12 +177,12 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         if (error) {
             console.error("Update failed:", error);
-            alert("Could not update profile: " + error.message);
+            await window.showMessage("Could not update profile: " + error.message);
         } else {
             window.logActivity?.('profile.update', 'Profile page');
             editSection.style.display = 'none';
             await loadProfile();
-            alert("Profile successfully updated!");
+            await window.showMessage("Profile successfully updated!");
         }
     });
 
@@ -199,7 +199,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         // Validate size (<= 2MB)
         if (file.size > 2 * 1024 * 1024) {
-            alert("File size exceeds 2MB limit. Please choose a smaller image.");
+            await window.showMessage("File size exceeds 2MB limit. Please choose a smaller image.");
             this.value = '';
             return;
         }
@@ -207,7 +207,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         // Validate MIME type
         const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
         if (!allowedTypes.includes(file.type)) {
-            alert("Invalid file format. Please upload a JPG, PNG, or WebP image.");
+            await window.showMessage("Invalid file format. Please upload a JPG, PNG, or WebP image.");
             this.value = '';
             return;
         }
@@ -221,7 +221,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         try {
             const { data: { session }, error: sessionError } = await window.supabaseClient.auth.getSession();
             if (sessionError || !session?.user?.id) {
-                alert("Session expired. Please log in again.");
+                await window.showMessage("Session expired. Please log in again.");
                 return;
             }
 
@@ -234,7 +234,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             if (uploadError) {
                 console.error("Storage upload error:", uploadError);
-                alert("Upload failed: " + uploadError.message);
+                await window.showMessage("Upload failed: " + uploadError.message);
                 return;
             }
 
@@ -249,7 +249,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             if (dbError) {
                 console.error("Database update error:", dbError);
-                alert("Failed to save profile picture: " + dbError.message);
+                await window.showMessage("Failed to save profile picture: " + dbError.message);
                 return;
             }
 
@@ -257,10 +257,10 @@ document.addEventListener('DOMContentLoaded', async () => {
                 imageDisplay.src = publicUrl + '?t=' + Date.now();
             }
             window.logActivity?.('profile.photo', 'Profile page');
-            alert("Profile picture updated successfully!");
+            await window.showMessage("Profile picture updated successfully!");
         } catch (err) {
             console.error("Unexpected error during photo upload:", err);
-            alert("An unexpected error occurred during upload.");
+            await window.showMessage("An unexpected error occurred during upload.");
         } finally {
             photoInput.value = '';
             if (updatePhotoBtn) {

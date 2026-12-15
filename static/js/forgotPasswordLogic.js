@@ -9,12 +9,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const email = emailInput ? emailInput.value.trim() : '';
 
         if (!email) {
-            alert("Please enter your email address.");
+            await window.showMessage("Please enter your email address.");
             return;
         }
 
         if (!window.supabaseClient) {
-            alert("Authentication service is temporarily unavailable. Please reload the page.");
+            await window.showMessage("Authentication service is temporarily unavailable. Please reload the page.");
             return;
         }
 
@@ -33,15 +33,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (error) {
                 console.error("Password reset error:", error.message);
-                alert("Error: " + error.message);
+                await window.showMessage("Error: " + error.message);
                 return;
             }
 
-            alert("Password reset link sent! Please check your email.");
+            await window.showMessage("Password reset link sent! Please check your email.");
             window.location.href = 'login.html';
         } catch (err) {
             console.error("Unexpected error in password reset:", err);
-            alert("An unexpected error occurred: " + (err.message || err));
+            await window.showMessage("An unexpected error occurred: " + (err.message || err));
         } finally {
             if (submitBtn) {
                 submitBtn.disabled = false;

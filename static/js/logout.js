@@ -1,14 +1,14 @@
 async function handleLogout(event) {
     if (event) event.preventDefault();
     
-    const confirmLogout = confirm('Are you sure you want to log out?');
+    const confirmLogout = await window.askConfirm('Are you sure you want to log out?', { confirmLabel: 'Log out' });
     if (!confirmLogout) return false;
 
     try {
         const { error } = await window.supabaseClient.auth.signOut();
         if (error) {
             console.error("Logout error:", error.message);
-            alert("Error signing out: " + error.message);
+            await window.showMessage("Error signing out: " + error.message);
         }
     } catch (err) {
         console.error("Unexpected logout failure:", err);

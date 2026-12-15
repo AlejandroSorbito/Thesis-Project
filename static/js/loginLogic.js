@@ -19,7 +19,7 @@ loginForm.addEventListener('submit', async (e) => {
 
     if (error) {
         console.error("Login failed:", error.message);
-        alert("Error: " + error.message);
+        await window.showMessage("Error: " + error.message);
         return;
     }
 
@@ -28,7 +28,7 @@ loginForm.addEventListener('submit', async (e) => {
 
     if (profileError || !profile) {
         console.error("Could not load profile:", profileError ? profileError.message : "no profile row found");
-        alert("Login succeeded, but we couldn't find your profile. Please contact an administrator.");
+        await window.showMessage("Login succeeded, but we couldn't find your profile. Please contact an administrator.");
         return;
     }
 
@@ -46,7 +46,7 @@ loginForm.addEventListener('submit', async (e) => {
         targetDashboard = '../teacher/teacherdashboard.html';
     } else {
         console.error("Unknown or unauthorized user role:", profile.role);
-        alert("Unauthorized role. Please contact an administrator.");
+        await window.showMessage("Unauthorized role. Please contact an administrator.");
         await window.supabaseClient.auth.signOut();
         return;
     }
@@ -55,7 +55,7 @@ loginForm.addEventListener('submit', async (e) => {
     const normalizedSelection = (selectedDashboard || '').trim().toLowerCase();
     if (normalizedSelection && normalizedSelection !== normalizedRole) {
         console.warn(`Role Mismatch: Selected "${normalizedSelection}" but database dictates "${normalizedRole}".`);
-        alert("Login Error: The selected role does not match your authorized account profile details.");
+        await window.showMessage("Login Error: The selected role does not match your authorized account profile details.");
         await window.supabaseClient.auth.signOut();
         return;
     }

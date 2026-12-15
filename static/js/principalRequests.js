@@ -207,12 +207,12 @@
         const decide = async (approveIt) => {
             const text = note.value.trim();
             if (!approveIt && !text) {
-                alert('Please write a short note telling the teacher why the request is declined.');
+                await window.showMessage('Please write a short note telling the teacher why the request is declined.');
                 note.focus();
                 return;
             }
             const moveTo = approveIt && moveSelect && !moveSelect.disabled ? moveSelect.value : NO_MOVE;
-            if (approveIt && moveTo && !window.confirm(`Approve and move "${request.duty_title}" from ${nameOf(request.teacher_id)} to ${nameOf(moveTo)}? Both teachers will be notified.`)) return;
+            if (approveIt && moveTo && !await window.askConfirm(`Approve and move "${request.duty_title}" from ${nameOf(request.teacher_id)} to ${nameOf(moveTo)}? Both teachers will be notified.`)) return;
             approve.disabled = true;
             decline.disabled = true;
             const { error } = await db().rpc('decide_teacher_request', {
@@ -224,7 +224,7 @@
             if (error) {
                 approve.disabled = false;
                 decline.disabled = false;
-                alert(`The decision could not be saved. ${problemText(error)}`);
+                await window.showMessage(`The decision could not be saved. ${problemText(error)}`);
                 return;
             }
             window.logActivity?.(approveIt ? 'request.approve' : 'request.decline', `${KIND_LABEL[request.kind]}: ${nameOf(request.teacher_id)}`);

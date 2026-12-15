@@ -60,7 +60,7 @@ registerForm?.addEventListener('submit', async (e) => {
     const school = document.getElementById('school')?.value || '';
 
     if (password !== confirmPassword) {
-        alert('Passwords do not match. Please verify before submitting.');
+        await window.showMessage('Passwords do not match. Please verify before submitting.');
         return;
     }
 
@@ -72,13 +72,13 @@ registerForm?.addEventListener('submit', async (e) => {
     const normalizedRole = formRoleToEnum[role];
 
     if (role === 'Super Admin') {
-        alert('Super Admin accounts are invitation-only. Please contact an administrator.');
+        await window.showMessage('Super Admin accounts are invitation-only. Please contact an administrator.');
         return;
     }
 
     if (!normalizedRole) {
         console.error(`No enum mapping for role "${role}" — check register.html dropdown values.`);
-        alert('Something went wrong with the selected role. Please contact an administrator.');
+        await window.showMessage('Something went wrong with the selected role. Please contact an administrator.');
         return;
     }
 
@@ -111,7 +111,7 @@ registerForm?.addEventListener('submit', async (e) => {
 
     if (error) {
         console.error("Registration failed:", error.message);
-        alert("Registration Error: " + error.message);
+        await window.showMessage("Registration Error: " + error.message);
         return;
     }
 
@@ -120,7 +120,7 @@ registerForm?.addEventListener('submit', async (e) => {
     } else if (!data.user?.id) {
         console.error('Registration succeeded without a user ID; the profile completion prompt cannot be scheduled.');
     }
-    alert(normalizedRole === 'principal'
+    await window.showMessage(normalizedRole === 'principal'
         ? "Account created. An administrator needs to confirm that you are the principal of this school before you can see its records. Log in any time to check the status."
         : "Success! Account successfully created. You may now log in.");
 
