@@ -1044,6 +1044,7 @@ body.auth-body {
     flex-direction: column;
     gap: 1.25rem;
 }
+.auth-form[hidden] { display: none; }
 
 .form-group {
     display: flex;

@@ -123,6 +123,20 @@
     margin-left: 0.4rem;
 }
 
+/* Notifications not yet marked as read */
+.notification-item--unread { background: #eff6ff !important; }
+.notification-new-tag {
+    margin-left: 0.5rem;
+    padding: 0.1rem 0.45rem;
+    border-radius: 999px;
+    background: #0038A8;
+    color: #ffffff;
+    font-size: 0.68rem;
+    font-weight: 700;
+    vertical-align: middle;
+}
+#markAllReadBtn[hidden] { display: none; }
+
 @media (max-width: 640px) {
     .notification-canvas {
         padding: 1rem;

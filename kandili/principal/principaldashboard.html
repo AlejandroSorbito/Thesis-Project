@@ -397,7 +397,7 @@
                         </div>
                         <div class="chart-footer chart-footer--split">
                             <span style="color: #64748b;">Averages are rounded to the nearest 5. Levels with too few assessed teachers are not shown, to keep results private.</span>
-                            <button class="module-btn module-btn--outline" id="btnExportChartData" style="width: auto; flex-shrink: 0; white-space: nowrap; padding: 0.4rem 1rem;" type="button">
+                            <button class="module-btn module-btn--outline" id="btnExportChartData" style="width: auto; flex-shrink: 0; white-space: nowrap; padding: 0.4rem 1rem;" type="button" title="Download both charts as a spreadsheet file" hidden>
                                 <i class="fas fa-download"></i> Export Data
                             </button>
                         </div>
@@ -574,9 +574,9 @@
                         </div>
                         
                         <div class="teacher-select-group">
-                            <span class="select-label">SELECT FACULTY ENTRY:</span>
-                            <select id="facultySelect" class="form-control-sm">
-                                <option value="" disabled selected>No faculty profiles available</option>
+                            <label class="select-label" for="facultySelect">OPEN ONE WORKLOAD REPORT:</label>
+                            <select id="facultySelect" class="form-control-sm" disabled>
+                                <option value="">No teachers yet</option>
                             </select>
                         </div>
                     </div>

@@ -200,6 +200,7 @@ async function loadPrincipalDashboardData() {
 
         // Render Table & Charts
         renderPrincipalFacultyTable(processedTeachers);
+        fillReportPicker(processedTeachers);
         renderPrincipalCharts(burnout);
 
         // Render Side Analytics Modules
@@ -715,7 +716,55 @@ const WORKLOAD_LEVEL_AXIS = [
     { key: 'overload', label: 'Overload', range: 'above 75 WLU' }
 ];
 
+// The numbers behind both charts, as a CSV file. Only what the page shows: the
+// levels the database holds back are exported as "Not shown".
+function exportChartData(burnout) {
+    const rows = [
+        ['Burnout summary', `SY ${window.currentSchoolYear()}`],
+        ['Downloaded', new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })],
+        [],
+        ['Workload level', 'WLU range', 'Average risk index (nearest 5)'],
+        ...WORKLOAD_LEVEL_AXIS.map((level) => [level.label, level.range,
+            burnout.levels.find((l) => l.level === level.key)?.average_risk ?? 'Not shown']),
+        [],
+        ['Burnout risk', 'Teachers'],
+        ['High risk (70 and above)', burnout.high],
+        ['Moderate risk (40 to 69)', burnout.moderate],
+        ['Low risk (below 40)', burnout.low],
+        ['Not assessed', burnout.notAssessed]
+    ];
+    const csv = rows.map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+    const link = document.createElement('a');
+    // The leading mark makes Excel read the file as UTF-8.
+    link.href = URL.createObjectURL(new Blob(['\ufeff', csv], { type: 'text/csv;charset=utf-8' }));
+    link.download = `Burnout_Summary_${window.currentSchoolYear()}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+// Picking a teacher opens their workload report.
+function fillReportPicker(teachers) {
+    const select = document.getElementById('facultySelect');
+    if (!select) return;
+    select.replaceChildren(new Option(teachers.length ? 'Choose a teacher...' : 'No teachers yet', ''));
+    [...teachers]
+        .sort((a, b) => a.fullName.localeCompare(b.fullName))
+        .forEach((teacher) => select.add(new Option(`${teacher.fullName} (${teacher.teacherCode})`, teacher.id)));
+    select.disabled = !teachers.length;
+    select.onchange = () => {
+        if (select.value) window.location.href = `workload_report.html?id=${encodeURIComponent(select.value)}`;
+    };
+}
+
 function renderPrincipalCharts(burnout) {
+    const exportBtn = document.getElementById('btnExportChartData');
+    if (exportBtn) {
+        exportBtn.hidden = !burnout.ready; // nothing to export while results are held back
+        exportBtn.onclick = () => exportChartData(burnout);
+    }
+
     distributionChartInstance?.destroy();
     workloadChartInstance?.destroy();
     distributionChartInstance = null;

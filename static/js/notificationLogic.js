@@ -6,6 +6,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         await loadNotifications();
         refreshBtn.disabled = false;
     });
+    document.getElementById('markAllReadBtn')?.addEventListener('click', markAllRead);
     await loadNotifications();
 });
 
@@ -28,6 +29,37 @@ function updateSidebarDashboardLink() {
     }
 }
 
+let newestShown = null; // created_at of the newest notification on the page
+
+// The unread count beside the title and in the menu, and the button, show only
+// when something is unread.
+function showUnreadCount(count) {
+    ['unreadCountBadge', 'sidebarNotificationBadge'].forEach((id) => {
+        const badge = document.getElementById(id);
+        if (!badge) return;
+        badge.textContent = count;
+        badge.hidden = !count;
+    });
+    const button = document.getElementById('markAllReadBtn');
+    if (button) button.hidden = !count;
+}
+
+// mark_my_notifications_read is in supabase/notifications_read.sql.
+async function markAllRead() {
+    const button = document.getElementById('markAllReadBtn');
+    button.disabled = true;
+    const { error } = await window.supabaseClient.rpc('mark_my_notifications_read', { p_until: newestShown });
+    button.disabled = false;
+    if (error) {
+        console.error('Could not mark notifications as read:', error);
+        await window.showMessage(/schema cache|does not exist/i.test(error.message || '')
+            ? 'Marking notifications as read is not set up yet. Run supabase/notifications_read.sql in the Supabase SQL editor.'
+            : `The notifications could not be marked as read: ${error.message}`);
+        return;
+    }
+    await loadNotifications();
+}
+
 async function loadNotifications() {
     try {
         const { data: { session } } = await window.supabaseClient.auth.getSession();
@@ -48,6 +80,11 @@ async function loadNotifications() {
         if (!container) return;
 
         container.innerHTML = '';
+        // is_read is missing until supabase/notifications_read.sql has been run;
+        // nothing is marked as new until then.
+        const isUnread = (notif) => notif.is_read === false;
+        newestShown = notifications?.[0]?.created_at || null;
+        showUnreadCount((notifications || []).filter(isUnread).length);
 
         if (error) {
             console.error("Error loading notifications:", error.message);
@@ -79,7 +116,14 @@ async function loadNotifications() {
                 <p style="color: #475569; margin: 0; font-size: 0.9rem;"></p>
             `;
             card.querySelector('strong').textContent = notif.title || '';
-            card.querySelector('span').textContent = formattedDate;
+            if (isUnread(notif)) {
+                card.classList.add('notification-item--unread');
+                const tag = document.createElement('span');
+                tag.className = 'notification-new-tag';
+                tag.textContent = 'New';
+                card.querySelector('strong').append(tag);
+            }
+            card.querySelector('div > span').textContent = formattedDate;
             card.querySelector('p').textContent = notif.message || '';
             container.appendChild(card);
         });
