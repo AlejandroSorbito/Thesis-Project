@@ -392,10 +392,7 @@
 /* Modal Overlay Helper */
 .modal-overlay {
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
+    inset: 0; /* not 100vh: on phones that also counts the area behind the browser's bars */
     background: rgba(15, 23, 42, 0.6);
     backdrop-filter: blur(4px);
     display: none;

@@ -319,6 +319,14 @@
 .text-blue { color: var(--deped-blue, #0038A8); }
 .font-bold { font-weight: 700; }
 
+@media (max-width: 600px) {
+    .report-dashboard-canvas { padding: 1rem 0.75rem 2rem; }
+    .report-paper { padding: 1.5rem 1.25rem; }
+    .report-meta { text-align: left; }
+    .summary-highlight-box { flex-direction: column; align-items: stretch; gap: 1rem; padding: 1.25rem; }
+    .summary-score-column { border-right: none; border-bottom: 1.5px dashed var(--tier-border); padding: 0 0 1rem; }
+}
+
 /* PRINT ENGINE MEDIA QUERY */
 @media print {
     body, html {

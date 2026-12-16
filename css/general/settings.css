@@ -359,6 +359,6 @@ input:checked + .toggle-slider:before {
 
 @media (max-width: 960px) {
     .settings-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 }

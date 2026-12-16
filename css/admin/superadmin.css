@@ -124,7 +124,7 @@
 
 .school-modal {
     width: min(100%, 620px);
-    max-height: min(90vh, 760px);
+    max-height: min(90vh, 760px, 100%);
     overflow-y: auto;
     padding: 1.5rem;
     border-radius: 16px;
@@ -333,7 +333,7 @@
 /* TWO-COL GRID & CARDS */
 .admin-two-col-grid {
     display: grid;
-    grid-template-columns: 1.1fr 0.9fr;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
     gap: 1.5rem;
     margin-bottom: 1.75rem;
 }
@@ -513,7 +513,7 @@
         grid-template-columns: 1fr 1fr;
     }
     .admin-two-col-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .school-modal-fields {

@@ -27,6 +27,7 @@
 html, body {
     width: 100%;
     min-height: 100vh;
+    min-height: 100dvh;
     background-color: var(--bg-light);
     color: var(--text-main);
 }
@@ -44,8 +45,9 @@ button:active {
 /* APP SHELL & OFF-CANVAS COLLAPSIBLE SIDEBAR */
 .app-shell {
     display: flex;
-    width: 100vw;
-    height: 100vh;
+    width: 100%;
+    height: 100vh; /* older browsers */
+    height: 100dvh; /* the part of the screen the browser's bars don't cover */
     overflow: hidden;
     position: relative;
 }
@@ -58,7 +60,6 @@ button:active {
     left: 0;
     width: 270px;
     min-width: 270px;
-    height: 100vh;
     background: #002266;
     display: flex;
     flex-direction: column;
@@ -163,6 +164,7 @@ button:active {
     width: 100%;
     min-width: 0;
     height: 100vh;
+    height: 100dvh;
     overflow-y: auto;
     overflow-x: hidden;
     display: flex;
@@ -412,10 +414,7 @@ button:active {
 /* GLOBAL MODALS */
 .modal-overlay {
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
+    inset: 0; /* not 100vh: on phones that also counts the area behind the browser's bars */
     background: rgba(15, 23, 42, 0.6);
     backdrop-filter: blur(4px);
     display: flex;
@@ -438,7 +437,7 @@ button:active {
     border-radius: 16px;
     width: 90%;
     max-width: 600px;
-    max-height: 85vh;
+    max-height: min(85vh, 100%);
     box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
     overflow: hidden;
     display: flex;
@@ -671,11 +670,16 @@ input:focus, select:focus, textarea:focus {
     top: 0 !important;
     left: 0 !important;
     bottom: 0 !important;
-    height: 100vh !important;
+    height: auto !important;
     width: 270px !important;
     z-index: 99999 !important;
     transform: translateX(-100%) !important;
     transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+/* Closed, its shadow would still show along the left edge */
+.app-shell:not(.sidebar-open) .app-sidebar {
+    box-shadow: none;
 }
 
 /* When active, force it to slide into view */
@@ -706,4 +710,36 @@ input:focus, select:focus, textarea:focus {
     .app-dashboard-footer {
         display: none !important;
     }
+}
+
+/* PHONES */
+@media (max-width: 600px) {
+    /* Below 16px, iPhones zoom in when a field is tapped and stay zoomed in,
+       which pushes buttons off the screen. */
+    input:not([type="checkbox"]):not([type="radio"]),
+    select,
+    textarea {
+        font-size: 16px !important;
+    }
+
+    .modal-overlay { padding: 0.5rem; }
+    .modal-container { width: 100%; max-height: 100%; }
+    .modal-header { padding: 0.85rem 1rem; }
+    .modal-body { padding: 1rem; }
+    .modal-actions { padding: 0.75rem 1rem; }
+
+    /* Header: icons only, so its buttons fit */
+    .theme-nav { padding: 0.65rem 0.75rem; gap: 0.5rem; }
+    .theme-nav__brand { min-width: 0; gap: 0.5rem; }
+    .theme-nav__title { min-width: 0; font-size: 0.95rem; line-height: 1.2; }
+    .theme-nav__menu-btn { flex-shrink: 0; min-height: 40px; min-width: 42px; }
+    .theme-nav__actions { flex-shrink: 0; gap: 0.4rem; }
+    .theme-nav__date,
+    .nav-back-pill span,
+    .role-switch-pill span { display: none; }
+    .nav-back-pill { flex-shrink: 0; height: 40px; width: 40px; padding: 0; justify-content: center; }
+    .theme-nav__refresh,
+    .theme-nav .btn-print-report { justify-content: center; gap: 0; height: 40px; width: 40px; padding: 0; font-size: 0; }
+    .theme-nav__refresh i,
+    .theme-nav .btn-print-report i { font-size: 1rem; }
 }

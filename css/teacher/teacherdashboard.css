@@ -328,7 +328,8 @@
 .status-pending { background: #fef3c7; color: #92400e; }
 
 /* Class program review (before saving an upload) */
-.review-modal { max-width: 960px; width: 96%; max-height: 92vh; }
+.review-modal { max-width: 960px; width: 96%; max-height: min(92vh, 100%); }
+.review-swipe-hint { display: none; margin: 0 0 0.5rem; }
 .review-intro { margin: 0 0 1rem; color: var(--text-muted); font-size: 0.9rem; }
 .review-warning { display: flex; gap: 0.75rem; align-items: flex-start; padding: 0.85rem 1rem; margin-bottom: 1rem; border: 1px solid #fcd34d; border-radius: 8px; background: #fffbeb; color: #92400e; font-size: 0.88rem; }
 .review-warning[hidden] { display: none; }
@@ -436,6 +437,33 @@
     .upload-banner { align-items: stretch; }
     .upload-controls { width: 100%; }
     .upload-controls > * { flex: 1; justify-content: center; }
+}
+
+@media (max-width: 600px) {
+    .profile-grid { grid-template-columns: minmax(0, 1fr) !important; }
+    .intel-grid,
+    .charts-row,
+    .form-grid-2 { grid-template-columns: minmax(0, 1fr); }
+    .modal-padded { padding: 1rem; }
+
+    /* The class program check fills the phone screen, with its buttons always at the bottom */
+    #classProgramReviewModal { padding: 0; }
+    .review-modal { width: 100%; max-width: none; height: 100%; max-height: 100%; border-radius: 0; }
+    .review-details { grid-template-columns: 1fr 1fr; }
+    .review-details label:first-child { grid-column: 1 / -1; }
+    .review-swipe-hint { display: block; }
+    .review-table input { min-width: 130px; }
+    .review-table input[type="number"] { min-width: 70px; }
+    .review-table--duties input[type="text"] { min-width: 0; }
+    .review-table--duties th:nth-child(2) { width: 84px; }
+    .review-remove { min-width: 40px; min-height: 40px; }
+    .review-loads li { gap: 0.75rem; padding: 0.6rem 0; }
+    .review-loads strong { white-space: nowrap; }
+    .review-duty-choice label { padding: 0.35rem 0; }
+    .review-actions { gap: 0.5rem; padding-bottom: calc(0.75rem + env(safe-area-inset-bottom)); }
+    .review-actions .review-save-reason { flex: 1 0 100%; }
+    .review-actions button { min-height: 44px; justify-content: center; }
+    .review-actions .btn-primary { flex: 1; }
 }
 
 @media print {
