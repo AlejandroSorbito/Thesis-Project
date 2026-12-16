@@ -19,6 +19,7 @@
     <link rel="stylesheet" href="../../css/general/general.css">
     <link rel="stylesheet" href="../../css/principal/workload-style.css">
     <link rel="stylesheet" href="../../css/general/searchableSelect.css">
+    <link rel="stylesheet" href="../../css/general/teacherAccounts.css">
 </head>
 <body class="dashboard-body">
 
@@ -40,6 +41,11 @@
                 <a href="#section-burnout-risk" class="app-sidebar-link">
                     <i class="fas fa-heart-crack"></i>
                     <span>Burnout Risk (MBI)</span>
+                </a>
+                <a href="#teacherAccountsSection" class="app-sidebar-link" id="teacherAccountsNavLink" hidden>
+                    <i class="fas fa-user-check"></i>
+                    <span>New Teacher Accounts</span>
+                    <span class="nav-count" id="teacherPendingNavBadge" hidden></span>
                 </a>
                 <a href="#section-requests" class="app-sidebar-link">
                     <i class="fas fa-inbox"></i>
@@ -166,6 +172,19 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- NEW TEACHER ACCOUNTS (static/js/teacherAccounts.js); shown only when there are some -->
+                <section id="teacherAccountsSection" data-view="principal" style="margin-bottom: 2.5rem;" hidden>
+                    <div class="card requests-card">
+                        <div class="requests-head">
+                            <div>
+                                <h3><i class="fas fa-user-check"></i> New Teacher Accounts <span class="requests-count" id="teacherPendingBadge" hidden></span></h3>
+                                <p>These people signed up as teachers at your school. They can't use Kandili until you approve them. Approve only the ones who teach at your school.</p>
+                            </div>
+                        </div>
+                        <div id="teacherAccountsList" aria-live="polite"></div>
+                    </div>
+                </section>
 
                 <!-- SECTION 1: FACULTY WORKLOAD OVERVIEW CARDS -->
                 <section id="section-workload-summary">
@@ -664,6 +683,7 @@
     <script src="../../static/js/alertPreferences.js"></script>
     <script src="../../static/js/schoolBurnout.js"></script>
     <script src="../../static/js/principalRequests.js"></script>
+    <script src="../../static/js/teacherAccounts.js"></script>
     <script src="../../static/js/principalDashboard.js"></script>
     <script src="../../static/js/schoolRegistry.js"></script>
     <script src="../../static/js/classSections.js"></script>

@@ -209,9 +209,10 @@ async function loadSchoolData(schoolKey) {
 
             if (error) throw error;
             if (Array.isArray(profiles)) {
-                const schoolTeachers = profiles.filter(p => (p.role || '').toLowerCase() === 'teacher' && matchesSchoolNode(p, data));
+                const schoolTeachers = profiles.filter(p => (p.role || '').toLowerCase() === 'teacher'
+                    && !window.isUnapprovedAccount(p) && matchesSchoolNode(p, data));
                 const schoolPrincipal = profiles.find(p => (p.role || '').toLowerCase() === 'principal'
-                    && !window.isUnapprovedPrincipal(p) && matchesSchoolNode(p, data));
+                    && !window.isUnapprovedAccount(p) && matchesSchoolNode(p, data));
 
                 if (schoolPrincipal) {
                     assignedPrincipal = [schoolPrincipal.first_name, schoolPrincipal.last_name].filter(Boolean).join(' ').trim() || 'Unnamed account';
@@ -284,7 +285,8 @@ async function loadAllSchoolsConsolidated() {
             const { data: teachers, error } = await window.supabaseClient
                 .from('profiles')
                 .select('id, first_name, last_name, role, school, teacher_code, grade_level, department, advisory_class')
-                .eq('role', 'teacher');
+                .eq('role', 'teacher')
+                .eq('account_status', 'active');
 
             if (error) throw error;
             if (Array.isArray(teachers)) {

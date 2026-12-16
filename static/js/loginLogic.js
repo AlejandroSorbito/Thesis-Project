@@ -38,10 +38,10 @@ loginForm.addEventListener('submit', async (e) => {
     let targetDashboard = null;
     if (normalizedRole === 'admin') {
         targetDashboard = '../admin/admindashboard.html';
+    } else if (window.isUnapprovedAccount(profile)) {
+        targetDashboard = 'account-pending.html';
     } else if (normalizedRole === 'principal') {
-        targetDashboard = window.isUnapprovedPrincipal(profile)
-            ? 'account-pending.html'
-            : '../principal/principaldashboard.html';
+        targetDashboard = '../principal/principaldashboard.html';
     } else if (normalizedRole === 'teacher') {
         targetDashboard = '../teacher/teacherdashboard.html';
     } else {

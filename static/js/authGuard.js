@@ -35,7 +35,7 @@ async function checkAuthAndRole(requiredRole) {
         return;
     }
 
-    if (window.isUnapprovedPrincipal(profile)) {
+    if (window.isUnapprovedAccount(profile)) {
         window.location.href = getKandiliPath('general', 'account-pending.html');
         return;
     }

@@ -94,7 +94,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         // An admin approves each principal account (supabase/principal_approval.sql).
         const badge = document.getElementById('verificationBadge');
         if (badge) {
-            const approved = !window.isUnapprovedPrincipal(profile);
+            const approved = !window.isUnapprovedAccount(profile);
             badge.textContent = approved ? 'Approved' : 'Waiting for approval';
             badge.className = `status-badge ${approved ? 'status-verified' : 'status-pending-verification'}`;
             badge.hidden = false;

@@ -15,8 +15,9 @@ window.loadAccount = async function (userId) {
     return { profile: data, error };
 };
 
-// Principals get no access until an admin approves them.
-window.isUnapprovedPrincipal = function (profile) {
-    return (profile?.role || '').trim().toLowerCase() === 'principal'
+// Principals get no access until an admin approves them, and teachers until
+// their principal or an admin does (supabase/teacher_approval.sql).
+window.isUnapprovedAccount = function (profile) {
+    return ['principal', 'teacher'].includes((profile?.role || '').trim().toLowerCase())
         && (profile.account_status || 'active') !== 'active';
 };

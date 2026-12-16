@@ -122,7 +122,7 @@ registerForm?.addEventListener('submit', async (e) => {
     }
     await window.showMessage(normalizedRole === 'principal'
         ? "Account created. An administrator needs to confirm that you are the principal of this school before you can see its records. Log in any time to check the status."
-        : "Success! Account successfully created. You may now log in.");
+        : "Account created. The principal of your school needs to approve it before you can use Kandili. Let them know you signed up. Log in any time to check the status.");
 
     window.location.href = "login.html";
 });

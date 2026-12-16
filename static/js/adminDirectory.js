@@ -150,7 +150,7 @@ function renderDirectory() {
         const assignment = [roleLabel(person.role), person.grade_level, person.advisory_class && `Adviser, ${person.advisory_class}`]
             .filter(Boolean).join(' · ');
         const load = person.weeklyHours == null ? '—' : `${person.weeklyHours.toFixed(1)} hrs`;
-        const badge = window.isUnapprovedPrincipal(person)
+        const badge = window.isUnapprovedAccount(person)
             ? `<span class="table-badge badge-orange">${person.account_status === 'pending' ? 'Waiting for approval' : 'No access'}</span>`
             : person.status
             ? `<span class="table-badge ${STATUS_BADGES[person.status] || 'badge-sky'}">${escapeHtml(person.status)}</span>`

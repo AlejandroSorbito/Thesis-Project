@@ -1,0 +1,46 @@
+/* New teacher accounts on the principal and admin dashboards (static/js/teacherAccounts.js) */
+.teacher-accounts-message { margin: 0; padding: 1.5rem 0; text-align: center; color: #64748b; }
+
+.teacher-account {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid #e2e8f0;
+}
+.teacher-account:last-child { border-bottom: none; }
+.teacher-account-details { flex: 1 1 280px; min-width: 0; overflow-wrap: anywhere; }
+.teacher-account-name { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; color: #0f172a; }
+.teacher-account-sub { display: block; margin-top: 0.2rem; font-size: 0.82rem; color: #64748b; }
+.teacher-account-sub.is-warning { color: #b45309; font-weight: 600; }
+
+.teacher-account-status { padding: 0.15rem 0.55rem; border-radius: 999px; font-size: 0.72rem; font-weight: 700; background: #f1f5f9; color: #475569; }
+.teacher-account-status.is-pending { background: #fef3c7; color: #92400e; }
+.teacher-account-status.is-active { background: #ecfdf5; color: #047857; }
+
+.teacher-account-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.teacher-account-btn {
+    padding: 0.5rem 0.95rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #334155;
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+.teacher-account-btn:hover { background: #f8fafc; }
+.teacher-account-btn:focus-visible { outline: 3px solid #93c5fd; outline-offset: 1px; }
+.teacher-account-btn:disabled { opacity: 0.6; cursor: wait; }
+.teacher-account-btn.is-primary { background: #0038a8; border-color: #0038a8; color: #ffffff; }
+.teacher-account-btn.is-danger { border-color: #fecaca; color: #b91c1c; }
+.teacher-account-btn.is-danger-solid { background: #b91c1c; border-color: #b91c1c; color: #ffffff; }
+
+.teacher-account-reason { flex: 1 0 100%; padding: 0.9rem; border-radius: 8px; background: #f8fafc; }
+.teacher-account-reason label { display: block; margin-bottom: 0.4rem; font-size: 0.85rem; font-weight: 600; color: #334155; }
+.teacher-account-reason textarea { width: 100%; box-sizing: border-box; padding: 0.55rem 0.7rem; border: 1px solid #cbd5e1; border-radius: 8px; font: inherit; font-size: 0.88rem; resize: vertical; }
+.teacher-account-reason .teacher-account-actions { justify-content: flex-end; }
+.teacher-account-error { min-height: 1.2em; margin: 0.35rem 0; color: #b91c1c; font-size: 0.82rem; }
