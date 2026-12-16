@@ -84,6 +84,7 @@
                 padding: 0.5rem;
             }
     </style>
+    <link rel="stylesheet" href="../../css/general/searchableSelect.css">
 </head>
 <body class="auth-body">
 
@@ -91,7 +92,7 @@
         
         <div class="auth-header">
             <h2>Kandili Registration</h2>
-            <p>Official DepEd Workload &amp; Wellness Portal</p>
+            <p>Teacher Workload &amp; Well-being Portal</p>
         </div>
         
         <form id="registerForm">
@@ -150,7 +151,7 @@
 
             <div class="form-group">
                 <label for="school">Assigned School <span class="required-star">*</span></label>
-                <select id="school" required>
+                <select id="school" data-searchable="Type your school, town or School ID" required>
                     <option value="" disabled selected>Select School...</option>
                     <option value="Raul O.V. Causing Memorial School">Raul O.V. Causing Memorial School (ROVCMS)</option>
                     <option value="Lopez Jaena Elementary School">Lopez Jaena Elementary School (LJES)</option>
@@ -195,6 +196,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="../../static/js/supabaseClient.js"></script>
     <script src="../../static/js/dialogs.js"></script>
+    <script src="../../static/js/searchableSelect.js"></script>
     <script src="../../static/js/authFormControls.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {

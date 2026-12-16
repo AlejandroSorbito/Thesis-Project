@@ -38,19 +38,6 @@
     margin: 0;
 }
 
-.settings-badge-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    background: #eff6ff;
-    color: var(--deped-blue, #0038A8);
-    border: 1px solid #bfdbfe;
-    padding: 0.4rem 0.9rem;
-    border-radius: 999px;
-    font-size: 0.8rem;
-    font-weight: 700;
-}
-
 /* Grid Layout */
 .settings-grid {
     display: grid;

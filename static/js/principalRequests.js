@@ -184,6 +184,7 @@
             moveSelect.value = proposed || (dutyWlu(request) && lightest ? lightest.value : NO_MOVE);
             form.appendChild(label);
             form.appendChild(moveSelect);
+            window.makeSearchable?.(moveSelect);
             if (/^other duty/i.test(request.duty_title || '')) {
                 moveSelect.value = NO_MOVE;
                 moveSelect.disabled = true;

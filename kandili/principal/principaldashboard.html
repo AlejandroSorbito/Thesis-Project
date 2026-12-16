@@ -18,6 +18,7 @@
     <!-- Sorted Stylesheets -->
     <link rel="stylesheet" href="../../css/general/general.css">
     <link rel="stylesheet" href="../../css/principal/workload-style.css">
+    <link rel="stylesheet" href="../../css/general/searchableSelect.css">
 </head>
 <body class="dashboard-body">
 
@@ -148,7 +149,7 @@
                             </div>
                             <h1 class="welcome-heading welcome-heading--blue">Welcome back, Principal!</h1>
                             <p class="welcome-subtext welcome-subtext--blue">
-                                Here is your daily overview of faculty capacity, wellness balance, and schedule optimization for <strong>SY <span data-school-year>2026-2027</span></strong>.
+                                Here are your teachers' workload, your school's burnout totals and the requests waiting for you, for <strong>SY <span data-school-year>2026-2027</span></strong>.
                             </p>
                         </div>
                     </div>
@@ -175,7 +176,7 @@
                             </h2>
                         </div>
                         <p style="margin: 0; font-size: 0.9rem; color: #64748b;">
-                            Real-time distribution of faculty teaching and administrative capacity across four workload balance tiers.
+                            How many teachers are at each workload level this school year, from their class programs and duties.
                         </p>
                         <p class="burnout-results-note" id="workloadNoRecordNote" role="status" hidden>
                             <span id="workloadNoRecordText"></span>
@@ -258,7 +259,7 @@
                                 Burnout Risk Assessment (Trimester Cadence)
                             </h2>
                             <span class="badge-subscale-pill">
-                                MBI-ES Standardized
+                                MBI-ES
                             </span>
                             <span id="burnout-unassessed-pill" style="background:#f1f5f9; color:#475569; border:1px solid #cbd5e1; border-radius:20px; padding:0.2rem 0.7rem; font-size:0.76rem; font-weight:700;">
                                 <span id="burnout-count-unassessed">&mdash;</span> Not assessed
@@ -279,8 +280,8 @@
                             </div>
                             <div class="burnout-card-body">
                                 <span class="burnout-card-count" id="burnout-count-low">&mdash;</span>
-                                <h3 class="burnout-card-title">Low Stress / High Efficacy</h3>
-                                <p class="burnout-card-desc">Faculty showing low Emotional Exhaustion (&le;16), low Depersonalization (&le;6), and high Personal Accomplishment (&ge;37). Workload is well-managed.</p>
+                                <h3 class="burnout-card-title">Risk index below 40</h3>
+                                <p class="burnout-card-desc">Few signs of burnout in the latest assessment.</p>
                             </div>
                             <div class="burnout-card-footer">
                                 <button class="burnout-card-btn" id="btnViewLowBurnout" type="button" onclick="window.location.href='burnout_reports_directory.html?tier=low'">
@@ -297,8 +298,8 @@
                             </div>
                             <div class="burnout-card-body">
                                 <span class="burnout-card-count" id="burnout-count-moderate">&mdash;</span>
-                                <h3 class="burnout-card-title">Moderate Strain</h3>
-                                <p class="burnout-card-desc">Faculty with moderate Emotional Exhaustion (17–26) or Depersonalization (7–12). Early workload adjustment prevents chronic fatigue.</p>
+                                <h3 class="burnout-card-title">Risk index from 40 to below 70</h3>
+                                <p class="burnout-card-desc">Some signs of strain. Checking workloads early can help.</p>
                             </div>
                             <div class="burnout-card-footer">
                                 <button class="burnout-card-btn" id="btnViewModBurnout" type="button" onclick="window.location.href='burnout_reports_directory.html?tier=moderate'">
@@ -315,8 +316,8 @@
                             </div>
                             <div class="burnout-card-body">
                                 <span class="burnout-card-count" id="burnout-count-high">&mdash;</span>
-                                <h3 class="burnout-card-title">Critical Fatigue</h3>
-                                <p class="burnout-card-desc">Faculty scoring high Emotional Exhaustion (&ge;27), high Depersonalization (&ge;13), and low Personal Accomplishment (&le;30). Priority intervention needed.</p>
+                                <h3 class="burnout-card-title">Risk index of 70 or higher</h3>
+                                <p class="burnout-card-desc">Strong signs of burnout. Consider support for the whole school first.</p>
                             </div>
                             <div class="burnout-card-footer">
                                 <button class="burnout-card-btn" id="btnViewHighBurnout" type="button" onclick="window.location.href='burnout_reports_directory.html?tier=high'">
@@ -406,7 +407,7 @@
                     <div class="chart-card">
                         <div class="chart-header">
                             <h4 class="chart-title"><i class="fas fa-chart-bar" style="color: #0038A8;"></i> Faculty Burnout Risk Distribution</h4>
-                            <span class="chart-legend" style="color: #64748b; font-size: 0.85rem;">Target: &gt;80% Low Risk</span>
+                            <span class="chart-legend" style="color: #64748b; font-size: 0.85rem;">Latest assessment of each teacher</span>
                         </div>
                         <div class="chart-body" style="background: none; border: none;">
                             <canvas id="distributionChart"></canvas>
@@ -575,7 +576,7 @@
                         
                         <div class="teacher-select-group">
                             <label class="select-label" for="facultySelect">OPEN ONE WORKLOAD REPORT:</label>
-                            <select id="facultySelect" class="form-control-sm" disabled>
+                            <select id="facultySelect" class="form-control-sm" data-searchable disabled>
                                 <option value="">No teachers yet</option>
                             </select>
                         </div>
@@ -590,7 +591,7 @@
                                 </div>
                                 <span class="report-type-badge badge-identified">IDENTIFIED ADMIN REPORT</span>
                                 <h4>Workload Quantification Reports</h4>
-                                <p>Access official administrative records of teaching hours, ancillary task distributions, and load calculations across all faculty.</p>
+                                <p>See the teaching hours, ancillary duties and workload level of every teacher at your school.</p>
                             </div>
                             <button class="btn-primary" id="openWorkloadReportBtn" type="button">
                                 <i class="fas fa-folder-open"></i> View All Faculty Reports
@@ -653,6 +654,7 @@
     <!-- Application Script Stack -->
     <script src="../../static/js/supabaseClient.js"></script>
     <script src="../../static/js/dialogs.js"></script>
+    <script src="../../static/js/searchableSelect.js"></script>
     <script src="../../static/js/authGuard.js" data-allowed-roles="principal"></script>
     <script src="../../static/js/logout.js"></script>
     <script src="../../js/sidebarToggle.js"></script>

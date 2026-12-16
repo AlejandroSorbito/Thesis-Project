@@ -321,7 +321,7 @@ begin
         insert into public.notifications (user_id, title, message, type)
         select t.id,
                'Your school''s principal on Kandili',
-               format('%s was approved as the principal of %s%s, and can now see the workload and well-being results of its teachers. If this is not your principal, tell your division office right away.',
+               format('%s was approved as the principal of %s%s, and can now see the workload of its teachers, and the school''s burnout results without names. If this is not your principal, tell your division office right away.',
                       person_name, person_school, coalesce(', replacing ' || current_names, '')),
                'info'
         from public.profiles t

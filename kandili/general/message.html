@@ -15,6 +15,7 @@
     <!-- Sorted Stylesheets -->
     <link rel="stylesheet" href="../../css/general/general.css">
     <link rel="stylesheet" href="../../css/general/message.css">
+    <link rel="stylesheet" href="../../css/general/searchableSelect.css">
 </head>
 <body class="dashboard-body message-page-body">
 
@@ -98,10 +99,7 @@
                 <div class="message-welcome-card">
                     <div class="welcome-text">
                         <h2><i class="fas fa-comments text-blue"></i> Messages Center</h2>
-                        <p>Keep communication flowing between teachers, department heads, and school leadership.</p>
-                    </div>
-                    <div class="message-stats-pill">
-                        <i class="fas fa-shield-halved"></i> Internal DepEd Network
+                        <p>Send messages to other people using Kandili, and read the ones sent to you.</p>
                     </div>
                 </div>
 
@@ -139,13 +137,12 @@
                     <section class="card message-card">
                         <div class="compose-header">
                             <h3><i class="fas fa-pen-to-square text-blue"></i> Compose Message</h3>
-                            <span class="badge-role-tag">Official Channel</span>
                         </div>
 
                         <form class="message-form" id="composeMessageForm">
                             <div class="form-group">
                                 <label for="recipient">To (Recipient)</label>
-                                <select id="recipient" class="form-control" required>
+                                <select id="recipient" class="form-control" data-searchable="Type a name, or pick from the list" required>
                                     <option value="">-- Select Recipient --</option>
                                 </select>
                             </div>
@@ -216,6 +213,7 @@
     <!-- Application Script Stack -->
     <script src="../../static/js/supabaseClient.js"></script>
     <script src="../../static/js/dialogs.js"></script>
+    <script src="../../static/js/searchableSelect.js"></script>
     <script src="../../static/js/authGuard.js" data-allowed-roles="any"></script>
     <script src="../../static/js/logout.js"></script>
     <script src="../../js/sidebarToggle.js"></script>

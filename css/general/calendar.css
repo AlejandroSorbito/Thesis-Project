@@ -406,16 +406,6 @@
     color: var(--deped-blue, #0038A8);
 }
 
-.badge-role-tag {
-    font-size: 0.72rem;
-    font-weight: 800;
-    color: #15803d;
-    background: #dcfce7;
-    border: 1px solid #bbf7d0;
-    padding: 0.2rem 0.55rem;
-    border-radius: 6px;
-}
-
 .field-group {
     display: flex;
     flex-direction: column;

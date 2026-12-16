@@ -15,6 +15,7 @@
     <!-- Stylesheets -->
     <link rel="stylesheet" href="../../css/general/general.css">
     <link rel="stylesheet" href="../../css/admin/superadmin.css">
+    <link rel="stylesheet" href="../../css/general/searchableSelect.css">
 </head>
 <body class="dashboard-body admin-page-body">
 
@@ -142,7 +143,7 @@
 
                     <div class="school-node-switcher">
                         <label class="selector-label" for="adminSchoolFilter">Select Active School Node:</label>
-                        <select id="adminSchoolFilter" class="admin-school-filter">
+                        <select id="adminSchoolFilter" class="admin-school-filter" data-searchable>
                             <option value="all">All District Schools (Consolidated)</option>
                         </select>
                     </div>
@@ -493,6 +494,7 @@
     <!-- Application Script Stack -->
     <script src="../../static/js/supabaseClient.js"></script>
     <script src="../../static/js/dialogs.js"></script>
+    <script src="../../static/js/searchableSelect.js"></script>
     <script src="../../static/js/activityLog.js"></script>
     <script src="../../static/js/authGuard.js" data-allowed-roles="admin"></script>
     <script src="../../static/js/logout.js"></script>

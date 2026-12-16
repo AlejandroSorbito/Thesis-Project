@@ -15,6 +15,7 @@
     <!-- Stylesheets -->
     <link rel="stylesheet" href="../../css/general/general.css">
     <link rel="stylesheet" href="../../css/general/calendar.css">
+    <link rel="stylesheet" href="../../css/general/searchableSelect.css">
 </head>
 <body class="dashboard-body calendar-page-body">
 
@@ -91,7 +92,7 @@
                 <div class="calendar-welcome-card">
                     <div class="welcome-text">
                         <h2><i class="fas fa-calendar-day text-blue"></i> Institutional Master Schedule</h2>
-                        <p>DepEd school activities, statutory submission deadlines, and InSET events for SY 2026–2027.</p>
+                        <p>School activities, deadlines and your own events in one calendar.</p>
                     </div>
                     <div class="hero-right">
                         <span class="role-pill" id="userRoleBadge">
@@ -170,7 +171,6 @@
                     <form id="eventForm" class="event-form hidden" novalidate>
                         <div class="form-header-row">
                             <h4 id="formHeader">Create New Event</h4>
-                            <span class="badge-role-tag">DepEd Calendar Entry</span>
                         </div>
                         
                         <input type="hidden" id="eventId">
@@ -196,7 +196,7 @@
                             <div class="field-group">
                                 <label for="targetAudience">Target Audience</label>
                                 <!-- Options are set by role in calendarLogic.js; the teacher scope is the safe default. -->
-                                <select id="targetAudience" name="targetAudience" class="form-control" aria-describedby="targetAudienceHint">
+                                <select id="targetAudience" name="targetAudience" class="form-control" data-searchable aria-describedby="targetAudienceHint">
                                     <option value="My Class / Assigned Section" selected>My Class / Assigned Section</option>
                                     <option value="Personal / Self Only">Personal / Self Only</option>
                                 </select>
@@ -257,6 +257,7 @@
     <!-- Application Script Stack -->
     <script src="../../static/js/supabaseClient.js"></script>
     <script src="../../static/js/dialogs.js"></script>
+    <script src="../../static/js/searchableSelect.js"></script>
     <script src="../../static/js/authGuard.js" data-allowed-roles="any"></script>
     <script src="../../static/js/logout.js"></script>
     <script src="../../js/sidebarToggle.js"></script>

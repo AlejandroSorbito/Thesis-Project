@@ -931,7 +931,7 @@ function updateWSIUI(wsi) {
         recommendations.push(`
             <div class="reco-item" style="display: flex; gap: 10px; align-items: flex-start; margin-bottom: 0.75rem;">
                 <i class="fas fa-check-circle" style="color: #10b981; font-size: 1.1rem; margin-top: 2px;"></i>
-                <div>Schedule is balanced and compliant with DepEd workload standards.</div>
+                <div>No changes suggested. Your teaching time is within 6 hours a day.</div>
             </div>
         `);
     }

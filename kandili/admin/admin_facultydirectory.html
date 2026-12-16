@@ -13,9 +13,11 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="../../static/js/supabaseClient.js"></script>
     <script src="../../static/js/dialogs.js"></script>
+    <script src="../../static/js/searchableSelect.js"></script>
     <script src="../../static/js/activityLog.js"></script>
     <script src="../../static/js/authGuard.js" data-allowed-roles="admin"></script>
     <script src="../../static/js/logout.js"></script>
+    <link rel="stylesheet" href="../../css/general/searchableSelect.css">
 </head>
 <body class="dashboard-body">
 
@@ -49,7 +51,7 @@
             <!-- Toolbar & Search Filters -->
             <div class="admin-directory-toolbar">
                 <input type="search" id="directorySearchInput" class="search-bar" placeholder="Search by name, teacher code, school or department..." aria-label="Search faculty">
-                <select class="filter-select" id="schoolFilter" aria-label="Filter by school">
+                <select class="filter-select" id="schoolFilter" aria-label="Filter by school" data-searchable>
                     <option value="">All Schools</option>
                 </select>
                 <select class="filter-select" id="departmentFilter" aria-label="Filter by department">
@@ -122,7 +124,7 @@
     <div class="form-row">
         <div class="form-group">
             <label for="editSchool">School <span class="required-star">*</span></label>
-            <select id="editSchool"></select>
+            <select id="editSchool" data-searchable></select>
         </div>
         <div class="form-group">
             <label for="editTeacherCode">Teacher Code</label>

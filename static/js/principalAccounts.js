@@ -134,7 +134,7 @@
             : approving ? `Approve ${name}?`
             : action === 'decline' ? `Decline ${name}?` : `Remove access for ${name}?`;
         $('principalDecisionText').textContent = approving
-            ? `${name} will be able to see the workload and well-being results of every teacher at ${school}. `
+            ? `${name} will be able to see the workload of every teacher at ${school}, and the school's burnout results without names. `
                 + (teachers === 1 ? 'The 1 teacher there will be notified.'
                     : teachers ? `All ${teachers} teachers there will be notified.`
                     : 'No teachers are registered there yet.')

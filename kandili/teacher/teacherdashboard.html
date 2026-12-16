@@ -49,6 +49,7 @@
             font-size: 0.72rem;
         }
     </style>
+    <link rel="stylesheet" href="../../css/general/searchableSelect.css">
 </head>
 <body class="dashboard-body has-print-report">
 
@@ -321,7 +322,7 @@
                 <!-- WORKLOAD & RISK INTELLIGENCE -->
                 <div class="section-header-custom" id="workload-intelligence-section">
                     <h3><i class="fas fa-brain"></i> Workload &amp; Risk Intelligence</h3>
-                    <p>Objectives 1, 2, &amp; 4</p>
+                    <p>How heavy your week is, worked out from your class program, and what could lighten it.</p>
                 </div>
 
                 <div class="intel-grid">
@@ -381,7 +382,7 @@
                         <div class="burnout-col burnout-action-box">
                             <h5 class="burnout-action-title">Periodic Burnout Assessment</h5>
                             <p class="burnout-action-desc">
-                                Complete your standardized assessment to update your quantified risk score. The system relies on this data to adjust your workload recommendations accurately.
+                                Answer the MBI-ES once each trimester to update your burnout risk result. Your principal is not shown which result is yours, and it does not change your workload recommendations.
                             </p>
                             <div class="action-row no-border">
                                 <button class="btn-blue" id="takeAssessmentBtn" type="button">
@@ -419,7 +420,7 @@
                         </div>
                         <div class="report-text-group">
                             <h4>Institutional Workload &amp; Risk Assessment Report</h4>
-                            <p>Generate and view the official formula breakdown, MBI diagnostic breakdown, and system recommendations for your current workload cycle.</p>
+                            <p>See how your workload and burnout risk were worked out, with suggestions for this school year.</p>
                         </div>
                         <button class="btn-outline" id="printWorkloadReportBtn" type="button">
                             <i class="fas fa-print"></i> Print Report
@@ -690,7 +691,7 @@
 
             <div class="modal-body padding-top-sm">
                 <p style="font-size: 0.88rem; color: #475569; line-height: 1.5; margin: 0.75rem 0 1.25rem 0;">
-                    Hello, <strong id="assessmentModalTeacherName">Teacher</strong>! Your <strong>MBI-ES well-being assessment</strong> is due. It is taken every 90 days, and your burnout risk result comes from your latest one.
+                    Hello, <strong id="assessmentModalTeacherName">Teacher</strong>! Your <strong>MBI-ES well-being assessment</strong> is due. It is taken once each trimester, and your burnout risk result comes from your latest one.
                 </p>
 
                 <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.75rem 1rem; margin-bottom: 1.25rem; font-size: 0.78rem; color: #64748b;">
@@ -961,7 +962,7 @@
 
                 <div class="form-group">
                     <label for="substituteSelect">Proposed Substitute Teacher</label>
-                    <select id="substituteSelect">
+                    <select id="substituteSelect" data-searchable="Type a name, or leave blank">
                         <option value="" selected>-- Optional: Select Cover Teacher --</option>
                     </select>
                     <span class="field-hint">Leave blank if cover teacher is to be assigned by the principal.</span>
@@ -987,6 +988,7 @@
     <!-- Application Script Stack -->
     <script src="../../static/js/supabaseClient.js"></script>
     <script src="../../static/js/dialogs.js"></script>
+    <script src="../../static/js/searchableSelect.js"></script>
     <script src="../../static/js/activityLog.js"></script>
     <script src="../../static/js/alertPreferences.js"></script>
     <script src="../../static/js/authGuard.js" data-allowed-roles="teacher,principal"></script>
