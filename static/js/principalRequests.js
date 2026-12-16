@@ -49,6 +49,9 @@
         return hours * (special ? 2.0 : 1.5);
     }
 
+    // Their latest assessment is High, so an extra duty is not suggested.
+    const hasHighBurnout = (id) => teachersById.get(id)?.burnoutTier === 'high';
+
     function badge(wlu) {
         const level = window.workloadLevel(wlu);
         return el('span', `wl-badge wl-badge--${level.badge}`, level.label);
@@ -82,6 +85,7 @@
             const after = (receiver.totalJDS || 0) + wlu;
             container.appendChild(impactLine(nameOf(moveTo), receiver.totalJDS || 0, after));
             if (after > 75) container.appendChild(el('p', 'request-impact-warn', `${nameOf(moveTo)} would be overloaded (above 75 WLU). Consider someone else.`));
+            if (hasHighBurnout(moveTo)) container.appendChild(el('p', 'request-impact-warn', `${nameOf(moveTo)} has a high burnout risk. Consider someone else.`));
         }
     }
 
@@ -164,10 +168,10 @@
                 .sort((a, b) => (a.totalJDS || 0) - (b.totalJDS || 0))
                 .forEach((t) => {
                     const level = window.workloadLevel(t.totalJDS || 0);
-                    moveSelect.appendChild(new Option(`${nameOf(t.id)} · ${(t.totalJDS || 0).toFixed(1)} WLU (${level.label})`, t.id));
+                    moveSelect.appendChild(new Option(`${nameOf(t.id)} · ${(t.totalJDS || 0).toFixed(1)} WLU (${level.label})${hasHighBurnout(t.id) ? ' · High burnout risk' : ''}`, t.id));
                 });
             const proposed = request.proposed_assignee_id && teachersById.has(request.proposed_assignee_id) ? request.proposed_assignee_id : null;
-            const lightest = [...moveSelect.options].find((o) => o.value && o.value !== request.teacher_id);
+            const lightest = [...moveSelect.options].find((o) => o.value && o.value !== request.teacher_id && !hasHighBurnout(o.value));
             moveSelect.value = proposed || (dutyWlu(request) && lightest ? lightest.value : NO_MOVE);
             form.appendChild(label);
             form.appendChild(moveSelect);
@@ -212,7 +216,7 @@
                 return;
             }
             const moveTo = approveIt && moveSelect && !moveSelect.disabled ? moveSelect.value : NO_MOVE;
-            if (approveIt && moveTo && !await window.askConfirm(`Approve and move "${request.duty_title}" from ${nameOf(request.teacher_id)} to ${nameOf(moveTo)}? Both teachers will be notified.`)) return;
+            if (approveIt && moveTo && !await window.askConfirm(`Approve and move "${request.duty_title}" from ${nameOf(request.teacher_id)} to ${nameOf(moveTo)}? ${hasHighBurnout(moveTo) ? `${nameOf(moveTo)} has a high burnout risk. ` : ''}Both teachers will be notified.`)) return;
             approve.disabled = true;
             decline.disabled = true;
             const { error } = await db().rpc('decide_teacher_request', {

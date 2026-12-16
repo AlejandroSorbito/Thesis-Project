@@ -520,7 +520,8 @@ function renderHighRiskHotlist(teachers) {
 }
 
 // Display only: suggests moving ancillary duties from overloaded teachers to
-// underloaded ones, using the WLU weights from calculateWLUDetails.
+// underloaded ones, using the WLU weights from calculateWLUDetails. Teachers
+// whose latest assessment is High are never suggested for an extra duty.
 const OVERLOAD_WLU = 75;
 const OPTIMAL_CEILING_WLU = 54;
 
@@ -540,8 +541,9 @@ function buildReallocationPlan(teachers) {
         .filter((t) => t.totalJDS > OVERLOAD_WLU)
         .map((t) => ({ teacher: t, projected: t.totalJDS }))
         .sort((a, b) => b.projected - a.projected);
-    const recipients = teachers
-        .filter((t) => t.totalJDS < 36)
+    const underloaded = teachers.filter((t) => t.totalJDS < 36);
+    const recipients = underloaded
+        .filter((t) => t.burnoutTier !== 'high')
         .map((t) => ({ teacher: t, projected: t.totalJDS }));
 
     const suggestions = [];
@@ -570,7 +572,7 @@ function buildReallocationPlan(teachers) {
         });
     });
 
-    return { suggestions, overloadedCount: donors.length, underloadedCount: recipients.length };
+    return { suggestions, overloadedCount: donors.length, underloadedCount: underloaded.length, heldBackCount: underloaded.length - recipients.length };
 }
 
 function renderReallocationPlan(teachers) {
@@ -579,7 +581,7 @@ function renderReallocationPlan(teachers) {
     const summary = document.getElementById('reallocationSummary');
     if (!tableBody) return;
 
-    const { suggestions, overloadedCount, underloadedCount } = buildReallocationPlan(teachers);
+    const { suggestions, overloadedCount, underloadedCount, heldBackCount } = buildReallocationPlan(teachers);
 
     if (summary) {
         summary.innerHTML = `
@@ -592,8 +594,13 @@ function renderReallocationPlan(teachers) {
         if (overloadedCount === 0) intro.textContent = 'No teacher is above 75 WLU this school year, so no reallocation is needed.';
         else if (suggestions.length === 0) intro.textContent = underloadedCount === 0
             ? 'Some teachers are overloaded, but no underloaded teacher is available to take on their ancillary duties.'
+            : heldBackCount === underloadedCount
+            ? 'Some teachers are overloaded, but every underloaded teacher has a high burnout risk, so no extra duties are suggested.'
             : 'Some teachers are overloaded, but none of their recorded ancillary duties fit within an underloaded teacher\'s capacity (up to 54 WLU).';
         else intro.textContent = 'Each row moves one ancillary duty from an overloaded teacher (above 75 WLU) to an underloaded teacher (below 36 WLU), without pushing the receiving teacher past 54 WLU. Nothing changes until you press Apply; both teachers are then notified.';
+        if (overloadedCount && heldBackCount && heldBackCount < underloadedCount) {
+            intro.textContent += ` ${heldBackCount} underloaded ${heldBackCount === 1 ? 'teacher is' : 'teachers are'} left out because of a high burnout risk.`;
+        }
     }
 
     if (suggestions.length === 0) {
@@ -618,6 +625,7 @@ function renderReallocationPlan(teachers) {
                 <span class="realloc-name">${escapeDashboardHtml(s.recipient.fullName)}</span>
                 <span class="realloc-sub">${escapeDashboardHtml(s.recipient.teacherCode)}</span>
                 ${workloadBadge(s.recipientBefore)}
+                ${s.recipient.hasAssessment ? '' : '<span class="realloc-sub">Burnout not assessed yet</span>'}
             </td>
             <td data-label="Load Impact">
                 <span class="realloc-impact realloc-impact--down"><i class="fas fa-arrow-down"></i> ${s.donorBefore.toFixed(1)} &rarr; ${s.donorAfter.toFixed(1)} WLU</span>
