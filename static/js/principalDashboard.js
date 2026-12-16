@@ -1,4 +1,6 @@
-// Principal dashboard: workload (WLU) and burnout overview, computed per DepEd DO 5, s. 2024.
+// Principal dashboard: workload (WLU) per teacher, computed per DepEd DO 5,
+// s. 2024, and burnout results for the school as a whole. Burnout results come
+// from static/js/schoolBurnout.js and are never joined to a teacher.
 
 let workloadChartInstance = null;
 let distributionChartInstance = null;
@@ -62,7 +64,8 @@ async function loadPrincipalDashboardData() {
             console.warn("No school assigned to your profile.");
             const errorMessage = "No school assigned to your profile. Please contact Admin.";
 
-            renderDynamicBannerStats(0, 0, 0);
+            const burnout = window.schoolBurnout.unavailable(errorMessage);
+            renderDynamicBannerStats(0, burnout);
             updatePrincipalSummaryCards({
                 totalTeachers: 0,
                 totalTeachingHrs: "0.0",
@@ -73,8 +76,11 @@ async function loadPrincipalDashboardData() {
                 maximizedCount: 0,
                 overloadedCount: 0
             });
-            renderBurnoutSummaryCards([]);
-            renderInstitutionalSummary([], errorMessage);
+            renderBurnoutSummaryCards(burnout);
+            renderInstitutionalSummary([], burnout, errorMessage);
+            renderPulseCompliancePanel(burnout);
+            showChartMessage('distributionChart', errorMessage);
+            showChartMessage('workloadChart', errorMessage);
 
             const tableBody = document.querySelector('#facultyTableBody');
             if (tableBody) {
@@ -90,34 +96,31 @@ async function loadPrincipalDashboardData() {
             if (hotlistPanel) {
                 hotlistPanel.innerHTML = `<div style="text-align:center; padding: 1.5rem; color: #dc2626; font-weight: 500;">${errorMessage}</div>`;
             }
-
-            const distCanvas = document.getElementById('distributionChart');
-            if (distCanvas && distCanvas.parentElement) {
-                distCanvas.parentElement.innerHTML = `<div style="display:flex; align-items:center; justify-content:center; height:100%; min-height:220px; color:#dc2626; font-size:0.9rem; font-weight:500;">${errorMessage}</div>`;
-            }
             return;
         }
 
-        // Filter Teachers by Role and Principal's School
-        const { data: schoolTeachers, error } = await window.supabaseClient
-            .from('profiles')
-            .select(`
-                id,
-                first_name,
-                last_name,
-                department,
-                role,
-                teacher_code,
-                school,
-                grade_level,
-                advisory_class,
-                class_program,
-                teaching_loads ( minutes_per_week, school_year ),
-                ancillary_duties ( * ),
-                burnout_assessments ( * )
-            `)
-            .eq('role', 'teacher')
-            .eq('school', principalSchool);
+        // Teachers at this school, and the school's burnout totals
+        const [{ data: schoolTeachers, error }, burnout] = await Promise.all([
+            window.supabaseClient
+                .from('profiles')
+                .select(`
+                    id,
+                    first_name,
+                    last_name,
+                    department,
+                    role,
+                    teacher_code,
+                    school,
+                    grade_level,
+                    advisory_class,
+                    class_program,
+                    teaching_loads ( minutes_per_week, school_year ),
+                    ancillary_duties ( * )
+                `)
+                .eq('role', 'teacher')
+                .eq('school', principalSchool),
+            window.schoolBurnout.summary()
+        ]);
         // Only this school year's workload counts.
         const teachers = (schoolTeachers || []).map((teacher) => window.forSchoolYear(teacher, window.currentSchoolYear()));
 
@@ -133,9 +136,6 @@ async function loadPrincipalDashboardData() {
         let highCount = 0;
         let optimalCount = 0;
         let underloadedCount = 0;
-
-        let completedPulseCount = 0;
-        let totalRiskScoreSum = 0;
 
         const deptMap = {};
 
@@ -161,16 +161,6 @@ async function loadPrincipalDashboardData() {
             deptMap[deptName].totalWLU += wlu.totalJDS;
             deptMap[deptName].count += 1;
 
-            // Unified Burnout Classification (Latest assessment only; unassessed stays null)
-            const burnout = (typeof window.classifyBurnoutStatus === 'function')
-                ? window.classifyBurnoutStatus(teacher)
-                : { hasAssessment: false, riskIndex: null, tier: 'unassessed', label: 'UNASSESSED' };
-
-            if (burnout.hasAssessment) {
-                completedPulseCount++;
-                totalRiskScoreSum += burnout.riskIndex;
-            }
-
             const tCode = teacher.teacher_code || '—';
 
             return {
@@ -179,16 +169,12 @@ async function loadPrincipalDashboardData() {
                 fullName: `${teacher.last_name || ''}, ${teacher.first_name || 'Teacher'}`,
                 totalLoadHrs: wlu.totalHours,
                 totalJDS: wlu.totalJDS,
-                hasAssessment: burnout.hasAssessment,
-                riskIndex: burnout.riskIndex,
-                burnoutTier: burnout.tier,
-                burnoutLabel: burnout.label,
                 status: wlu.status
             };
         });
 
         // Render Top Banner Stats
-        renderDynamicBannerStats(processedTeachers.length, completedPulseCount, totalRiskScoreSum);
+        renderDynamicBannerStats(processedTeachers.length, burnout);
 
         // Update Workload Summary Metric Cards
         updatePrincipalSummaryCards({
@@ -203,23 +189,17 @@ async function loadPrincipalDashboardData() {
         });
 
         // Burnout assessment summary cards
-        renderBurnoutSummaryCards(processedTeachers);
-        renderInstitutionalSummary(processedTeachers);
+        renderBurnoutSummaryCards(burnout);
+        renderInstitutionalSummary(processedTeachers, burnout);
 
         // Render Table & Charts
         renderPrincipalFacultyTable(processedTeachers);
-        await renderPrincipalCharts(processedTeachers, {
-            underloadedCount,
-            optimalCount,
-            highCount,
-            maximizedCount,
-            overloadedCount
-        });
+        renderPrincipalCharts(burnout);
 
         // Render Side Analytics Modules
         renderDepartmentTracker(deptMap);
-        renderHighRiskHotlist(processedTeachers);
-        renderPulseCompliancePanel(processedTeachers, completedPulseCount, totalRiskScoreSum);
+        renderOverloadHotlist(processedTeachers);
+        renderPulseCompliancePanel(burnout);
         renderReallocationPlan(processedTeachers);
         if (typeof window.renderPrincipalRequests === 'function') {
             await window.renderPrincipalRequests(processedTeachers);
@@ -268,40 +248,28 @@ function updatePrincipalSummaryCards(metrics) {
     if (ancillaryHrsEl) ancillaryHrsEl.innerText = `${metrics.totalAncillaryHrs || 0} hrs`;
 }
 
-function renderBurnoutSummaryCards(teachers) {
-    let lowCount = 0;
-    let modCount = 0;
-    let highCount = 0;
-    let unassessedCount = 0;
+function renderBurnoutSummaryCards(burnout) {
+    const setCount = (id, count) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = count ?? '—';
+    };
+    setCount('burnout-count-low', burnout.low);
+    setCount('burnout-count-moderate', burnout.moderate);
+    setCount('burnout-count-high', burnout.high);
+    setCount('burnout-count-unassessed', burnout.notAssessed);
 
-    teachers.forEach(teacher => {
-        if (teacher.burnoutTier === 'high') {
-            highCount++;
-        } else if (teacher.burnoutTier === 'moderate') {
-            modCount++;
-        } else if (teacher.burnoutTier === 'low') {
-            lowCount++;
-        } else {
-            unassessedCount++;
-        }
-    });
-
-    const lowEl = document.getElementById('burnout-count-low');
-    const modEl = document.getElementById('burnout-count-moderate');
-    const highEl = document.getElementById('burnout-count-high');
-    const unassessedEl = document.getElementById('burnout-count-unassessed');
-
-    if (lowEl) lowEl.innerText = lowCount;
-    if (modEl) modEl.innerText = modCount;
-    if (highEl) highEl.innerText = highCount;
-    if (unassessedEl) unassessedEl.innerText = unassessedCount;
+    const note = document.getElementById('burnoutResultsNote');
+    if (note) {
+        note.textContent = burnout.note;
+        note.hidden = burnout.ready;
+    }
 }
 
 // Schoolwide Institutional Health Summary: average WLU overall and by teaching
 // model (Grades 1-3 self-contained, Grades 4-6 departmentalized), and the
-// average Risk Index. Teachers with no workload this school year are left out
+// school's average Risk Index. Teachers with no workload this school year are left out
 // of the load averages and counted in the footnote instead.
-function renderInstitutionalSummary(teachers, problem) {
+function renderInstitutionalSummary(teachers, burnout, problem) {
     const setText = (id, text) => {
         const el = document.getElementById(id);
         if (el) el.textContent = text;
@@ -367,18 +335,15 @@ function renderInstitutionalSummary(teachers, problem) {
     describeGroup('healthPrimaryLoad', 'healthPrimaryNote', primary, 'No Grades 1–3 teacher with workload records');
     describeGroup('healthIntermediateLoad', 'healthIntermediateNote', intermediate, 'No Grades 4–6 teacher with workload records');
 
-    const assessed = teachers.filter((t) => t.hasAssessment && Number.isFinite(Number(t.riskIndex)));
-    if (assessed.length) {
-        const avgRisk = average(assessed, 'riskIndex');
-        const tier = window.riskTierFromIndex(avgRisk);
-        const tierLabel = { low: 'Low risk', moderate: 'Moderate risk', high: 'High risk' }[tier];
-        setValue('healthBurnoutAvg', avgRisk.toFixed(1), '/ 100');
+    if (burnout.ready) {
+        const tier = window.riskTierFromIndex(burnout.averageRisk);
+        setValue('healthBurnoutAvg', burnout.averageRisk.toFixed(1), '/ 100');
         setLevel('healthBurnoutAvg', tier === 'high' ? 'critical' : tier);
-        setText('healthBurnoutNote', `${tierLabel} · ${assessed.length} of ${plural(teachers.length, 'teacher')} assessed`);
+        setText('healthBurnoutNote', `${window.schoolBurnout.TIER_LABEL[tier]} · ${burnout.assessed} of ${plural(burnout.assessed + burnout.notAssessed, 'teacher')} assessed`);
     } else {
         setValue('healthBurnoutAvg', '—');
         setLevel('healthBurnoutAvg', null);
-        setText('healthBurnoutNote', teachers.length ? 'No burnout assessments yet' : 'No teachers registered at your school yet');
+        setText('healthBurnoutNote', burnout.note);
     }
 
     const noLoad = teachers.length - withLoad.length;
@@ -393,19 +358,15 @@ function renderInstitutionalSummary(teachers, problem) {
     else setBadge('warn', 'fa-triangle-exclamation', `${withLoad.length} of ${teachers.length} have workload records`);
 }
 
-function renderDynamicBannerStats(totalFacultyCount, assessedCount, totalRiskSum) {
+function renderDynamicBannerStats(totalFacultyCount, burnout) {
     const facultyCountEl = document.querySelector('.welcome-stats-box .stat-val--blue');
     const wellnessEl = document.querySelector('.welcome-stats-box .stat-val--green-light');
 
     if (facultyCountEl) facultyCountEl.innerText = `${totalFacultyCount} Members`;
     if (wellnessEl) {
-        if (assessedCount > 0) {
-            const avgRisk = totalRiskSum / assessedCount;
-            const wellnessPercent = Math.max(0, (100 - avgRisk)).toFixed(1);
-            wellnessEl.innerText = `${wellnessPercent}% Balanced`;
-        } else {
-            wellnessEl.innerText = 'Awaiting Pulse';
-        }
+        wellnessEl.innerText = burnout.ready
+            ? `${Math.max(0, 100 - burnout.averageRisk).toFixed(1)}% Balanced`
+            : 'Not shown yet';
     }
 }
 
@@ -453,75 +414,52 @@ function renderDepartmentTracker(deptMap) {
     deptContainer.innerHTML = html;
 }
 
-function renderHighRiskHotlist(teachers) {
+// Teachers above the overload line, heaviest first. Workload only.
+function renderOverloadHotlist(teachers) {
     const hotlistPanel = document.querySelector('.hotlist-panel');
     if (!hotlistPanel) return;
 
-    const highRisk = teachers.filter(t => (t.hasAssessment && t.riskIndex >= 70) || t.status === 'OVERLOAD' || t.status === 'OVERLOADED');
-    const hiddenStrain = teachers.filter(t => t.hasAssessment && t.riskIndex >= 65 && t.totalJDS <= 54);
+    const overloaded = teachers
+        .filter((t) => t.totalJDS > OVERLOAD_WLU)
+        .sort((a, b) => b.totalJDS - a.totalJDS);
 
-    let html = `
-        <div class="hotlist-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
-            <h3 style="color: #dc2626; margin: 0; font-size: 1.2rem; font-weight: 700;">
-                <i class="fas fa-exclamation-triangle"></i> High Risk Teacher Hotlist
-            </h3>
-            <span style="background: #ffe4e6; color: #881337; border: 1px solid #fecdd3; padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.8rem; font-weight: 700;">
-                ${highRisk.length} Alert${highRisk.length === 1 ? '' : 's'}
-            </span>
-        </div>
-    `;
-
-    if (highRisk.length === 0) {
-        html += `
+    const list = overloaded.length === 0 ? `
             <div style="padding: 1.25rem; text-align: center; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; color: #15803d; font-size: 0.9rem;">
-                <i class="fas fa-check-circle" style="margin-right: 6px;"></i> All faculty profiles are operating within safe WLU parameters.
-            </div>
-        `;
-    } else {
-        const severity = (t) => (t.hasAssessment && t.riskIndex >= 70 ? 2 : 0) + (t.totalJDS > 75 ? 1 : 0);
-        html += '<div class="hotlist-list">';
-        [...highRisk].sort((a, b) => severity(b) - severity(a) || (b.riskIndex || 0) - (a.riskIndex || 0)).forEach(teacher => {
-            const burnoutFlag = teacher.hasAssessment && teacher.riskIndex >= 70;
-            const overloadFlag = teacher.totalJDS > 75;
-            html += `
+                <i class="fas fa-check-circle" style="margin-right: 6px;"></i> No teacher is above 75 WLU this school year.
+            </div>` : `
+            <div class="hotlist-list">${overloaded.map((teacher) => `
                 <div class="hotlist-item hotlist-item--critical">
                     <div class="hotlist-item-left">
                         <span class="hotlist-code">${escapeDashboardHtml(teacher.fullName)} <small>${escapeDashboardHtml(teacher.teacherCode)}</small></span>
                         <span class="hotlist-flags">
-                            ${burnoutFlag ? `<span class="wl-badge wl-badge--overload"><i class="fas fa-heart-crack"></i> High burnout ${teacher.riskIndex}/100</span>` : ''}
-                            ${overloadFlag ? `<span class="wl-badge wl-badge--overload"><i class="fas fa-weight-hanging"></i> Overload ${teacher.totalJDS} WLU</span>` : `<span class="wl-badge wl-badge--neutral">${teacher.totalJDS} WLU</span>`}
-                            ${!teacher.hasAssessment ? '<span class="wl-badge wl-badge--neutral">MBI unassessed</span>' : ''}
+                            <span class="wl-badge wl-badge--overload"><i class="fas fa-weight-hanging"></i> Overload ${teacher.totalJDS} WLU</span>
+                            <span class="wl-badge wl-badge--neutral">${teacher.totalLoadHrs} hrs/week</span>
                         </span>
                     </div>
                     <div class="hotlist-item-right">
-                        <button class="hotlist-btn" type="button" onclick="window.location.href='burnout_reports_directory.html?tier=high'">
-                            <i class="fas fa-file-invoice"></i> Diagnostic
-                        </button>
+                        <a class="hotlist-btn" href="workload_report.html?id=${encodeURIComponent(teacher.id)}">
+                            <i class="fas fa-file-lines"></i> Workload report
+                        </a>
                     </div>
-                </div>
-            `;
-        });
-        html += '</div>';
-    }
+                </div>`).join('')}
+            </div>`;
 
-    html += `
-        <div class="hotlist-hidden-flag" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.85rem 1rem; display: flex; justify-content: space-between; align-items: center; margin-top: 1rem;">
-            <div class="hidden-flag-content" style="font-size: 0.83rem; color: #334155;">
-                <i class="fas fa-flag" style="color: #d97706; margin-right: 0.4rem;"></i> 
-                <strong>Hidden Strain Flag:</strong> ${hiddenStrain.length} Faculty entries report high emotional fatigue despite optimal WLU scores (&le;54 WLU).
-            </div>
-            <button class="hidden-flag-link" onclick="window.location.href='burnout_reports_directory.html?tier=moderate'" style="background: transparent; border: none; color: #0038A8; font-weight: 700; font-size: 0.82rem; cursor: pointer;">
-                Inspect Roster &rarr;
-            </button>
+    hotlistPanel.innerHTML = `
+        <div class="hotlist-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+            <h3 style="color: #dc2626; margin: 0; font-size: 1.2rem; font-weight: 700;">
+                <i class="fas fa-weight-hanging"></i> Overloaded Teachers
+            </h3>
+            <span style="background: #ffe4e6; color: #881337; border: 1px solid #fecdd3; padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.8rem; font-weight: 700;">
+                ${overloaded.length} Teacher${overloaded.length === 1 ? '' : 's'}
+            </span>
         </div>
+        ${list}
     `;
-
-    hotlistPanel.innerHTML = html;
 }
 
 // Display only: suggests moving ancillary duties from overloaded teachers to
-// underloaded ones, using the WLU weights from calculateWLUDetails. Teachers
-// whose latest assessment is High are never suggested for an extra duty.
+// underloaded ones, using the WLU weights from calculateWLUDetails. Workload
+// only: burnout results are private and never change what is suggested.
 const OVERLOAD_WLU = 75;
 const OPTIMAL_CEILING_WLU = 54;
 
@@ -542,9 +480,7 @@ function buildReallocationPlan(teachers) {
         .map((t) => ({ teacher: t, projected: t.totalJDS }))
         .sort((a, b) => b.projected - a.projected);
     const underloaded = teachers.filter((t) => t.totalJDS < 36);
-    const recipients = underloaded
-        .filter((t) => t.burnoutTier !== 'high')
-        .map((t) => ({ teacher: t, projected: t.totalJDS }));
+    const recipients = underloaded.map((t) => ({ teacher: t, projected: t.totalJDS }));
 
     const suggestions = [];
     donors.forEach((donor) => {
@@ -572,7 +508,7 @@ function buildReallocationPlan(teachers) {
         });
     });
 
-    return { suggestions, overloadedCount: donors.length, underloadedCount: underloaded.length, heldBackCount: underloaded.length - recipients.length };
+    return { suggestions, overloadedCount: donors.length, underloadedCount: underloaded.length };
 }
 
 function renderReallocationPlan(teachers) {
@@ -581,7 +517,7 @@ function renderReallocationPlan(teachers) {
     const summary = document.getElementById('reallocationSummary');
     if (!tableBody) return;
 
-    const { suggestions, overloadedCount, underloadedCount, heldBackCount } = buildReallocationPlan(teachers);
+    const { suggestions, overloadedCount, underloadedCount } = buildReallocationPlan(teachers);
 
     if (summary) {
         summary.innerHTML = `
@@ -594,13 +530,8 @@ function renderReallocationPlan(teachers) {
         if (overloadedCount === 0) intro.textContent = 'No teacher is above 75 WLU this school year, so no reallocation is needed.';
         else if (suggestions.length === 0) intro.textContent = underloadedCount === 0
             ? 'Some teachers are overloaded, but no underloaded teacher is available to take on their ancillary duties.'
-            : heldBackCount === underloadedCount
-            ? 'Some teachers are overloaded, but every underloaded teacher has a high burnout risk, so no extra duties are suggested.'
             : 'Some teachers are overloaded, but none of their recorded ancillary duties fit within an underloaded teacher\'s capacity (up to 54 WLU).';
         else intro.textContent = 'Each row moves one ancillary duty from an overloaded teacher (above 75 WLU) to an underloaded teacher (below 36 WLU), without pushing the receiving teacher past 54 WLU. Nothing changes until you press Apply; both teachers are then notified.';
-        if (overloadedCount && heldBackCount && heldBackCount < underloadedCount) {
-            intro.textContent += ` ${heldBackCount} underloaded ${heldBackCount === 1 ? 'teacher is' : 'teachers are'} left out because of a high burnout risk.`;
-        }
     }
 
     if (suggestions.length === 0) {
@@ -625,7 +556,6 @@ function renderReallocationPlan(teachers) {
                 <span class="realloc-name">${escapeDashboardHtml(s.recipient.fullName)}</span>
                 <span class="realloc-sub">${escapeDashboardHtml(s.recipient.teacherCode)}</span>
                 ${workloadBadge(s.recipientBefore)}
-                ${s.recipient.hasAssessment ? '' : '<span class="realloc-sub">Burnout not assessed yet</span>'}
             </td>
             <td data-label="Load Impact">
                 <span class="realloc-impact realloc-impact--down"><i class="fas fa-arrow-down"></i> ${s.donorBefore.toFixed(1)} &rarr; ${s.donorAfter.toFixed(1)} WLU</span>
@@ -678,176 +608,174 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('afterprint', () => document.body.classList.remove('print-reallocation'));
 });
 
-// Messages the teachers who have no burnout assessment yet. They get it in
-// their inbox, sent from the principal's account.
-async function sendAssessmentReminder(teachers, button) {
-    const plural = `${teachers.length} teacher${teachers.length === 1 ? '' : 's'}`;
-    const { data: status } = await window.supabaseClient.rpc('my_assessment_status');
-    if (status?.open === false) {
-        await window.showMessage('The burnout assessment is closed for this trimester, so teachers cannot answer it yet. The admin can open it.');
-        return;
-    }
-    if (!await window.askConfirm(`Send a message to ${plural} who have not taken the burnout assessment yet?`, { confirmLabel: 'Send reminder' })) return;
+// Notifies the teachers who have never taken the assessment. The database picks
+// them and answers only with how many there were.
+async function sendAssessmentReminder(pendingCount, button) {
+    const plural = (n) => `${n} teacher${n === 1 ? '' : 's'}`;
+    if (!await window.askConfirm(`Send a reminder to the ${plural(pendingCount)} who ${pendingCount === 1 ? 'has' : 'have'} not taken the burnout assessment yet? You will see how many were reminded, not who.`, { confirmLabel: 'Send reminder' })) return;
     button.disabled = true;
-    const { data: { session } } = await window.supabaseClient.auth.getSession();
-    const { error } = session
-        ? await window.supabaseClient.from('messages').insert(teachers.map((teacher) => ({
-            sender_id: session.user.id,
-            recipient_id: teacher.id,
-            content: '📌 Burnout assessment reminder\nPlease take the burnout risk assessment when you have a few minutes. Open Burnout Assessment from your menu to start.'
-        })))
-        : { error: { message: 'Please log in again.' } };
+    const { data: sent, error } = await window.supabaseClient.rpc('send_assessment_reminder');
     button.disabled = false;
-    await window.showMessage(error ? `The reminder was not sent. ${error.message}` : `Reminder sent to ${plural}.`);
+    if (error) await window.showMessage(`The reminder was not sent. ${window.schoolBurnout.problemText(error)}`);
+    else await window.showMessage(sent ? `Reminder sent to ${plural(sent)}.` : 'Every teacher has already taken the assessment, so no reminder was sent.');
 }
 
-function renderPulseCompliancePanel(teachers, completedCount, totalRiskSum) {
+function renderPulseCompliancePanel(burnout) {
     const pulsePanel = document.querySelector('.pulse-panel');
     if (!pulsePanel) return;
 
-    const totalFaculty = teachers.length;
-    const pendingCount = totalFaculty - completedCount;
-    const ratePercent = totalFaculty > 0 ? Math.round((completedCount / totalFaculty) * 100) : 0;
-    const avgExhaustion = completedCount > 0 ? Math.round(totalRiskSum / completedCount) : null;
-
-    pulsePanel.innerHTML = `
+    const heading = `
         <h3 style="color: #059669; margin: 0; font-size: 1.1rem; font-weight: 700;">
             <i class="fas fa-heartbeat"></i> MBI Pulse Response Rate
-        </h3>
-        
+        </h3>`;
+    if (burnout.assessed === null) {
+        pulsePanel.innerHTML = `${heading}
+        <p style="color: #64748b; font-size: 0.9rem; text-align: center; padding: 2rem 0; margin: 0;">${escapeDashboardHtml(burnout.note)}</p>`;
+        return;
+    }
+
+    const { assessed, notAssessed } = burnout;
+    const total = assessed + notAssessed;
+    const ratePercent = total > 0 ? Math.round((assessed / total) * 100) : 0;
+    const tier = burnout.ready ? window.riskTierFromIndex(burnout.averageRisk) : null;
+    const tierColor = { low: '#059669', moderate: '#b45309', high: '#dc2626' }[tier];
+
+    pulsePanel.innerHTML = `${heading}
         <div class="pulse-stats" style="display: flex; gap: 1.5rem; margin: 1rem 0;">
             <div class="pulse-stat">
-                <span class="pulse-number" style="color: #059669; font-size: 1.8rem; font-weight: 800; display: block;">${completedCount}</span>
+                <span class="pulse-number" style="color: #059669; font-size: 1.8rem; font-weight: 800; display: block;">${assessed}</span>
                 <span class="pulse-label" style="font-size: 0.8rem; color: #64748b; font-weight: 600;">Submitted</span>
-                <span class="pulse-detail" style="font-size: 0.75rem; color: #059669; font-weight: 700;">/ ${totalFaculty} (${ratePercent}%)</span>
+                <span class="pulse-detail" style="font-size: 0.75rem; color: #059669; font-weight: 700;">/ ${total} (${ratePercent}%)</span>
             </div>
             <div class="pulse-stat">
-                <span class="pulse-number" style="color: #dc2626; font-size: 1.8rem; font-weight: 800; display: block;">${pendingCount}</span>
+                <span class="pulse-number" style="color: #dc2626; font-size: 1.8rem; font-weight: 800; display: block;">${notAssessed}</span>
                 <span class="pulse-label" style="font-size: 0.8rem; color: #64748b; font-weight: 600;">Pending</span>
-                <span class="pulse-detail" style="font-size: 0.75rem; color: #dc2626; font-weight: 700;">(${100 - ratePercent}%)</span>
+                <span class="pulse-detail" style="font-size: 0.75rem; color: #dc2626; font-weight: 700;">(${total > 0 ? 100 - ratePercent : 0}%)</span>
             </div>
         </div>
 
-        <button type="button" id="sendAssessmentReminder" ${pendingCount ? '' : 'hidden'} style="width: 100%; padding: 0.75rem; background: #0038A8; color: white; border: none; border-radius: 8px; font-weight: 600; font-size: 0.88rem; cursor: pointer; transition: background 0.2s ease;">
-            <i class="fas fa-bell"></i> Send Reminder (${pendingCount} Pending)
+        <button type="button" id="sendAssessmentReminder" ${notAssessed ? '' : 'hidden'} style="width: 100%; padding: 0.75rem; background: #0038A8; color: white; border: none; border-radius: 8px; font-weight: 600; font-size: 0.88rem; cursor: pointer; transition: background 0.2s ease;">
+            <i class="fas fa-bell"></i> Send Reminder (${notAssessed} Pending)
         </button>
 
-        <div class="pulse-exhaustion" style="margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; font-size: 0.83rem;">
-            <span style="color: #475569;">Average System Exhaustion:</span> 
-            <span style="text-align: right;">
-                <strong style="color: ${avgExhaustion === null ? '#64748b' : (avgExhaustion > 60 ? '#dc2626' : '#059669')};">${avgExhaustion === null ? 'No assessments yet' : `${avgExhaustion}% ${avgExhaustion > 60 ? '(Elevated)' : '(Optimal)'}`}</strong>
-            </span>
+        <div class="pulse-exhaustion" style="margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid #f1f5f9; font-size: 0.83rem; color: #475569;">
+            ${burnout.ready
+                ? `<span style="display: flex; justify-content: space-between; align-items: center;">Average risk index: <strong style="color: ${tierColor};">${burnout.averageRisk.toFixed(1)} / 100 (${window.schoolBurnout.TIER_LABEL[tier]})</strong></span>`
+                : escapeDashboardHtml(burnout.note)}
         </div>
     `;
     const reminder = document.getElementById('sendAssessmentReminder');
-    reminder.addEventListener('click', () => sendAssessmentReminder(teachers.filter((teacher) => !teacher.hasAssessment), reminder));
+    reminder.addEventListener('click', () => sendAssessmentReminder(notAssessed, reminder));
 }
 
-async function renderPrincipalCharts(teachers, metrics) {
-    if (typeof Chart === 'undefined') return;
+// Shows a message in place of a chart, or the chart again when text is empty.
+function showChartMessage(canvasId, text) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas) return;
+    let message = canvas.parentElement.querySelector('.chart-message');
+    if (!message) {
+        message = document.createElement('p');
+        message.className = 'chart-message';
+        canvas.parentElement.appendChild(message);
+    }
+    message.textContent = text || '';
+    message.hidden = !text;
+    canvas.style.display = text ? 'none' : '';
+}
+
+const WORKLOAD_LEVEL_AXIS = [
+    { key: 'underload', label: 'Underload', range: 'below 36 WLU' },
+    { key: 'optimal', label: 'Optimal', range: '36 to 53 WLU' },
+    { key: 'high', label: 'High', range: '54 to 65 WLU' },
+    { key: 'maximized', label: 'Maximized', range: '66 to 75 WLU' },
+    { key: 'overload', label: 'Overload', range: 'above 75 WLU' }
+];
+
+function renderPrincipalCharts(burnout) {
+    distributionChartInstance?.destroy();
+    workloadChartInstance?.destroy();
+    distributionChartInstance = null;
+    workloadChartInstance = null;
+
+    const levels = WORKLOAD_LEVEL_AXIS.map((level) => ({
+        ...level,
+        average: burnout.levels.find((l) => l.level === level.key)?.average_risk ?? null
+    }));
+    const noLevels = levels.every((level) => level.average === null);
+    const chartProblem = typeof Chart === 'undefined' ? 'The charts could not be loaded. Check your connection and refresh.' : '';
+    showChartMessage('distributionChart', burnout.note || chartProblem);
+    showChartMessage('workloadChart', burnout.note || chartProblem
+        || (noLevels ? 'No workload level has at least 5 assessed teachers yet, so there are no averages to show.' : ''));
+    if (!burnout.ready || chartProblem) return;
 
     Chart.defaults.font.family = "'Inter', sans-serif";
     Chart.defaults.color = '#64748b';
 
-    // Doughnut: Faculty Burnout Risk Distribution (Latest assessment per teacher + Unassessed)
+    // Doughnut: teachers per risk level, from the school totals
     const distCanvas = document.getElementById('distributionChart');
     if (distCanvas) {
-        if (distributionChartInstance) distributionChartInstance.destroy();
-
-        let highCount = 0;
-        let moderateCount = 0;
-        let lowCount = 0;
-        let unassessedCount = 0;
-
-        (teachers || []).forEach(t => {
-            if (t.burnoutTier === 'high') highCount++;
-            else if (t.burnoutTier === 'moderate') moderateCount++;
-            else if (t.burnoutTier === 'low') lowCount++;
-            else unassessedCount++;
-        });
-
-        if (!teachers || teachers.length === 0) {
-            distCanvas.parentElement.innerHTML = `<div style="display:flex; align-items:center; justify-content:center; height:100%; min-height:220px; color:#94a3b8; font-size:0.9rem; font-weight:500;">No data available yet.</div>`;
-        } else {
-            distributionChartInstance = new Chart(distCanvas.getContext('2d'), {
-                type: 'doughnut',
-                data: {
-                    labels: ['High Risk (≥70)', 'Moderate Risk (40–69)', 'Low Risk (<40)', 'Unassessed'],
-                    datasets: [{
-                        data: [highCount, moderateCount, lowCount, unassessedCount],
-                        backgroundColor: ['#dc2626', '#f59e0b', '#059669', '#94a3b8'],
-                        borderWidth: 2,
-                        borderColor: '#ffffff'
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: {
-                            position: 'bottom',
-                            labels: { boxWidth: 12, padding: 12 }
-                        }
+        distributionChartInstance = new Chart(distCanvas.getContext('2d'), {
+            type: 'doughnut',
+            data: {
+                labels: ['High Risk (≥70)', 'Moderate Risk (40–69)', 'Low Risk (<40)', 'Not assessed'],
+                datasets: [{
+                    data: [burnout.high, burnout.moderate, burnout.low, burnout.notAssessed],
+                    backgroundColor: ['#dc2626', '#f59e0b', '#059669', '#94a3b8'],
+                    borderWidth: 2,
+                    borderColor: '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { boxWidth: 12, padding: 12 }
                     }
                 }
-            });
-        }
-    }
-
-    // Scatter: Workload vs. Exhaustion
-    const scatterCanvas = document.getElementById('workloadChart');
-    if (scatterCanvas) {
-        if (workloadChartInstance) workloadChartInstance.destroy();
-
-        const scatterPoints = [];
-        (teachers || []).forEach(t => {
-            if (t.hasAssessment && t.riskIndex != null) {
-                scatterPoints.push({
-                    x: t.totalLoadHrs || 0,
-                    y: t.riskIndex,
-                    isHighRisk: t.riskIndex >= 70,
-                    name: t.fullName || 'Teacher'
-                });
             }
         });
+    }
 
-        if (!teachers || teachers.length === 0 || scatterPoints.length === 0) {
-            scatterCanvas.parentElement.innerHTML = `<div style="display:flex; align-items:center; justify-content:center; height:100%; min-height:220px; color:#94a3b8; font-size:0.9rem; font-weight:500;">No data available yet.</div>`;
-        } else {
-            workloadChartInstance = new Chart(scatterCanvas.getContext('2d'), {
-                type: 'scatter',
-                data: {
-                    datasets: [{
-                        label: 'Teachers',
-                        data: scatterPoints,
-                        backgroundColor: function(context) {
-                            return context.raw?.isHighRisk ? '#C8102E' : '#0038A8';
-                        },
-                        pointRadius: 7,
-                        pointHoverRadius: 9
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            callbacks: {
-                                label: function(ctx) {
-                                    const pt = ctx.raw;
-                                    return `${pt.name}: ${pt.x} hrs/wk | Risk Index: ${pt.y}${pt.isHighRisk ? ' (High Risk)' : ''}`;
-                                }
-                            }
+    // Bars: average Risk Index per workload level. The database leaves out
+    // levels that would say too much about one teacher.
+    const barCanvas = document.getElementById('workloadChart');
+    if (barCanvas && !noLevels) {
+        const shown = (level) => (level.average === null ? 'not shown' : `about ${level.average}`);
+        barCanvas.setAttribute('role', 'img');
+        barCanvas.setAttribute('aria-label', `Average burnout risk index per workload level. ${levels.map((level) => `${level.label}: ${shown(level)}`).join('; ')}.`);
+        workloadChartInstance = new Chart(barCanvas.getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: levels.map((level) => [level.label, shown(level)]),
+                datasets: [{
+                    label: 'Average risk index',
+                    data: levels.map((level) => level.average),
+                    backgroundColor: '#0038A8',
+                    borderRadius: 4,
+                    maxBarThickness: 44
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        displayColors: false,
+                        callbacks: {
+                            title: (items) => `${levels[items[0].dataIndex].label} (${levels[items[0].dataIndex].range})`,
+                            label: (item) => `Average risk index: about ${item.raw}`
                         }
-                    },
-                    scales: {
-                        y: { title: { display: true, text: 'Burnout Risk Index' }, min: 0, max: 100 },
-                        x: { title: { display: true, text: 'Total Workload (Hours / Week)' }, beginAtZero: true }
                     }
+                },
+                scales: {
+                    y: { title: { display: true, text: 'Average Risk Index' }, min: 0, max: 100, ticks: { stepSize: 20 }, grid: { color: '#f1f5f9' } },
+                    x: { title: { display: true, text: 'Workload level' }, grid: { display: false } }
                 }
-            });
-        }
+            }
+        });
     }
 }
 

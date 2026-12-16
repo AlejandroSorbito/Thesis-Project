@@ -59,7 +59,7 @@
                 </a>
                 <a href="#section-hotlist" class="app-sidebar-link">
                     <i class="fas fa-triangle-exclamation"></i>
-                    <span>High-Risk Hotlist</span>
+                    <span>Overloaded Teachers</span>
                 </a>
                 <a href="#section-class-sections" class="app-sidebar-link">
                     <i class="fas fa-layer-group"></i>
@@ -256,13 +256,14 @@
                             <span class="badge-subscale-pill">
                                 MBI-ES Standardized
                             </span>
-                            <a href="burnout_reports_directory.html?tier=unassessed" id="burnout-unassessed-pill" style="background:#f1f5f9; color:#475569; border:1px solid #cbd5e1; border-radius:20px; padding:0.2rem 0.7rem; font-size:0.76rem; font-weight:700; text-decoration:none;">
-                                <span id="burnout-count-unassessed">0</span> Unassessed
-                            </a>
+                            <span id="burnout-unassessed-pill" style="background:#f1f5f9; color:#475569; border:1px solid #cbd5e1; border-radius:20px; padding:0.2rem 0.7rem; font-size:0.76rem; font-weight:700;">
+                                <span id="burnout-count-unassessed">&mdash;</span> Not assessed
+                            </span>
                         </div>
                         <p style="margin: 0; font-size: 0.9rem; color: #64748b;">
-                            Proactive risk profiling evaluated per trimester (EE, DP, PA subscales) paired with quantified eSF7 workload metrics.
+                            Totals for your school from each teacher's latest assessment (EE, DP and PA scores). They do not show which teacher a result belongs to.
                         </p>
+                        <p class="burnout-results-note" id="burnoutResultsNote" role="status" hidden></p>
                     </div>
 
                     <div class="burnout-cards-grid">
@@ -273,13 +274,13 @@
                                 <span class="burnout-card-badge">Low Burnout Risk</span>
                             </div>
                             <div class="burnout-card-body">
-                                <span class="burnout-card-count" id="burnout-count-low">0</span>
+                                <span class="burnout-card-count" id="burnout-count-low">&mdash;</span>
                                 <h3 class="burnout-card-title">Low Stress / High Efficacy</h3>
                                 <p class="burnout-card-desc">Faculty showing low Emotional Exhaustion (&le;16), low Depersonalization (&le;6), and high Personal Accomplishment (&ge;37). Workload is well-managed.</p>
                             </div>
                             <div class="burnout-card-footer">
                                 <button class="burnout-card-btn" id="btnViewLowBurnout" type="button" onclick="window.location.href='burnout_reports_directory.html?tier=low'">
-                                    View Roster <i class="fas fa-arrow-right"></i>
+                                    View Reports <i class="fas fa-arrow-right"></i>
                                 </button>
                             </div>
                         </div>
@@ -291,13 +292,13 @@
                                 <span class="burnout-card-badge">Moderate Burnout Risk</span>
                             </div>
                             <div class="burnout-card-body">
-                                <span class="burnout-card-count" id="burnout-count-moderate">0</span>
+                                <span class="burnout-card-count" id="burnout-count-moderate">&mdash;</span>
                                 <h3 class="burnout-card-title">Moderate Strain</h3>
                                 <p class="burnout-card-desc">Faculty with moderate Emotional Exhaustion (17–26) or Depersonalization (7–12). Early workload adjustment prevents chronic fatigue.</p>
                             </div>
                             <div class="burnout-card-footer">
                                 <button class="burnout-card-btn" id="btnViewModBurnout" type="button" onclick="window.location.href='burnout_reports_directory.html?tier=moderate'">
-                                    Monitor Trends <i class="fas fa-arrow-right"></i>
+                                    View Reports <i class="fas fa-arrow-right"></i>
                                 </button>
                             </div>
                         </div>
@@ -309,13 +310,13 @@
                                 <span class="burnout-card-badge">High Burnout Risk</span>
                             </div>
                             <div class="burnout-card-body">
-                                <span class="burnout-card-count" id="burnout-count-high">0</span>
+                                <span class="burnout-card-count" id="burnout-count-high">&mdash;</span>
                                 <h3 class="burnout-card-title">Critical Fatigue</h3>
                                 <p class="burnout-card-desc">Faculty scoring high Emotional Exhaustion (&ge;27), high Depersonalization (&ge;13), and low Personal Accomplishment (&le;30). Priority intervention needed.</p>
                             </div>
                             <div class="burnout-card-footer">
                                 <button class="burnout-card-btn" id="btnViewHighBurnout" type="button" onclick="window.location.href='burnout_reports_directory.html?tier=high'">
-                                    Review Interventions <i class="fas fa-arrow-right"></i>
+                                    View Reports <i class="fas fa-arrow-right"></i>
                                 </button>
                             </div>
                         </div>
@@ -384,16 +385,15 @@
                         <div class="chart-header">
                             <h4 class="chart-title"><i class="fas fa-circle" style="color: #0038A8; font-size: 0.6rem;"></i> Workload vs. Exhaustion</h4>
                             <div class="chart-legend" style="font-size: 0.85rem;">
-                                <span style="color: #0038A8; margin-right: 10px;">● Teacher</span>
-                                <span style="color: #C8102E;">■ High Risk</span>
+                                <span style="color: #64748b;">Average risk index per workload level</span>
                             </div>
                         </div>
                         <div class="chart-body" style="background: none; border: none;">
                             <canvas id="workloadChart"></canvas>
                         </div>
                         <div class="chart-footer chart-footer--split">
-                            <span style="color: #94a3b8;">&mdash; R.A. 4670 Mandated Max (40 hrs)</span>
-                            <button class="module-btn module-btn--outline" id="btnExportChartData" style="width: auto; padding: 0.4rem 1rem;" type="button">
+                            <span style="color: #64748b;">Averages are rounded to the nearest 5. Levels with too few assessed teachers are not shown, to keep results private.</span>
+                            <button class="module-btn module-btn--outline" id="btnExportChartData" style="width: auto; flex-shrink: 0; white-space: nowrap; padding: 0.4rem 1rem;" type="button">
                                 <i class="fas fa-download"></i> Export Data
                             </button>
                         </div>
@@ -417,7 +417,7 @@
                             <i class="fas fa-lightbulb" style="color: #f59e0b;"></i> Data-Driven Recommendations
                         </h2>
                         <span class="recommendations-subtitle" style="color: #475569; font-size: 0.9rem;">
-                            Proactive task reallocation based on objective eSF7 workload and MBI-ES balance metrics.
+                            Proactive task reallocation based on recorded eSF7 workload only. Burnout results are private and are not used here.
                         </span>
                     </div>
 
@@ -481,31 +481,21 @@
                     </div>
                 </section>
 
-                <!-- SECTION 6: HOTLIST & SIDE CARDS -->
+                <!-- SECTION 6: OVERLOADED TEACHERS & SIDE CARDS -->
                 <section id="section-hotlist" class="hotlist-row" style="margin-top: 2.5rem;">
-                    <!-- LEFT: HIGH RISK HOTLIST -->
+                    <!-- LEFT: OVERLOADED TEACHERS (workload only) -->
                     <div class="hotlist-panel" style="background: #fff; padding: 1.5rem; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px rgba(15, 23, 42, 0.05);">
                         <div class="hotlist-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
                             <h4 style="margin: 0; color: #dc2626; font-size: 1.1rem; display: flex; align-items: center; gap: 0.5rem;">
-                                <i class="fas fa-exclamation-triangle"></i> High Risk Teacher Hotlist
+                                <i class="fas fa-weight-hanging"></i> Overloaded Teachers
                             </h4>
                             <span class="hotlist-badge" style="background: #fee2e2; color: #dc2626; font-weight: 700; font-size: 0.8rem; padding: 0.25rem 0.65rem; border-radius: 999px;">
-                                0 Alerts
+                                0 Teachers
                             </span>
                         </div>
 
                         <div style="padding: 1.5rem; text-align: center; color: #64748b; font-size: 0.9rem;">
-                            No high risk faculty alerts recorded.
-                        </div>
-
-                        <div class="hotlist-hidden-flag" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.85rem 1rem; display: flex; justify-content: space-between; align-items: center; margin-top: 1rem;">
-                            <div class="hidden-flag-content" style="font-size: 0.83rem; color: #334155;">
-                                <i class="fas fa-flag" style="color: #64748b; margin-right: 0.4rem;"></i>
-                                <strong>Hidden Strain Flag:</strong> No hidden strain detected among faculty members.
-                            </div>
-                            <button class="hidden-flag-link" id="btnInspectHiddenStrain" type="button" style="background: transparent; border: none; color: #0038A8; font-weight: 700; font-size: 0.82rem; cursor: pointer;">
-                                Inspect Roster &rarr;
-                            </button>
+                            Loading workload records...
                         </div>
                     </div>
 
@@ -515,7 +505,7 @@
                             <h3 style="color: #059669; margin: 0; font-size: 1.1rem; font-weight: 700;">
                                 <i class="fas fa-heartbeat"></i> MBI Pulse Response Rate
                             </h3>
-                            <p style="color: #64748b; font-size: 0.9rem; text-align: center; padding: 2rem 0; margin: 0;">No pulse check-ins recorded this week.</p>
+                            <p style="color: #64748b; font-size: 0.9rem; text-align: center; padding: 2rem 0; margin: 0;">Loading assessment totals...</p>
                         </div>
                     </div>
                 </section>
@@ -609,9 +599,9 @@
                                 <div class="report-card-icon burnout-icon">
                                     <i class="fas fa-user-shield"></i>
                                 </div>
-                                <span class="report-type-badge badge-anonymized">ANONYMIZED DIAGNOSTIC</span>
+                                <span class="report-type-badge badge-anonymized">LISTED BY REPORT NUMBER</span>
                                 <h4>Burnout Diagnostic Reports</h4>
-                                <p>Access privacy-protected Maslach Burnout Inventory (MBI-ES) subscale scores and risk diagnostics across all faculty.</p>
+                                <p>See the Maslach Burnout Inventory (MBI-ES) scores and risk level of each result at your school, without names or teacher codes.</p>
                             </div>
                             <button class="btn-outline" id="openBurnoutReportBtn" type="button">
                                 <i class="fas fa-shield-alt"></i> View All Diagnostic Reports
@@ -666,6 +656,7 @@
     <script src="../../static/js/profileCompletionReminder.js"></script>
     <script src="../../static/js/activityLog.js"></script>
     <script src="../../static/js/alertPreferences.js"></script>
+    <script src="../../static/js/schoolBurnout.js"></script>
     <script src="../../static/js/principalRequests.js"></script>
     <script src="../../static/js/principalDashboard.js"></script>
     <script src="../../static/js/schoolRegistry.js"></script>

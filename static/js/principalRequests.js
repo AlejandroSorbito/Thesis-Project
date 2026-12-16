@@ -11,6 +11,8 @@
     const KIND_LABEL = { leave: 'Leave', reallocation: 'Workload reallocation', reupload: 'Reopen class program' };
     const STATUS_LABEL = { pending: 'Pending', approved: 'Approved', declined: 'Declined', cancelled: 'Cancelled by teacher' };
     const NO_MOVE = '';
+    // Named one by one so nothing about a teacher's burnout is ever loaded here.
+    const REQUEST_COLUMNS = 'id, teacher_id, kind, status, leave_type, start_date, end_date, substitute_id, school_year, term, duty_id, duty_title, duty_hours, proposed_assignee_id, effective_date, reason, workload_snapshot, decision_note, decided_at, duty_moved_to, created_at';
 
     let teachersById = new Map();
     let requests = [];
@@ -49,9 +51,6 @@
         return hours * (special ? 2.0 : 1.5);
     }
 
-    // Their latest assessment is High, so an extra duty is not suggested.
-    const hasHighBurnout = (id) => teachersById.get(id)?.burnoutTier === 'high';
-
     function badge(wlu) {
         const level = window.workloadLevel(wlu);
         return el('span', `wl-badge wl-badge--${level.badge}`, level.label);
@@ -85,7 +84,6 @@
             const after = (receiver.totalJDS || 0) + wlu;
             container.appendChild(impactLine(nameOf(moveTo), receiver.totalJDS || 0, after));
             if (after > 75) container.appendChild(el('p', 'request-impact-warn', `${nameOf(moveTo)} would be overloaded (above 75 WLU). Consider someone else.`));
-            if (hasHighBurnout(moveTo)) container.appendChild(el('p', 'request-impact-warn', `${nameOf(moveTo)} has a high burnout risk. Consider someone else.`));
         }
     }
 
@@ -105,7 +103,6 @@
             if (request.effective_date) rows.push(['Effective', formatDate(request.effective_date)]);
         }
         if (request.workload_snapshot) rows.push(['Workload when filed', request.workload_snapshot]);
-        if (request.burnout_snapshot) rows.push(['Latest burnout result', request.burnout_snapshot]);
         rows.push(['Reason', request.reason]);
         return rows;
     }
@@ -168,10 +165,10 @@
                 .sort((a, b) => (a.totalJDS || 0) - (b.totalJDS || 0))
                 .forEach((t) => {
                     const level = window.workloadLevel(t.totalJDS || 0);
-                    moveSelect.appendChild(new Option(`${nameOf(t.id)} · ${(t.totalJDS || 0).toFixed(1)} WLU (${level.label})${hasHighBurnout(t.id) ? ' · High burnout risk' : ''}`, t.id));
+                    moveSelect.appendChild(new Option(`${nameOf(t.id)} · ${(t.totalJDS || 0).toFixed(1)} WLU (${level.label})`, t.id));
                 });
             const proposed = request.proposed_assignee_id && teachersById.has(request.proposed_assignee_id) ? request.proposed_assignee_id : null;
-            const lightest = [...moveSelect.options].find((o) => o.value && o.value !== request.teacher_id && !hasHighBurnout(o.value));
+            const lightest = [...moveSelect.options].find((o) => o.value && o.value !== request.teacher_id);
             moveSelect.value = proposed || (dutyWlu(request) && lightest ? lightest.value : NO_MOVE);
             form.appendChild(label);
             form.appendChild(moveSelect);
@@ -216,7 +213,7 @@
                 return;
             }
             const moveTo = approveIt && moveSelect && !moveSelect.disabled ? moveSelect.value : NO_MOVE;
-            if (approveIt && moveTo && !await window.askConfirm(`Approve and move "${request.duty_title}" from ${nameOf(request.teacher_id)} to ${nameOf(moveTo)}? ${hasHighBurnout(moveTo) ? `${nameOf(moveTo)} has a high burnout risk. ` : ''}Both teachers will be notified.`)) return;
+            if (approveIt && moveTo && !await window.askConfirm(`Approve and move "${request.duty_title}" from ${nameOf(request.teacher_id)} to ${nameOf(moveTo)}? Both teachers will be notified.`)) return;
             approve.disabled = true;
             decline.disabled = true;
             const { error } = await db().rpc('decide_teacher_request', {
@@ -276,7 +273,7 @@
         if (!list) return;
         const { data, error } = await db()
             .from('teacher_requests')
-            .select('*')
+            .select(REQUEST_COLUMNS)
             .order('created_at', { ascending: false })
             .limit(200);
         if (error) {

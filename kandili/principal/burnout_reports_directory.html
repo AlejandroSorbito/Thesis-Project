@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Burnout Diagnostic Directory &bull; Kandili Workspace</title>
+    <title>Burnout Reports &bull; Kandili Workspace</title>
 
     <!-- Google Fonts & Font Awesome -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -97,7 +97,7 @@
                         <i class="fas fa-arrow-left"></i>
                         <span>Dashboard</span>
                     </button>
-                    <div class="theme-nav__title">Burnout Diagnostic Directory</div>
+                    <div class="theme-nav__title">Burnout Reports</div>
                 </div>
                 <div class="theme-nav__actions">
                     <span class="theme-nav__date"><i class="far fa-calendar-alt"></i></span>
@@ -115,32 +115,32 @@
                     <div class="directory-header-main">
                         <div>
                             <span class="badge-anonymized-tag">
-                                <i class="fas fa-shield-alt"></i> R.A. 10173 STRICT ANONYMIZATION ACTIVE
+                                <i class="fas fa-user-shield"></i> No names, teacher codes, departments or dates are shown
                             </span>
                             <h2 class="directory-title">
-                                <i class="fas fa-heart-pulse icon-purple"></i> Anonymized Burnout Diagnostics (MBI-ES)
+                                <i class="fas fa-heart-pulse icon-purple"></i> Burnout Results by Report Number (MBI-ES)
                             </h2>
                             <p class="directory-sub">
-                                Standardized Emotional Exhaustion (EE), Depersonalization (DP), and Personal Accomplishment (PA) assessments.
+                                Each teacher's latest Emotional Exhaustion (EE), Depersonalization (DP) and Personal Accomplishment (PA) scores. Report numbers are random and a teacher gets a new one with every assessment.
                             </p>
+                            <p class="directory-sub directory-counts" id="burnoutCountsNote" role="status"></p>
                         </div>
                         <div class="directory-count-badge">
-                            <span id="visibleBurnoutCount">0</span> Diagnostics Filtered
+                            <span id="visibleBurnoutCount">0</span> Shown
                         </div>
                     </div>
 
                     <div class="directory-toolbar">
                         <div class="search-input-wrapper">
                             <i class="fas fa-search search-icon"></i>
-                            <input type="text" id="burnoutSearch" class="search-input" placeholder="Search Teacher Code (e.g., TCH-012)..." />
+                            <input type="text" aria-label="Search report number" id="burnoutSearch" class="search-input" placeholder="Search report number (e.g. 7F3A9-C21E0)..." />
                         </div>
                         <div class="filter-select-wrapper">
-                            <select id="burnoutTierFilter" class="filter-select">
+                            <select id="burnoutTierFilter" class="filter-select" aria-label="Show one risk level">
                                 <option value="all">All Risk Tiers</option>
                                 <option value="high">High Risk (Critical Fatigue)</option>
                                 <option value="moderate">Moderate Risk (Early Strain)</option>
                                 <option value="low">Low Risk (Healthy Balance)</option>
-                                <option value="unassessed">Unassessed (No Submission)</option>
                             </select>
                         </div>
                     </div>
@@ -152,25 +152,26 @@
                         <table class="directory-table">
                             <thead>
                                 <tr>
-                                    <th>Teacher Code</th>
+                                    <th>Report No.</th>
                                     <th>Emotional Exhaustion (EE)</th>
                                     <th>Depersonalization (DP)</th>
                                     <th>Personal Accomplishment (PA)</th>
-                                    <th>Burnout Tier</th>
+                                    <th>Burnout Risk</th>
+                                    <th>Trimester</th>
                                     <th class="text-right">Action</th>
                                 </tr>
                             </thead>
                             <tbody id="burnoutTableBody">
-                                <tr><td colspan="6" style="text-align:center; color:#64748b; padding:2rem;">No records found.</td></tr>
+                                <tr><td colspan="7" class="directory-message">Loading results...</td></tr>
                             </tbody>
                         </table>
                     </div>
 
                     <!-- Empty State Feedback -->
                     <div id="noBurnoutResults" class="directory-empty-state" style="display: none;">
-                        <i class="fas fa-user-shield"></i>
-                        <h4>No diagnostic assessments match your filter</h4>
-                        <p>Verify the anonymized teacher code or change the risk tier selection.</p>
+                        <i class="fas fa-magnifying-glass"></i>
+                        <h4>No results match your filter</h4>
+                        <p>Check the report number or choose another risk level.</p>
                     </div>
                 </div>
 
@@ -197,6 +198,7 @@
     <script src="../../static/js/logout.js"></script>
     <script src="../../js/sidebarToggle.js"></script>
     <script src="../../static/js/workloadManager.js"></script>
+    <script src="../../static/js/schoolBurnout.js"></script>
     <script src="../../static/js/burnoutDirectory.js"></script>
     <script src="../../static/js/backNavigation.js"></script>
 </body>

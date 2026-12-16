@@ -1,4 +1,5 @@
-// Teacher workload and wellness report.
+// Teacher workload and wellness report. The burnout part is shown only to the
+// teacher it belongs to; anyone else sees the workload and a privacy note.
 
 document.addEventListener('DOMContentLoaded', async () => {
     // Setup print handler
@@ -131,6 +132,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         const totalWorkloadHours = Number(wlu.totalHours || 0);
         const totalWlu = Number(wlu.totalJDS || 0);
 
+        const isOwnReport = targetUserId === session.user.id;
+
         // Fetch Burnout Assessments (order by created_at desc)
         let assessmentQuery = window.supabaseClient
             .from('burnout_assessments')
@@ -143,10 +146,13 @@ document.addEventListener('DOMContentLoaded', async () => {
             assessmentQuery = assessmentQuery.order('created_at', { ascending: false });
         }
 
-        const { data: assessments, error: assessError } = await assessmentQuery;
+        const { data: assessments, error: assessError } = isOwnReport ? await assessmentQuery : { data: [], error: null };
         if (assessError) {
             console.error('[TeacherReport] Assessment fetch error:', assessError.message);
         }
+
+        // A link to one assessment that comes back empty belongs to someone else.
+        const showBurnout = isOwnReport && !(targetAssessmentId && !assessments?.length);
 
         // Classify overall burnout status using unified window.classifyBurnoutStatus(teacher)
         enrichedProfile.burnout_assessments = assessments || [];
@@ -213,6 +219,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         setTxt('reportWsiScore', wsiValue != null ? String(wsiValue) : '—');
         setTxt('assessmentDate', assessmentDateStr);
         setTxt('assessmentCycle', assessmentCycle);
+
+        if (!showBurnout) {
+            document.querySelectorAll('[data-burnout-result]').forEach((el) => { el.hidden = true; });
+            document.getElementById('burnoutPrivateNotice').hidden = false;
+            return;
+        }
 
         // Tier Badge Styling Convention (matching Principal KPI & Burnout Directory)
         const getTierBadgeInfo = (tier) => {

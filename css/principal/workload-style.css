@@ -398,6 +398,31 @@
     width: 100%;
 }
 
+/* Shown instead of a chart when there is nothing to plot */
+.chart-message {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    margin: 0;
+    padding: 0 1rem;
+    text-align: center;
+    color: #64748b;
+    font-size: 0.9rem;
+}
+.chart-message[hidden] { display: none; }
+
+.burnout-results-note {
+    margin: 0.75rem 0 0;
+    padding: 0.65rem 0.9rem;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    background: #eff6ff;
+    color: #1e3a8a;
+    font-size: 0.86rem;
+}
+.burnout-results-note[hidden] { display: none; }
+
 .chart-footer {
     display: flex;
     align-items: center;
@@ -833,6 +858,7 @@
     font-size: 0.82rem;
     cursor: pointer;
     white-space: nowrap;
+    text-decoration: none;
 }
 .hotlist-btn:hover { background: #fff1f2; }
 

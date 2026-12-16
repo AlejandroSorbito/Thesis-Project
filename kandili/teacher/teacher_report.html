@@ -143,7 +143,7 @@
                                 <div><strong>Teacher Code:</strong> <span class="teacher-code-badge" id="reportTeacherCode">—</span></div>
                                 <div><strong>Report ID:</strong> <span id="reportId">—</span></div>
                                 <div><strong>Generated:</strong> <span id="reportGeneratedDate">—</span></div>
-                                <div><strong>Status:</strong> <span class="status-badge-support" id="reportStatusBadge">—</span></div>
+                                <div data-burnout-result><strong>Status:</strong> <span class="status-badge-support" id="reportStatusBadge">—</span></div>
                             </div>
                         </header>
 
@@ -159,13 +159,19 @@
                                 <div><strong>School / Campus:</strong> <span id="facultySchool">—</span></div>
                                 <div><strong>Weekly Workload:</strong> <span id="reportWorkloadHours">0.0 hrs</span> (<span id="reportWluScore">0.0 WLU</span>)</div>
                                 <div><strong>Workload Strain Index (WSI):</strong> <span id="reportWsiScore">—</span></div>
-                                <div><strong>Assessment Date:</strong> <span id="assessmentDate">—</span></div>
-                                <div><strong>Assessment Cycle:</strong> <span id="assessmentCycle">&mdash;</span></div>
+                                <div data-burnout-result><strong>Assessment Date:</strong> <span id="assessmentDate">—</span></div>
+                                <div data-burnout-result><strong>Assessment Cycle:</strong> <span id="assessmentCycle">&mdash;</span></div>
                             </div>
                         </section>
 
+                        <!-- Shown instead of the burnout parts to anyone but the teacher -->
+                        <section class="report-section" id="burnoutPrivateNotice" hidden>
+                            <h3 class="section-heading"><i class="fas fa-lock"></i> Burnout Results</h3>
+                            <p class="report-private-notice">These results are private. Only the teacher who took the assessment can see them.</p>
+                        </section>
+
                         <!-- Diagnostic Executive Summary -->
-                        <section class="report-section">
+                        <section class="report-section" data-burnout-result>
                             <h3 class="section-heading"><i class="fas fa-heartbeat"></i> Faculty Well-being &amp; Capacity Profile</h3>
                             <div class="summary-highlight-box positive-frame">
                                 <div class="summary-score-column">
@@ -176,14 +182,14 @@
                                     </div>
                                 </div>
                                 <div class="summary-text-column">
-                                    <h4 id="summaryHeading">Overall Burnout Risk: UNASSESSED</h4>
+                                    <h4 id="summaryHeading">Overall Burnout Risk</h4>
                                     <p id="summaryText">—</p>
                                 </div>
                             </div>
                         </section>
 
                         <!-- MBI Diagnostic Breakdown Table -->
-                        <section class="report-section">
+                        <section class="report-section" data-burnout-result>
                             <h3 class="section-heading"><i class="fas fa-list-ol"></i> MBI-ES Well-being Dimension Breakdown</h3>
                             <div class="report-table-wrapper">
                                 <table class="report-table">
@@ -199,7 +205,7 @@
                                         <tr style="background: #f8fafc;">
                                             <td><strong>Overall Burnout Risk Assessment</strong></td>
                                             <td><strong id="scoreOverallRisk">—</strong></td>
-                                            <td><span class="badge-risk" id="badgeOverallRisk">UNASSESSED</span></td>
+                                            <td><span class="badge-risk" id="badgeOverallRisk">—</span></td>
                                             <td>DepEd MBI-ES Risk Classification</td>
                                         </tr>
                                         <tr>
@@ -241,7 +247,7 @@
                         </section>
 
                         <!-- Formula Breakdown Section with Explicit Hidden Task Factoring -->
-                        <section class="report-section">
+                        <section class="report-section" data-burnout-result>
                             <h3 class="section-heading"><i class="fas fa-calculator"></i> Workload &amp; Hidden Task Index Calculation</h3>
                             <div class="formula-box">
                                 <p class="formula-title">Calculated Sustainability Equation (DepEd Magna Carta Ratio):</p>

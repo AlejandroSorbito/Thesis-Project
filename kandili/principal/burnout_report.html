@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Anonymized Burnout Diagnostic Report &bull; Kandili Workspace</title>
+    <title>Burnout Report &bull; Kandili Workspace</title>
 
     <!-- Google Fonts & Font Awesome -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -24,9 +24,9 @@
         <div class="theme-nav__brand">
             <button class="nav-back-pill" id="btnBackDirectory" type="button" aria-label="Back to Directory">
                 <i class="fas fa-arrow-left"></i>
-                <span>Directory</span>
+                <span>Burnout Reports</span>
             </button>
-            <div class="theme-nav__title">Diagnostic Reports</div>
+            <div class="theme-nav__title">Burnout Report</div>
         </div>
         <div class="theme-nav__actions">
             <span class="theme-nav__date"><i class="far fa-calendar-alt"></i></span>
@@ -43,7 +43,7 @@
         <div class="report-actions no-print">
             <div>
                 <span class="badge-anonymized-doc">
-                    <i class="fas fa-user-shield"></i> ANONYMIZED MBI-ES DOCUMENT
+                    <i class="fas fa-user-shield"></i> Listed by report number only
                 </span>
                 <h2 class="report-title">Burnout Risk Diagnostic</h2>
             </div>
@@ -67,27 +67,23 @@
                     <h3 class="report-dept-title" id="diagnosticSchool">Kandili Faculty Wellness</h3>
                 </div>
                 <h4 class="report-sub-title">Maslach Burnout Inventory for Educators (MBI-ES) Diagnostic</h4>
-                <p class="report-meta">Protected under R.A. 10173 (Data Privacy Act) &bull; Assessed <span id="diagnosticAssessedDate">-</span> &bull; Generated <span id="diagnosticGeneratedDate"></span></p>
+                <p class="report-meta">Generated <span id="diagnosticGeneratedDate"></span></p>
             </div>
 
             <div class="profile-metrics-grid">
                 <div>
                     <table class="profile-info-table">
                         <tr>
-                            <td class="info-label">Teacher Code:</td>
-                            <td class="info-val"><code class="code-highlight" id="diagnosticTeacherCode"></code></td>
+                            <td class="info-label">Report No.:</td>
+                            <td class="info-val"><code class="code-highlight" id="diagnosticReportNo"></code></td>
                         </tr>
                         <tr>
-                            <td class="info-label">Identification:</td>
-                            <td class="info-val text-success"><i class="fas fa-check-circle"></i> Teacher code only, no name</td>
+                            <td class="info-label">Trimester:</td>
+                            <td class="info-val" id="diagnosticTerm"></td>
                         </tr>
                         <tr>
-                            <td class="info-label">Department:</td>
-                            <td class="info-val" id="diagnosticDept"></td>
-                        </tr>
-                        <tr>
-                            <td class="info-label">Weekly Workload:</td>
-                            <td class="info-val" id="diagnosticHours"></td>
+                            <td class="info-label">Teacher:</td>
+                            <td class="info-val">Not shown</td>
                         </tr>
                     </table>
                 </div>
@@ -133,7 +129,7 @@
                 </div>
             </div>
 
-            <h4 class="section-title section-title--spaced"><i class="fas fa-shield-heart icon-purple"></i> 2. Suggested Support</h4>
+            <h4 class="section-title section-title--spaced"><i class="fas fa-shield-heart icon-purple"></i> 2. Suggested Support for All Teachers</h4>
             <div class="relief-box">
                 <ul class="relief-list" id="reliefStrategiesList"></ul>
             </div>
@@ -143,11 +139,6 @@
                     <div class="signature-line"></div>
                     <strong>Prepared by</strong>
                     <span>School Principal</span>
-                </div>
-                <div>
-                    <div class="signature-line"></div>
-                    <strong>Acknowledged by</strong>
-                    <span>Teacher</span>
                 </div>
             </div>
 
@@ -172,7 +163,7 @@
     <script src="../../static/js/authGuard.js" data-allowed-roles="principal"></script>
     <script src="../../static/js/logout.js"></script>
     <script src="../../static/js/workloadManager.js"></script>
-    <!-- Dynamic Diagnostic Logic -->
+    <script src="../../static/js/schoolBurnout.js"></script>
     <script src="../../js/burnoutReport.js"></script>
 </body>
 </html>

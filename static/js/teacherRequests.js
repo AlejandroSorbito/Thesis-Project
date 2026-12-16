@@ -129,8 +129,7 @@
             end_date: endDate,
             substitute_id: substituteId || null,
             reason,
-            workload_snapshot: snapshot('modal-current-load'),
-            burnout_snapshot: snapshot('modal-exhaustion-index')
+            workload_snapshot: snapshot('modal-current-load')
         });
         if (!filed) return false;
 
@@ -387,8 +386,7 @@
                 proposed_assignee_id: assigneeInput?.dataset.id || null,
                 effective_date: effectiveDate,
                 reason: remarks,
-                workload_snapshot: snapshot('modal-current-load'),
-                burnout_snapshot: snapshot('modal-exhaustion-index')
+                workload_snapshot: snapshot('modal-current-load')
             });
             if (!filed) return;
 

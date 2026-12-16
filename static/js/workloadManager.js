@@ -264,10 +264,10 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 /**
- * One teacher's profile with this school year's workload rows and their
- * burnout assessments, for the principal's report pages. Pass schoolYear
- * null to keep every year's rows. Refuses teachers outside the principal's
- * school.
+ * One teacher's profile with this school year's workload rows, for the
+ * principal's report pages. Pass schoolYear null to keep every year's rows.
+ * Refuses teachers outside the principal's school. Burnout results are never
+ * loaded with a profile; principals get them from static/js/schoolBurnout.js.
  */
 window.fetchTeacherForPrincipal = async function (teacherId, schoolYear = window.currentSchoolYear()) {
     if (!window.supabaseClient) return { teacher: null, error: 'Supabase client not loaded.' };
@@ -283,8 +283,7 @@ window.fetchTeacherForPrincipal = async function (teacherId, schoolYear = window
             .select(`
                 *,
                 teaching_loads ( * ),
-                ancillary_duties ( * ),
-                burnout_assessments ( risk_index, ee_score, dp_score, pa_score, created_at )
+                ancillary_duties ( * )
             `)
             .eq('id', teacherId)
             .maybeSingle()
@@ -332,8 +331,7 @@ window.fetchScopedTeachersForPrincipal = async function (schoolYear = window.cur
         .select(`
             id, first_name, last_name, department, role, teacher_code, school, class_program,
             teaching_loads ( minutes_per_week, school_year ),
-            ancillary_duties ( * ),
-            burnout_assessments ( risk_index, ee_score, dp_score, pa_score, created_at )
+            ancillary_duties ( * )
         `)
         .eq('role', 'teacher');
 

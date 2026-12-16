@@ -1,4 +1,4 @@
-/* ANONYMIZED BURNOUT REPORTS DIRECTORY STYLES */
+/* BURNOUT REPORTS DIRECTORY STYLES */
 
 .directory-canvas {
     padding: 2rem;
@@ -35,10 +35,8 @@
     border: 1px solid #e9d5ff;
     padding: 0.25rem 0.65rem;
     border-radius: 999px;
-    font-size: 0.72rem;
-    font-weight: 800;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    font-size: 0.78rem;
+    font-weight: 700;
 }
 
 .directory-title {
@@ -60,6 +58,8 @@
     color: var(--text-muted, #64748b);
     margin: 0;
 }
+
+.directory-counts { margin-top: 0.4rem; font-weight: 600; color: #334155; }
 
 .directory-count-badge {
     background: #faf5ff;
@@ -107,6 +107,9 @@
     box-sizing: border-box;
     transition: all 0.2s ease;
 }
+
+/* Room for the icon; general.css sets its own padding on text inputs */
+.search-input-wrapper input.search-input { padding-left: 2.6rem; }
 
 .search-input:focus {
     background: #ffffff;
@@ -183,12 +186,17 @@
     font-family: monospace;
     font-weight: 800;
     font-size: 0.88rem;
+    white-space: nowrap;
 }
 
 .score-val {
     font-weight: 700;
     font-size: 0.86rem;
+    white-space: nowrap;
 }
+
+.directory-table td.directory-message { padding: 2rem; text-align: center; color: #64748b; }
+.directory-table td.directory-message.is-error { color: #dc2626; font-weight: 500; }
 
 /* Risk Badges */
 .badge-risk {
@@ -218,6 +226,7 @@
     font-weight: 700;
     font-size: 0.82rem;
     text-decoration: none;
+    white-space: nowrap;
     transition: all 0.15s ease;
 }
 

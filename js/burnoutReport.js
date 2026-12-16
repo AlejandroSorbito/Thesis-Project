@@ -1,12 +1,10 @@
-// Burnout diagnostic for principals: one teacher's latest MBI-ES assessment,
-// identified by teacher code only. Uses the same classification as the
-// burnout directory and the teacher's own report.
+// One burnout result for principals, found by its report number. The page never
+// learns whose result it is (supabase/anonymous_burnout.sql).
 
 const RISK_DISPLAY = {
-    high: { label: 'HIGH RISK', note: 'Supportive follow-up recommended', theme: 'danger', box: '' },
-    moderate: { label: 'MODERATE RISK', note: 'Monitor and check in', theme: 'warning', box: 'tier-moderate' },
-    low: { label: 'LOW RISK', note: 'No immediate concern', theme: 'success', box: 'tier-low' },
-    unassessed: { label: 'NOT ASSESSED', note: 'No MBI-ES assessment on record', theme: 'muted', box: 'tier-unassessed' }
+    high: { note: 'Support is recommended', theme: 'danger', box: '' },
+    moderate: { note: 'Keep an eye on the school average', theme: 'warning', box: 'tier-moderate' },
+    low: { note: 'No immediate concern', theme: 'success', box: 'tier-low' }
 };
 const SUBSCALE_DISPLAY = {
     high: { card: 'subscale-danger', badge: 'badge-high' },
@@ -30,19 +28,15 @@ function setText(id, value) {
     if (el) el.textContent = value;
 }
 
-function formatDate(value) {
-    return new Date(value).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-}
-
 function renderSubscale(key, score, max, level) {
     const card = document.getElementById(`card${key}`);
     const badge = document.getElementById(`badge${key}`);
     const scoreEl = document.getElementById(`score${key}`);
 
-    if (score == null) {
+    if (score === null) {
         card.className = 'subscale-card';
         badge.className = 'subscale-badge';
-        badge.textContent = 'Not assessed';
+        badge.textContent = 'No score';
         scoreEl.innerHTML = `- <span class="subscale-max">/ ${max}</span>`;
         return;
     }
@@ -53,80 +47,84 @@ function renderSubscale(key, score, max, level) {
     scoreEl.innerHTML = `${score} <span class="subscale-max">/ ${max}</span>`;
 }
 
-// Suggestions follow from the scores and workload; nothing is shown that the
-// data doesn't support.
-function supportSuggestions(burnout, levels, wlu) {
-    if (!burnout.hasAssessment) {
-        return ['<strong>Request an assessment:</strong> ask the teacher to complete the MBI-ES check-in so their well-being can be reviewed.'];
-    }
+// What the school can offer everyone, based on the scores only: the principal
+// cannot know which teacher to offer it to.
+function supportSuggestions(tier, levels) {
     const items = [];
     if (levels.ee.concern === 'high') {
-        items.push(`<strong>Review workload:</strong> emotional exhaustion is high. Current workload is ${wlu.totalHours} hrs/week, including ${(wlu.ancillaryHours + wlu.assignmentHours).toFixed(1)} hrs of ancillary duties and assignments; consider redistributing some of these.`);
-    } else if (['OVERLOAD', 'MAXIMIZED', 'HIGH'].includes(wlu.status)) {
-        items.push(`<strong>Watch workload:</strong> the workload status is ${wlu.status} (${wlu.totalHours} hrs/week), which can raise exhaustion over time.`);
+        items.push('<strong>Rest and recovery:</strong> emotional exhaustion is high. Protect break times for everyone and keep meetings and paperwork outside class hours to a minimum.');
     }
     if (levels.dp.concern === 'high') {
-        items.push('<strong>Supportive check-in:</strong> depersonalization is high. Schedule a private conversation focused on support and resources, not performance.');
+        items.push('<strong>Open support:</strong> depersonalization is high. Remind all teachers who they can talk to in confidence, and offer check-ins that anyone can ask for.');
     }
     if (levels.pa.concern === 'high') {
-        items.push('<strong>Recognition and mentoring:</strong> personal accomplishment is low. Acknowledge the teacher\'s work and offer LAC sessions or peer mentoring.');
-    }
-    if (!items.length && burnout.tier === 'moderate') {
-        items.push('<strong>Check in regularly:</strong> overall risk is moderate. Follow up at the next assessment cycle.');
+        items.push('<strong>Recognition and mentoring:</strong> personal accomplishment is low. Acknowledge teachers\' work in meetings, and open LAC sessions or peer mentoring to everyone.');
     }
     if (!items.length) {
-        items.push('<strong>No immediate action needed:</strong> continue regular wellness check-ins.');
+        items.push(tier === 'low'
+            ? '<strong>No immediate action needed:</strong> keep up the regular assessments.'
+            : '<strong>Keep checking:</strong> the overall risk is not low. Compare the school average with the next trimester.');
     }
     return items;
 }
 
+// The signed-in principal's own school, for the heading.
+async function viewerSchool() {
+    const { data: { session } } = await window.supabaseClient.auth.getSession();
+    if (!session?.user) return null;
+    const { data } = await window.supabaseClient
+        .from('profiles').select('school, assigned_institution').eq('id', session.user.id).single();
+    return data?.school || data?.assigned_institution || null;
+}
+
 async function loadDiagnostic() {
-    const params = new URLSearchParams(window.location.search);
+    const reportNo = (new URLSearchParams(window.location.search).get('report') || '').trim().toUpperCase();
     const message = document.getElementById('reportLoadMessage');
-    const sheet = document.getElementById('reportDocumentSheet');
     const buttons = [document.getElementById('btnPrintReport'), document.getElementById('downloadPdfBtn')];
     buttons.forEach((btn) => { if (btn) btn.disabled = true; });
-
-    const { teacher, schoolYear, error } = await window.fetchTeacherForPrincipal(params.get('id'));
-    if (error) {
-        message.textContent = error;
+    const stop = (text) => {
+        message.textContent = text;
         message.classList.add('is-error');
-        return;
-    }
+    };
 
-    const burnout = window.classifyBurnoutStatus(teacher);
-    const wlu = window.calculateWLUDetails(teacher);
-    const levels = window.classifyMbiSubscales(burnout.ee ?? 0, burnout.dp ?? 0, burnout.pa ?? 48);
-    const risk = RISK_DISPLAY[burnout.tier] || RISK_DISPLAY.unassessed;
-    const code = teacher.teacher_code || params.get('code') || 'Not assigned';
+    if (!reportNo) return stop('No report selected. Open a report from the Burnout Reports page.');
 
-    setText('diagnosticSchool', teacher.school || 'Kandili Faculty Wellness');
-    setText('diagnosticAssessedDate', burnout.latestAssessment ? formatDate(burnout.latestAssessment.created_at) : 'never');
-    setText('diagnosticGeneratedDate', formatDate(new Date()));
-    setText('diagnosticTeacherCode', code);
-    setText('diagnosticDept', teacher.department || 'Not set');
+    const [{ reports, error }, school] = await Promise.all([window.schoolBurnout.reports(), viewerSchool()]);
+    if (error) return stop(error);
+    if (!reports.length) return stop(window.schoolBurnout.FEW_RESULTS);
+    const report = reports.find((r) => r.report_no === reportNo);
+    if (!report) return stop(`There is no report ${reportNo} in your school's latest results. Open the Burnout Reports page for the current list.`);
 
-    const hoursEl = document.getElementById('diagnosticHours');
-    hoursEl.textContent = `${wlu.totalHours} hrs/week in SY ${schoolYear} (${wlu.status})`;
-    hoursEl.className = `info-val ${wlu.statusClass}`;
+    const number = (value) => (value == null ? null : Number(value));
+    const ee = number(report.ee_score);
+    const dp = number(report.dp_score);
+    const pa = number(report.pa_score);
+    const tier = window.riskTierFromIndex(report.risk_index);
+    const levels = window.classifyMbiSubscales(ee ?? 0, dp ?? 0, pa ?? 48);
+    const risk = RISK_DISPLAY[tier];
+
+    setText('diagnosticSchool', school || 'Kandili Faculty Wellness');
+    setText('diagnosticGeneratedDate', new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }));
+    setText('diagnosticReportNo', report.report_no);
+    setText('diagnosticTerm', window.schoolBurnout.termText(report));
 
     const tierEl = document.getElementById('diagnosticRiskTier');
-    tierEl.textContent = risk.label;
+    tierEl.textContent = window.schoolBurnout.TIER_LABEL[tier].toUpperCase();
     tierEl.className = `tier-val text-${risk.theme}`;
-    setText('diagnosticRiskSub', burnout.hasAssessment ? `Risk index ${Math.round(burnout.riskIndex)}/100 · ${risk.note}` : risk.note);
+    setText('diagnosticRiskSub', `Risk index ${Math.round(Number(report.risk_index))}/100 · ${risk.note}`);
     document.getElementById('diagnosticTierBox').className = `overall-tier-box ${risk.box}`.trim();
 
-    renderSubscale('EE', burnout.ee, 54, levels.ee);
-    renderSubscale('DP', burnout.dp, 30, levels.dp);
-    renderSubscale('PA', burnout.pa, 48, levels.pa);
+    renderSubscale('EE', ee, 54, levels.ee);
+    renderSubscale('DP', dp, 30, levels.dp);
+    renderSubscale('PA', pa, 48, levels.pa);
 
-    document.getElementById('reliefStrategiesList').innerHTML = supportSuggestions(burnout, levels, wlu)
+    document.getElementById('reliefStrategiesList').innerHTML = supportSuggestions(tier, levels)
         .map((item) => `<li><i class="fas fa-check-circle text-purple"></i><span>${item}</span></li>`)
         .join('');
 
-    document.title = `Burnout Diagnostic: ${code} • Kandili Workspace`;
+    document.title = `Burnout Report ${report.report_no} • Kandili Workspace`;
     message.hidden = true;
-    sheet.hidden = false;
+    document.getElementById('reportDocumentSheet').hidden = false;
     buttons.forEach((btn) => { if (btn) btn.disabled = false; });
 }
 
@@ -137,10 +135,10 @@ function downloadPdf() {
         window.print();
         return;
     }
-    const code = document.getElementById('diagnosticTeacherCode')?.textContent.trim() || 'TEACHER';
+    const reportNo = document.getElementById('diagnosticReportNo').textContent.trim();
     html2pdf().set({
         margin: [10, 10, 10, 10],
-        filename: `MBI_Burnout_Diagnostic_${code.replace(/[^A-Za-z0-9-]+/g, '_')}.pdf`,
+        filename: `Burnout_Report_${reportNo.replace(/[^A-Za-z0-9-]+/g, '_')}.pdf`,
         image: { type: 'jpeg', quality: 0.98 },
         html2canvas: { scale: 2, useCORS: true },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
