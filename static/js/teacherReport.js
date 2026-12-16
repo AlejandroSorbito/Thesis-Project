@@ -80,6 +80,36 @@ document.addEventListener('DOMContentLoaded', async () => {
             console.error('[TeacherReport] Profile fetch error:', profileError.message);
         }
 
+        const isOwnReport = targetUserId === session.user.id;
+
+        // Fetch Burnout Assessments (order by created_at desc)
+        let assessmentQuery = window.supabaseClient
+            .from('burnout_assessments')
+            .select('*')
+            .eq('teacher_id', targetUserId);
+
+        if (targetAssessmentId) {
+            assessmentQuery = assessmentQuery.eq('id', targetAssessmentId).limit(1);
+        } else {
+            assessmentQuery = assessmentQuery.order('created_at', { ascending: false });
+        }
+
+        const { data: assessments, error: assessError } = isOwnReport ? await assessmentQuery : { data: [], error: null };
+        if (assessError) {
+            console.error('[TeacherReport] Assessment fetch error:', assessError.message);
+        }
+
+        // Only one school year's workload counts: the assessment's own year when one
+        // past assessment is opened, otherwise the year in progress.
+        const schoolYearOf = (date) => {
+            const start = date.getMonth() >= 5 ? date.getFullYear() : date.getFullYear() - 1;
+            return `${start}-${start + 1}`;
+        };
+        const openedAssessment = targetAssessmentId ? assessments?.[0] : null;
+        const reportYear = openedAssessment
+            ? window.normaliseSchoolYear(openedAssessment.school_year) || schoolYearOf(new Date(openedAssessment.created_at))
+            : window.currentSchoolYear();
+
         // Fetch Teaching Loads & Ancillary Duties
         const [{ data: teachingLoads }, { data: ancillaryDuties }] = await Promise.all([
             window.supabaseClient
@@ -103,19 +133,20 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
         }
 
+        const enrichedProfile = window.forSchoolYear({
+            ...(profile || {}),
+            class_program: resolvedClassProgram,
+            teaching_loads: teachingLoads || [],
+            ancillary_duties: ancillaryDuties || []
+        }, reportYear);
+        resolvedClassProgram = enrichedProfile.class_program;
+
         const wsiResult = (typeof calculateWSI === 'function' && resolvedClassProgram)
             ? calculateWSI(resolvedClassProgram) : null;
         const wsiValue = wsiResult && wsiResult.weeklyWSI != null
             ? Math.round(Number(wsiResult.weeklyWSI)) : null;
 
         // Compute Workload Hours & WLU using unified window.calculateWLUDetails(profile)
-        const enrichedProfile = {
-            ...(profile || {}),
-            class_program: resolvedClassProgram,
-            teaching_loads: teachingLoads || [],
-            ancillary_duties: ancillaryDuties || []
-        };
-
         const wlu = (typeof window.calculateWLUDetails === 'function')
             ? window.calculateWLUDetails(enrichedProfile)
             : {
@@ -131,25 +162,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         const ancillaryHours = Number((wlu.ancillaryHours || 0) + (wlu.assignmentHours || 0));
         const totalWorkloadHours = Number(wlu.totalHours || 0);
         const totalWlu = Number(wlu.totalJDS || 0);
-
-        const isOwnReport = targetUserId === session.user.id;
-
-        // Fetch Burnout Assessments (order by created_at desc)
-        let assessmentQuery = window.supabaseClient
-            .from('burnout_assessments')
-            .select('id, risk_index, ee_score, dp_score, pa_score, created_at')
-            .eq('teacher_id', targetUserId);
-
-        if (targetAssessmentId) {
-            assessmentQuery = assessmentQuery.eq('id', targetAssessmentId).limit(1);
-        } else {
-            assessmentQuery = assessmentQuery.order('created_at', { ascending: false });
-        }
-
-        const { data: assessments, error: assessError } = isOwnReport ? await assessmentQuery : { data: [], error: null };
-        if (assessError) {
-            console.error('[TeacherReport] Assessment fetch error:', assessError.message);
-        }
 
         // A link to one assessment that comes back empty belongs to someone else.
         const showBurnout = isOwnReport && !(targetAssessmentId && !assessments?.length);
@@ -190,10 +202,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         const schoolName = profile?.school || profile?.assigned_institution || '—';
         // The cycle is named after the assessment itself (date and school year).
         const assessedOn = latestAssessment?.created_at ? new Date(latestAssessment.created_at) : null;
-        const schoolYearOf = (date) => {
-            const start = date.getMonth() >= 5 ? date.getFullYear() : date.getFullYear() - 1;
-            return `${start}-${start + 1}`;
-        };
         const assessmentCycle = burnout.hasAssessment && assessedOn
             ? `SY ${schoolYearOf(assessedOn)} · assessed ${assessedOn.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`
             : '—';
@@ -214,6 +222,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         setTxt('facultyPosition', positionTitle);
         setTxt('assignedSection', assignedSection);
         setTxt('facultySchool', schoolName);
+        setTxt('reportWorkloadYear', `SY ${reportYear}`);
         setTxt('reportWorkloadHours', workloadHoursLabel);
         setTxt('reportWluScore', wluLabel);
         setTxt('reportWsiScore', wsiValue != null ? String(wsiValue) : '—');
@@ -367,14 +376,12 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
 
             // Formula Breakdown Notes
-            const eeNorm = ((ee / 54) * 100).toFixed(1);
-            const dpNorm = ((dp / 30) * 100).toFixed(1);
-            const eePts = (0.50 * parseFloat(eeNorm)).toFixed(2);
-            const dpPts = (0.20 * parseFloat(dpNorm)).toFixed(2);
-
-            setTxt('formulaEEText', `(${ee} / 54) × 100 = ${eeNorm}% → Contributes ${eePts} pts`);
+            // The same weights as the assessment page (teacherAssessment.js).
+            const part = (id, percent, weight, working) => setTxt(id, `${working} = ${percent.toFixed(1)}%, adds ${(weight * percent).toFixed(2)} points`);
+            part('formulaEEText', (ee / 54) * 100, 0.50, `${ee} ÷ 54`);
+            part('formulaDPText', (dp / 30) * 100, 0.30, `${dp} ÷ 30`);
+            part('formulaPAText', ((48 - pa) / 48) * 100, 0.20, `(48 − ${pa}) ÷ 48`);
             setTxt('formulaAncillaryText', `${workloadHoursLabel} / ${wluLabel} (Teaching: ${teachingHours.toFixed(1)}h, Ancillary: ${ancillaryHours.toFixed(1)}h)`);
-            setTxt('formulaDPText', `(${dp} / 30) × 100 = ${dpNorm}% → Contributes ${dpPts} pts`);
             setTxt('formulaCompositeText', `${Math.round(Number(burnout.riskIndex))} / 100 (${tierInfo.label})`);
 
         } else {
@@ -410,6 +417,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             setTxt('formulaEEText', '—');
             setTxt('formulaAncillaryText', `${workloadHoursLabel} / ${wluLabel}`);
             setTxt('formulaDPText', '—');
+            setTxt('formulaPAText', '—');
             setTxt('formulaCompositeText', 'Unassessed — no burnout assessment on file');
         }
     } catch (err) {

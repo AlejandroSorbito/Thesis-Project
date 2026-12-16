@@ -157,7 +157,7 @@
                                 <div><strong>Position / Title:</strong> <span id="facultyPosition">—</span></div>
                                 <div><strong>Assigned Section:</strong> <span id="assignedSection">—</span></div>
                                 <div><strong>School / Campus:</strong> <span id="facultySchool">—</span></div>
-                                <div><strong>Weekly Workload:</strong> <span id="reportWorkloadHours">0.0 hrs</span> (<span id="reportWluScore">0.0 WLU</span>)</div>
+                                <div><strong>Weekly Workload (<span id="reportWorkloadYear">—</span>):</strong> <span id="reportWorkloadHours">0.0 hrs</span> (<span id="reportWluScore">0.0 WLU</span>)</div>
                                 <div><strong>Workload Strain Index (WSI):</strong> <span id="reportWsiScore">—</span></div>
                                 <div data-burnout-result><strong>Assessment Date:</strong> <span id="assessmentDate">—</span></div>
                                 <div data-burnout-result><strong>Assessment Cycle:</strong> <span id="assessmentCycle">&mdash;</span></div>
@@ -206,7 +206,7 @@
                                             <td><strong>Overall Burnout Risk Assessment</strong></td>
                                             <td><strong id="scoreOverallRisk">—</strong></td>
                                             <td><span class="badge-risk" id="badgeOverallRisk">—</span></td>
-                                            <td>DepEd MBI-ES Risk Classification</td>
+                                            <td>0 - 39 (Low Risk)</td>
                                         </tr>
                                         <tr>
                                             <td><strong>Emotional Exhaustion &amp; Strain (EE)</strong></td>
@@ -217,7 +217,7 @@
                                                 </div>
                                             </td>
                                             <td><span class="badge-support" id="statusEE">—</span></td>
-                                            <td>0 - 26 (Balanced Energy)</td>
+                                            <td>0 - 16 (Balanced Energy)</td>
                                         </tr>
                                         <tr>
                                             <td><strong>Depersonalization / Connection (DP)</strong></td>
@@ -228,7 +228,7 @@
                                                 </div>
                                             </td>
                                             <td><span class="badge-mod" id="statusDP">—</span></td>
-                                            <td>0 - 9 (High Engagement)</td>
+                                            <td>0 - 6 (High Engagement)</td>
                                         </tr>
                                         <tr>
                                             <td><strong>Personal Accomplishment (PA)</strong></td>
@@ -246,19 +246,20 @@
                             </div>
                         </section>
 
-                        <!-- Formula Breakdown Section with Explicit Hidden Task Factoring -->
+                        <!-- How the risk index is worked out -->
                         <section class="report-section" data-burnout-result>
-                            <h3 class="section-heading"><i class="fas fa-calculator"></i> Workload &amp; Hidden Task Index Calculation</h3>
+                            <h3 class="section-heading"><i class="fas fa-calculator"></i> How the Burnout Risk Index Is Calculated</h3>
                             <div class="formula-box">
-                                <p class="formula-title">Calculated Sustainability Equation (DepEd Magna Carta Ratio):</p>
+                                <p class="formula-title">Each score is turned into a percentage first:</p>
                                 <div class="formula-code">
-                                    Workload Index = (0.50 &times; EE_normalized) + (0.30 &times; Ancillary_Hidden_Factor) + (0.20 &times; DP_normalized)
+                                    Risk Index = (0.50 &times; Emotional Exhaustion) + (0.30 &times; Depersonalization) + (0.20 &times; reversed Personal Accomplishment)
                                 </div>
                                 <ul class="formula-notes">
-                                    <li><strong>Emotional Energy Component:</strong> <span id="formulaEEText">—</span></li>
-                                    <li><strong>Workload &amp; Ancillary Hours:</strong> <span id="formulaAncillaryText">—</span></li>
-                                    <li><strong>Professional Connection Factor:</strong> <span id="formulaDPText">—</span></li>
-                                    <li><strong>Composite Sustainability Index:</strong> <strong id="formulaCompositeText">—</strong></li>
+                                    <li><strong>Emotional Exhaustion (EE):</strong> <span id="formulaEEText">—</span></li>
+                                    <li><strong>Depersonalization (DP):</strong> <span id="formulaDPText">—</span></li>
+                                    <li><strong>Personal Accomplishment (PA), reversed:</strong> <span id="formulaPAText">—</span></li>
+                                    <li><strong>Burnout Risk Index:</strong> <strong id="formulaCompositeText">—</strong></li>
+                                    <li><strong>Weekly workload (not part of this index):</strong> <span id="formulaAncillaryText">—</span></li>
                                 </ul>
                             </div>
                         </section>

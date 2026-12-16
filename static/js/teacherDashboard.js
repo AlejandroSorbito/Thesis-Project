@@ -678,7 +678,8 @@ async function applyExtractedProgramToDashboard(data) {
         }
     }
 
-    renderWorkloadFromClassProgram(data);
+    workloadTable.program = data;
+    renderWorkloadTable();
 
     // Compute and render Workload Strain Index (WSI)
     const wsiResult = calculateWSI(data);
@@ -722,107 +723,102 @@ async function applyExtractedProgramToDashboard(data) {
     }
 }
 
-/**
- * Aggregates subjects from the Class Program scheduleMatrix and renders
- * the rows into the "Official Workload (From Class Program)" table.
- */
-function renderWorkloadFromClassProgram(data) {
+// What the "Workload from Class Program" table is drawn from. The saved rows and
+// the timetable load separately, so each one redraws the table when it arrives.
+const workloadTable = { program: null, loads: [], duties: [], pendingReallocations: [] };
+
+// Each subject this teacher teaches in the timetable: its days, first time slot
+// and minutes a week, by subject key.
+function timetableSubjects(program) {
+    const subjects = new Map();
+    const teaches = window.taughtSubjectFilter(program);
+    (program?.scheduleMatrix || []).forEach((row) => {
+        const minutes = window.scheduleRowMinutes(row);
+        ['mon', 'tue', 'wed', 'thu', 'fri'].forEach((day) => {
+            const name = String(row[day] ?? '').trim();
+            if (!window.isTeachingSubject(name) || !teaches(name)) return;
+            const key = subjectKey(name);
+            if (!subjects.has(key)) subjects.set(key, { name, days: new Set(), time: '', minutes: 0 });
+            const subject = subjects.get(key);
+            subject.days.add(day.toUpperCase());
+            subject.minutes += minutes;
+            if (!subject.time) subject.time = row.time || '';
+        });
+    });
+    return subjects;
+}
+
+// Teaching rows (the saved ones, or the timetable's when none are saved yet),
+// with days and times from the timetable, followed by the ancillary duties.
+function renderWorkloadTable() {
     const tableBody = document.querySelector('#official-workload-section .data-table tbody');
     const metaEl = document.querySelector('#official-workload-section .card-title-meta');
     if (!tableBody) return;
 
-    const emptyStateHtml = `
-        <tr>
-            <td colspan="7" style="text-align: center; padding: 1.5rem; color: #64748b;">
-                No workload records found. Choose your class program (spreadsheet or clear photo) above and click <strong>Upload Program</strong> to populate your schedule.
-            </td>
-        </tr>`;
+    const { program, loads, duties, pendingReallocations } = workloadTable;
+    const subjects = timetableSubjects(program);
+    const teaching = loads.length
+        ? loads.map((load) => {
+            const slot = subjects.get(subjectKey(load.subject_category));
+            return {
+                name: load.subject_category,
+                section: (slot && program.section) || load.grade_level,
+                days: slot?.days,
+                time: slot?.time,
+                minutes: Number(load.minutes_per_week) || 0
+            };
+        })
+        : [...subjects.values()].map((subject) => ({ ...subject, section: program.section }));
 
-    if (!data || !data.scheduleMatrix || !Array.isArray(data.scheduleMatrix) || data.scheduleMatrix.length === 0) {
-        tableBody.innerHTML = emptyStateHtml;
+    if (!teaching.length && !duties.length) {
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="7" style="text-align: center; padding: 1.5rem; color: #64748b;">
+                    No workload records found. Choose your class program (spreadsheet or clear photo) above and click <strong>Upload Program</strong> to populate your schedule.
+                </td>
+            </tr>`;
         if (metaEl) metaEl.textContent = '';
         return;
     }
 
-    const section = data.section || '-';
-    const dayColumns = [
-        { key: 'mon', label: 'MON' },
-        { key: 'tue', label: 'TUE' },
-        { key: 'wed', label: 'WED' },
-        { key: 'thu', label: 'THU' },
-        { key: 'fri', label: 'FRI' }
-    ];
+    const assigned = '<span class="status-badge status-confirmed"><i class="fas fa-check"></i> Assigned</span>';
+    const teachingRows = teaching.map((item) => `
+        <tr>
+            <td><strong>${escapeHtml(item.name)}</strong></td>
+            <td>${escapeHtml(item.section || '-')}</td>
+            <td>${!item.days ? '-' : item.days.size === 5 ? 'MON-FRI' : ['MON', 'TUE', 'WED', 'THU', 'FRI'].filter((day) => item.days.has(day)).join(', ')}</td>
+            <td>${escapeHtml(item.time || '-')}</td>
+            <td><span class="badge" style="background:#e0f2fe; color:#0369a1; padding:2px 8px; border-radius:4px; font-size:0.8rem;">Teaching</span></td>
+            <td>${(item.minutes / 60).toFixed(1)} hrs</td>
+            <td>${assigned}</td>
+        </tr>`);
 
-    const isNonTeaching = (name) => {
-        if (!name || typeof name !== 'string') return true;
-        const lower = name.trim().toLowerCase();
-        if (!lower) return true;
-        return window.NON_TEACHING_KEYWORDS.some(keyword => lower.includes(keyword));
-    };
-
-    const subjectsMap = {};
-    let grandTotalMinutes = 0;
-    const teaches = window.taughtSubjectFilter(data);
-
-    data.scheduleMatrix.forEach(row => {
-        const rowMin = window.scheduleRowMinutes(row);
-        const rowTime = row.time || '';
-
-        dayColumns.forEach(day => {
-            const rawSubj = (row[day.key] || '').trim();
-            if (isNonTeaching(rawSubj) || !teaches(rawSubj)) return;
-
-            const normKey = rawSubj.toLowerCase();
-            if (!subjectsMap[normKey]) {
-                subjectsMap[normKey] = {
-                    name: rawSubj,
-                    days: new Set(),
-                    totalMinutes: 0,
-                    time: rowTime
-                };
-            }
-
-            subjectsMap[normKey].days.add(day.label);
-            subjectsMap[normKey].totalMinutes += rowMin;
-            grandTotalMinutes += rowMin;
-            if (!subjectsMap[normKey].time && rowTime) {
-                subjectsMap[normKey].time = rowTime;
-            }
-        });
+    // A duty's id changes when the class program is re-uploaded, so a request
+    // also matches by title and school year.
+    const sameTitle = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
+    const dutyHours = (duty) => parseFloat(duty.hours_per_week || duty.hours) || 0;
+    const dutyRows = duties.map((duty) => {
+        const requested = pendingReallocations.some((req) => req.duty_id === duty.id
+            || (sameTitle(req.duty_title, duty.duty_title) && (req.school_year || null) === (duty.school_year || null)));
+        return `
+        <tr>
+            <td><strong>${escapeHtml(window.dutyTitle(duty) || 'Ancillary duty')}</strong></td>
+            <td>School Wide</td>
+            <td>-</td>
+            <td>-</td>
+            <td><span class="badge" style="background:#fef3c7; color:#b45309; padding:2px 8px; border-radius:4px; font-size:0.8rem;">Ancillary</span></td>
+            <td style="color: #C8102E; font-weight: 600;">${dutyHours(duty).toFixed(1)} hrs</td>
+            <td>${requested
+                ? '<span class="status-badge status-pending" title="Your principal has not decided yet"><i class="fas fa-clock"></i> Reallocation requested</span>'
+                : assigned}</td>
+        </tr>`;
     });
 
-    const subjectKeys = Object.keys(subjectsMap);
-    if (subjectKeys.length === 0) {
-        tableBody.innerHTML = emptyStateHtml;
-        if (metaEl) metaEl.textContent = '';
-        return;
-    }
-
-    const allDays = ['MON', 'TUE', 'WED', 'THU', 'FRI'];
-    const generatedRows = subjectKeys.map(key => {
-        const item = subjectsMap[key];
-        const daysList = allDays.filter(d => item.days.has(d));
-        const daysStr = daysList.length === 5 ? 'MON-FRI' : daysList.join(', ');
-        const hoursStr = `${(item.totalMinutes / 60).toFixed(1)} hrs`;
-
-        return `
-            <tr>
-                <td><strong>${escapeHtml(item.name)}</strong></td>
-                <td>${escapeHtml(section)}</td>
-                <td>${daysStr}</td>
-                <td>${escapeHtml(item.time || '-')}</td>
-                <td><span class="badge" style="background:#e0f2fe; color:#0369a1; padding:2px 8px; border-radius:4px; font-size:0.8rem;">Teaching</span></td>
-                <td>${hoursStr}</td>
-                <td><span class="status-badge status-confirmed"><i class="fas fa-check"></i> Assigned</span></td>
-            </tr>
-        `;
-    }).join('');
-
-    tableBody.innerHTML = generatedRows;
-
-    const totalHours = (grandTotalMinutes / 60).toFixed(1);
+    tableBody.innerHTML = [...teachingRows, ...dutyRows].join('');
     if (metaEl) {
-        metaEl.textContent = `Total: ${totalHours} hrs/week`;
+        const total = teaching.reduce((sum, item) => sum + item.minutes / 60, 0)
+            + duties.reduce((sum, duty) => sum + dutyHours(duty), 0);
+        metaEl.textContent = `Total: ${total.toFixed(1)} hrs/week`;
     }
 }
 
@@ -1462,8 +1458,10 @@ async function initTeacherDashboard() {
             .eq('kind', 'reallocation')
             .eq('status', 'pending');
 
-        // Update Official Workload Table
-        renderOfficialWorkloadTable(teachingLoads || [], ancillaryDuties || [], pendingReallocations || []);
+        workloadTable.loads = teachingLoads || [];
+        workloadTable.duties = ancillaryDuties || [];
+        workloadTable.pendingReallocations = pendingReallocations || [];
+        renderWorkloadTable();
         window.dashboardWorkload = window.calculateWLUDetails?.({
             teaching_loads: teachingLoads || [],
             ancillary_duties: ancillaryDuties || [],
@@ -1477,7 +1475,6 @@ async function initTeacherDashboard() {
     }
 }
 
-// Render Live Data into Team's Official Workload (From Class Program) Table
 // "Workload: Optimal · 38.8 WLU" under the class profile, using the same
 // calculation as the principal's view and the printed report.
 function showWorkloadPill(workload) {
@@ -1506,66 +1503,6 @@ function showWorkloadWarning(workload, userId) {
         document.getElementById('workloadWarningText').textContent =
             `Your workload is ${level.label}: ${workload.totalHours.toFixed(1)} hrs a week, weighted to ${workload.totalJDS.toFixed(1)} WLU. You can ask your principal to move a duty under My Requests.`;
     }
-}
-
-function renderOfficialWorkloadTable(teachingLoads, ancillaryDuties, pendingReallocations = []) {
-    const tableBody = document.querySelector('#official-workload-section .data-table tbody') || document.querySelector('.data-table tbody');
-    if (!tableBody) return;
-
-    if (teachingLoads.length === 0 && ancillaryDuties.length === 0) {
-        // If already populated by class program, do not overwrite with empty state
-        const existingRows = tableBody.querySelectorAll('tr');
-        const isPopulated = Array.from(existingRows).some(r => !r.textContent.includes('No workload records found'));
-        if (isPopulated) return;
-
-        tableBody.innerHTML = `
-            <tr>
-                <td colspan="7" style="text-align: center; padding: 1.5rem; color: #64748b;">
-                    No workload records found. Choose your class program (spreadsheet or clear photo) above and click <strong>Upload Program</strong> to populate your schedule.
-                </td>
-            </tr>`;
-        return;
-    }
-
-    tableBody.innerHTML = '';
-
-    // Render Teaching Loads Rows
-    teachingLoads.forEach(load => {
-        const hours = (load.minutes_per_week / 60).toFixed(1);
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-            <td><strong>${escapeHtml(load.subject_category)}</strong></td>
-            <td>${escapeHtml(load.grade_level || 'Grade Level')}</td>
-            <td>MON-FRI</td>
-            <td>${load.minutes_per_week} mins/wk</td>
-            <td><span class="badge" style="background:#e0f2fe; color:#0369a1; padding:2px 8px; border-radius:4px; font-size:0.8rem;">Teaching</span></td>
-            <td>${hours} hrs</td>
-            <td><span class="status-badge status-confirmed"><i class="fas fa-check"></i> Assigned</span></td>
-        `;
-        tableBody.appendChild(tr);
-    });
-
-    // Render Ancillary Duties Rows. A duty's id changes when the class program
-    // is re-uploaded, so a request also matches by title and school year.
-    const sameTitle = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
-    ancillaryDuties.forEach(duty => {
-        const requested = pendingReallocations.some(req => req.duty_id === duty.id
-            || (sameTitle(req.duty_title, duty.duty_title) && (req.school_year || null) === (duty.school_year || null)));
-        const status = requested
-            ? '<span class="status-badge status-pending" title="Your principal has not decided yet"><i class="fas fa-clock"></i> Reallocation requested</span>'
-            : '<span class="status-badge status-confirmed"><i class="fas fa-check"></i> Assigned</span>';
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-            <td><strong>${escapeHtml(duty.duty_title)}</strong></td>
-            <td>School Wide</td>
-            <td>-</td>
-            <td>-</td>
-            <td><span class="badge" style="background:#fef3c7; color:#b45309; padding:2px 8px; border-radius:4px; font-size:0.8rem;">Ancillary</span></td>
-            <td style="color: #C8102E; font-weight: 600;">${duty.hours_per_week} hrs</td>
-            <td>${status}</td>
-        `;
-        tableBody.appendChild(tr);
-    });
 }
 
 function setupPrintReport(userId) {
