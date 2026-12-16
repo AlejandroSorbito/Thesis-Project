@@ -521,7 +521,7 @@ body { margin: 0; font-family: 'Inter', 'Segoe UI', sans-serif; background: #f8f
 .theme-nav__logo-icon { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 999px; background: rgba(255,255,255,0.18); }
 .theme-nav__title { font-size: 0.95rem; font-weight: 600; color: #dbeafe; }
 .theme-nav__actions { display: flex; align-items: center; gap: 0.7rem; flex-wrap: wrap; }
-.theme-nav__date, .theme-nav__refresh, .theme-nav__menu-btn, .theme-nav__back {
+.theme-nav__date, .theme-nav__refresh, .theme-nav__login, .theme-nav__menu-btn, .theme-nav__back {
     border: 2px solid rgba(255,255,255,0.92);
     background: #ffffff;
     color: #0038A8;
@@ -533,7 +533,8 @@ body { margin: 0; font-family: 'Inter', 'Segoe UI', sans-serif; background: #f8f
     box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12);
     transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, color 0.2s ease;
 }
-.theme-nav__refresh:hover, .theme-nav__menu-btn:hover, .theme-nav__back:hover {
+.theme-nav__login { text-decoration: none; }
+.theme-nav__refresh:hover, .theme-nav__login:hover, .theme-nav__menu-btn:hover, .theme-nav__back:hover {
     background: #f0f7ff;
     box-shadow: 0 10px 20px rgba(0, 0, 0, 0.16);
     transform: translateY(-2px);

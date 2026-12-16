@@ -1,5 +1,11 @@
 document.addEventListener('DOMContentLoaded', async () => {
     updateSidebarDashboardLink();
+    const refreshBtn = document.getElementById('navRefreshBtn');
+    refreshBtn?.addEventListener('click', async () => {
+        refreshBtn.disabled = true;
+        await loadNotifications();
+        refreshBtn.disabled = false;
+    });
     await loadNotifications();
 });
 

@@ -9,6 +9,14 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     document.getElementById('tabInboxBtn')?.addEventListener('click', () => window.switchMessageTab('inbox'));
     document.getElementById('tabSentBtn')?.addEventListener('click', () => window.switchMessageTab('sent'));
+    // Both refresh buttons reload the list only, so a half-written message is kept.
+    const refreshButtons = ['navRefreshBtn', 'refreshMessagesBtn'].map((id) => document.getElementById(id)).filter(Boolean);
+    refreshButtons.forEach((button) => button.addEventListener('click', async () => {
+        refreshButtons.forEach((b) => { b.disabled = true; });
+        await loadMessages(currentMessageTab);
+        await updateUnreadCount();
+        refreshButtons.forEach((b) => { b.disabled = false; });
+    }));
     document.getElementById('closeModalIconBtn')?.addEventListener('click', () => window.closeMessageModal());
     document.getElementById('closeModalBtn')?.addEventListener('click', () => window.closeMessageModal());
 });

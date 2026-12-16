@@ -6,6 +6,8 @@
 let currentTagFilter = 'all';
 
 document.addEventListener('DOMContentLoaded', async () => {
+    document.getElementById('refreshBtn')?.addEventListener('click', () => window.location.reload());
+
     // Fetch & Render Live Faculty Records from Supabase
     await loadFacultyDirectory();
 
