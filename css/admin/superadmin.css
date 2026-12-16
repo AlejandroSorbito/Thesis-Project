@@ -646,3 +646,9 @@
 @media (max-width: 760px) {
     .terms-row { grid-template-columns: 1fr; }
 }
+
+/* Faculty roster toolbar */
+.roster-actions { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+.roster-actions .admin-search-input { flex: 1 1 220px; width: auto; }
+.roster-actions .btn-outline { text-decoration: none; white-space: nowrap; }
+#currentSchoolPrincipalNote.is-missing { color: #b45309; }

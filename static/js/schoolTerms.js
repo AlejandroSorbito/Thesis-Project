@@ -61,25 +61,46 @@
         select.value = `${current}-${current + 1}`;
     }
 
+    let loadId = 0; // a slow answer for an earlier school year is ignored
+
+    function setDatesDisabled(disabled) {
+        [1, 2, 3].forEach((term) => ['Start', 'End'].forEach((edge) => { input(term, edge).disabled = disabled; }));
+        $('termsSuggestBtn').disabled = disabled;
+        $('termsSaveBtn').disabled = disabled;
+    }
+
     async function load() {
+        const id = ++loadId;
         const schoolYear = $('termsSchoolYear').value;
         setMessage('Loading...');
+        // The dates on screen belong to the year shown before; never save them to this one.
+        setDatesDisabled(true);
+        [1, 2, 3].forEach((term) => {
+            input(term, 'Start').value = '';
+            input(term, 'End').value = '';
+            $(`term${term}Assessment`).checked = false;
+            $(`term${term}Assessment`).disabled = true;
+        });
+        updateDayCounts();
         const { data, error } = await window.supabaseClient
             .from('school_terms')
             .select('term, starts_on, ends_on')
             .eq('school_year', schoolYear);
+        if (id !== loadId) return;
         [1, 2, 3].forEach((term) => {
             const row = (data || []).find((r) => r.term === term);
             input(term, 'Start').value = row?.starts_on || '';
             input(term, 'End').value = row?.ends_on || '';
         });
         updateDayCounts();
-        await loadAssessmentSwitches(schoolYear, data || []);
+        await loadAssessmentSwitches(schoolYear, data || [], id);
+        if (id !== loadId) return;
         if (error) {
             const missing = /school_terms|does not exist|schema cache/i.test(error.message || '');
-            setMessage(missing ? 'The trimester calendar is not set up yet. Run supabase/school_terms.sql in Supabase.' : `Could not load the trimester dates: ${error.message}`, 'error');
-            return;
+            setMessage(missing ? 'The trimester calendar is not set up yet. Run supabase/school_terms.sql in Supabase.' : `Could not load the trimester dates: ${error.message}. Click Refresh to try again.`, 'error');
+            return; // the dates stay locked, so saved ones aren't overwritten unseen
         }
+        setDatesDisabled(false);
         setMessage(data?.length
             ? `Saved. Uploads lock by these dates for SY ${schoolYear}.`
             : `No dates set for SY ${schoolYear} yet, so class program uploads are not locked.`);
@@ -87,11 +108,12 @@
 
     // Whether teachers can take the assessment in each trimester
     // (supabase/assessment_terms.sql). Open unless an admin closed it.
-    async function loadAssessmentSwitches(schoolYear, savedTerms) {
+    async function loadAssessmentSwitches(schoolYear, savedTerms, id) {
         const { data, error } = await window.supabaseClient
             .from('assessment_terms')
             .select('term, is_open')
             .eq('school_year', schoolYear);
+        if (id !== loadId) return;
         [1, 2, 3].forEach((term) => {
             const box = $(`term${term}Assessment`);
             const saved = savedTerms.some((row) => row.term === term);
@@ -107,9 +129,11 @@
         const schoolYear = $('termsSchoolYear').value;
         const open = box.checked;
         box.disabled = true;
+        $('termsSchoolYear').disabled = true;
         const { error } = await window.supabaseClient.rpc('admin_set_assessment_open', {
             p_school_year: schoolYear, p_term: term, p_open: open
         });
+        $('termsSchoolYear').disabled = false;
         box.disabled = false;
         if (error) {
             box.checked = !open;
@@ -161,12 +185,14 @@
         }
         const button = $('termsSaveBtn');
         button.disabled = true;
+        $('termsSchoolYear').disabled = true;
         // All three are replaced together (admin_set_school_terms).
         const { error } = await window.supabaseClient.rpc('admin_set_school_terms', {
             p_school_year: schoolYear,
             p_terms: rows.map(({ term, starts_on, ends_on }) => ({ term, starts_on, ends_on }))
         });
         button.disabled = false;
+        $('termsSchoolYear').disabled = false;
         if (error) {
             setMessage(`Could not save: ${error.message}`, 'error');
             return;

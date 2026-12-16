@@ -48,6 +48,15 @@ const schoolData = {
 
 let currentSelectedSchool = 'ROVCMS';
 let currentLiveFaculty = [];
+let facultyLoadFailed = false;
+let schoolLoadId = 0; // counts school switches, so a slow answer for an earlier school is ignored
+
+function setPrincipalNote(text, missing = false) {
+    const note = document.getElementById('currentSchoolPrincipalNote');
+    if (!note) return;
+    note.textContent = text;
+    note.classList.toggle('is-missing', missing);
+}
 
 function matchesSchoolNode(profile, schoolObj) {
     const pSchool = (profile.school || profile.assigned_institution || '').trim().toLowerCase();
@@ -135,6 +144,7 @@ function renderManagedSchools() {
 async function loadSchoolData(schoolKey) {
     const data = schoolData[schoolKey];
     if (!data) return;
+    const loadId = ++schoolLoadId;
     currentSelectedSchool = schoolKey;
     viewingAllSchools = false;
 
@@ -166,8 +176,9 @@ async function loadSchoolData(schoolKey) {
 
     // No learners table exists -> always display 0
     if (learnersEl) learnersEl.textContent = '0';
-    if (facultyEl) facultyEl.textContent = '0';
+    if (facultyEl) facultyEl.textContent = '…';
     if (princEl) princEl.textContent = 'Loading...';
+    setPrincipalNote('');
 
     // Section counts are filled in by the section manager once the sections load.
     if (priSecEl) priSecEl.textContent = '…';
@@ -183,7 +194,8 @@ async function loadSchoolData(schoolKey) {
 
     // Fetch live faculty count, roster, and assigned principal from Supabase
     let liveFaculty = [];
-    let assignedPrincipal = 'Not assigned';
+    let assignedPrincipal = '';
+    let failed = false;
     if (window.supabaseClient) {
         try {
             const columns = 'id, first_name, last_name, role, school, assigned_institution, teacher_code, grade_level, department, advisory_class';
@@ -192,13 +204,14 @@ async function loadSchoolData(schoolKey) {
             // account_status comes from supabase/principal_approval.sql
             if (error?.code === '42703') ({ data: profiles, error } = await read(columns));
 
-            if (!error && Array.isArray(profiles)) {
+            if (error) throw error;
+            if (Array.isArray(profiles)) {
                 const schoolTeachers = profiles.filter(p => (p.role || '').toLowerCase() === 'teacher' && matchesSchoolNode(p, data));
                 const schoolPrincipal = profiles.find(p => (p.role || '').toLowerCase() === 'principal'
                     && !window.isUnapprovedPrincipal(p) && matchesSchoolNode(p, data));
 
                 if (schoolPrincipal) {
-                    assignedPrincipal = [schoolPrincipal.first_name, schoolPrincipal.last_name].filter(Boolean).join(' ').trim() || 'Not assigned';
+                    assignedPrincipal = [schoolPrincipal.first_name, schoolPrincipal.last_name].filter(Boolean).join(' ').trim() || 'Unnamed account';
                 }
 
                 liveFaculty = schoolTeachers.map((t, idx) => {
@@ -214,12 +227,16 @@ async function loadSchoolData(schoolKey) {
             }
         } catch (err) {
             console.error('Error loading live school node stats:', err);
+            failed = true;
         }
     }
+    if (loadId !== schoolLoadId) return;
 
     currentLiveFaculty = liveFaculty;
-    if (facultyEl) facultyEl.textContent = String(liveFaculty.length);
-    if (princEl) princEl.textContent = assignedPrincipal;
+    facultyLoadFailed = failed;
+    if (facultyEl) facultyEl.textContent = failed ? '—' : String(liveFaculty.length);
+    if (princEl) princEl.textContent = failed ? 'Could not load' : assignedPrincipal || 'Not assigned';
+    setPrincipalNote(failed ? '' : assignedPrincipal ? 'Approved principal account' : 'No approved principal yet', !failed && !assignedPrincipal);
 
     // Populate Faculty Roster Table
     renderFacultyTable(liveFaculty);
@@ -227,6 +244,7 @@ async function loadSchoolData(schoolKey) {
 
 // Consolidated View for "All District Schools"
 async function loadAllSchoolsConsolidated() {
+    const loadId = ++schoolLoadId;
     const titleEl = document.getElementById('currentSchoolTitle');
     const locEl = document.getElementById('currentSchoolLocation');
     const princEl = document.getElementById('currentSchoolPrincipal');
@@ -238,6 +256,8 @@ async function loadAllSchoolsConsolidated() {
     if (titleEl) titleEl.textContent = 'All District Schools (Consolidated)';
     if (locEl) locEl.innerHTML = `<i class="fas fa-location-dot"></i> DepEd Division Cluster &bull; ${Object.keys(schoolData).length} Registered School Nodes`;
     if (princEl) princEl.textContent = 'Division Wide';
+    setPrincipalNote('');
+    if (facultyEl) facultyEl.textContent = '…';
     if (learnersEl) learnersEl.textContent = '0';
 
     // Section counts across all schools for the school year in the section form.
@@ -245,6 +265,7 @@ async function loadAllSchoolsConsolidated() {
     if (intSecEl) intSecEl.textContent = '…';
     sectionManager?.reload();
     countAllSections().then(({ primary, intermediate }) => {
+        if (loadId !== schoolLoadId) return;
         if (priSecEl) priSecEl.textContent = primary;
         if (intSecEl) intSecEl.textContent = intermediate;
     });
@@ -254,6 +275,7 @@ async function loadAllSchoolsConsolidated() {
     });
 
     let liveFaculty = [];
+    let failed = false;
     if (window.supabaseClient) {
         try {
             const { data: teachers, error } = await window.supabaseClient
@@ -261,7 +283,8 @@ async function loadAllSchoolsConsolidated() {
                 .select('id, first_name, last_name, role, school, teacher_code, grade_level, department, advisory_class')
                 .eq('role', 'teacher');
 
-            if (!error && Array.isArray(teachers)) {
+            if (error) throw error;
+            if (Array.isArray(teachers)) {
                 liveFaculty = teachers.map((t, idx) => {
                     const grade = t.advisory_class || t.grade_level || t.department || 'Unassigned';
                     const isPrimary = /Grade\s*[1-3]/i.test(grade);
@@ -275,11 +298,14 @@ async function loadAllSchoolsConsolidated() {
             }
         } catch (err) {
             console.error('Error loading consolidated faculty:', err);
+            failed = true;
         }
     }
+    if (loadId !== schoolLoadId) return;
 
     currentLiveFaculty = liveFaculty;
-    if (facultyEl) facultyEl.textContent = String(liveFaculty.length);
+    facultyLoadFailed = failed;
+    if (facultyEl) facultyEl.textContent = failed ? '—' : String(liveFaculty.length);
     renderFacultyTable(liveFaculty);
 }
 
@@ -288,7 +314,10 @@ function renderFacultyTable(facultyList) {
     if (!facTable) return;
 
     if (!facultyList || facultyList.length === 0) {
-        facTable.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#94a3b8; padding: 1.5rem;">No faculty registered for this school node.</td></tr>`;
+        const message = facultyLoadFailed ? 'Could not load the teachers. Check your connection and click Refresh.'
+            : currentLiveFaculty.length ? 'No teachers match your search.'
+            : 'No faculty registered for this school node.';
+        facTable.innerHTML = `<tr><td colspan="5" style="text-align:center; color:${facultyLoadFailed ? '#b91c1c' : '#94a3b8'}; padding: 1.5rem;">${message}</td></tr>`;
         return;
     }
 

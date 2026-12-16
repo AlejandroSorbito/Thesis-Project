@@ -52,14 +52,30 @@
                 </a>
                 <a href="#facultySection" class="app-sidebar-link">
                     <i class="fas fa-users-gear"></i>
-                    <span>Faculty Directory</span>
+                    <span>Faculty Roster</span>
                 </a>
                 
                 <hr class="sidebar-divider">
 
+                <a href="admin_facultydirectory.html" class="app-sidebar-link">
+                    <i class="fas fa-address-book"></i>
+                    <span>Faculty Directory</span>
+                </a>
+                <a href="../general/calendar.html?origin=admin" class="app-sidebar-link">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Calendar</span>
+                </a>
+                <a href="../general/notification.html?origin=admin" class="app-sidebar-link">
+                    <i class="fas fa-bell"></i>
+                    <span>Notifications</span>
+                </a>
+                <a href="../general/message.html?origin=admin" class="app-sidebar-link">
+                    <i class="fas fa-envelope"></i>
+                    <span>Messages</span>
+                </a>
                 <a href="../general/history.html?origin=admin" class="app-sidebar-link">
                     <i class="fas fa-history"></i>
-                    <span>System Audit Trail</span>
+                    <span>My Activity</span>
                 </a>
                 <a href="../general/settings.html?origin=admin" class="app-sidebar-link">
                     <i class="fas fa-cog"></i>
@@ -245,7 +261,7 @@
                         <div class="principal-in-charge-box">
                             <span class="pic-label">Assigned School Head (Principal):</span>
                             <strong id="currentSchoolPrincipal">Loading...</strong>
-                            <small>Verified Account &bull; Institutional Lead</small>
+                            <small id="currentSchoolPrincipalNote"></small>
                         </div>
                     </div>
 
@@ -361,8 +377,9 @@
                             <h3><i class="fas fa-users-gear text-blue"></i> Faculty Roster &bull; <span class="activeSchoolCodeLabel">ROVCMS</span></h3>
                             <p>Teachers currently registered under this elementary school.</p>
                         </div>
-                        <div class="toolbar-actions">
+                        <div class="toolbar-actions roster-actions">
                             <input type="text" id="facultySearchInput" class="admin-search-input" placeholder="Search teacher in this school..." />
+                            <a href="admin_facultydirectory.html" class="btn-outline"><i class="fas fa-user-pen"></i> Edit profiles</a>
                         </div>
                     </div>
 
@@ -479,6 +496,7 @@
     <script src="../../static/js/activityLog.js"></script>
     <script src="../../static/js/authGuard.js" data-allowed-roles="admin"></script>
     <script src="../../static/js/logout.js"></script>
+    <script src="../../static/js/alertPreferences.js"></script>
     <script src="../../js/sidebarToggle.js"></script>
     <script src="../../static/js/classSections.js"></script>
     <script src="../../js/superadminLogic.js"></script>

@@ -261,7 +261,7 @@ async function saveEditor() {
         }
 
         const index = directoryPeople.findIndex((item) => item.id === person.id);
-        directoryPeople[index] = describePerson(data[0]);
+        directoryPeople[index] = describePerson({ account_status: person.account_status, ...data[0] });
         window.logActivity?.('account.edit', `${displayName(data[0])}${data[0].teacher_code ? ` (${data[0].teacher_code})` : ''}`);
         fillFilterOptions();
         renderDirectory();

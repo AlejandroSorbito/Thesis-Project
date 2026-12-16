@@ -243,6 +243,7 @@ function renderEmptySchoolDashboard() {
     if (title) title.textContent = 'No school node selected';
     if (location) location.textContent = 'Add a school node to view its campus details.';
     if (principal) principal.textContent = '—';
+    setPrincipalNote('');
 
     ['demoLearners', 'demoFaculty', 'demoPrimarySec', 'demoIntermediateSec'].forEach(id => {
         const metric = document.getElementById(id);
@@ -396,7 +397,13 @@ async function saveNewSchool(event) {
 async function deleteSchoolNode(schoolId) {
     const school = getStoredSchools().find(item => item.school_id === String(schoolId));
     if (!school) return;
-    if (!await window.askConfirm(`Remove ${school.school_name} (${school.short_code}) from the school list? Existing accounts at this school are not changed.`, { confirmLabel: 'Remove', danger: true })) return;
+    // Deleting a school also deletes its sections (supabase/class_sections.sql).
+    const { data: sections, error: sectionsError } = await window.supabaseClient
+        .from('class_sections').select('id').eq('school_id', school.school_id);
+    const sectionsNote = sectionsError ? 'Any sections recorded for it, from every school year, will be permanently deleted too.'
+        : sections?.length ? `Its ${sections.length} section${sections.length === 1 ? '' : 's'}, from every school year, will be permanently deleted too.`
+        : 'It has no sections recorded.';
+    if (!await window.askConfirm(`Remove ${school.school_name} (${school.short_code}) from the school list? ${sectionsNote} Existing accounts at this school are not changed.`, { confirmLabel: 'Remove', danger: true })) return;
 
     const { error } = await window.supabaseClient.from('schools').delete().eq('school_id', school.school_id);
     if (error) {

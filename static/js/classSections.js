@@ -61,7 +61,9 @@
         gradeSelect?.addEventListener('change', showModel);
         showModel();
 
+        let reloadId = 0; // a slow answer for an earlier school or year is ignored
         async function reload() {
+            const id = ++reloadId;
             const school = getSchool();
             if (!school) {
                 messageRow(tableBody, noSchoolText);
@@ -71,6 +73,7 @@
             messageRow(tableBody, 'Loading sections...');
             const year = schoolYear();
             const { sections, error } = await list(school.schoolId, year);
+            if (id !== reloadId) return;
             if (error) {
                 console.error('Could not load sections:', error.message);
                 messageRow(tableBody, problemText(error), '#b91c1c');
