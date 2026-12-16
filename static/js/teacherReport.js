@@ -270,6 +270,9 @@ document.addEventListener('DOMContentLoaded', async () => {
             statusBadge.setAttribute('style', tierInfo.style);
         }
 
+        // The summary box takes the colour of the result
+        document.getElementById('riskSummaryBox').dataset.tier = burnout.tier;
+
         // Update Overall Burnout Risk row in MBI Table
         const scoreOverallRisk = document.getElementById('scoreOverallRisk');
         const badgeOverallRisk = document.getElementById('badgeOverallRisk');

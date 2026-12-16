@@ -152,19 +152,27 @@
 }
 
 /* Executive Summary Box */
+/* Grey until there is a result, then the colour of its risk level */
 .summary-highlight-box {
+    --tier-bg: #f8fafc;
+    --tier-border: #cbd5e1;
+    --tier-strong: #334155;
+    --tier-text: #475569;
     display: flex;
     align-items: center;
     gap: 2rem;
-    background: #f0fdf4;
-    border: 1.5px solid #bbf7d0;
+    background: var(--tier-bg);
+    border: 1.5px solid var(--tier-border);
     border-radius: 12px;
     padding: 1.5rem 1.75rem;
 }
+.summary-highlight-box[data-tier="low"] { --tier-bg: #f0fdf4; --tier-border: #86efac; --tier-strong: #15803d; --tier-text: #166534; }
+.summary-highlight-box[data-tier="moderate"] { --tier-bg: #fffbeb; --tier-border: #fcd34d; --tier-strong: #b45309; --tier-text: #78350f; }
+.summary-highlight-box[data-tier="high"] { --tier-bg: #fff1f2; --tier-border: #fda4af; --tier-strong: #be123c; --tier-text: #881337; }
 
 .summary-score-column {
     text-align: center;
-    border-right: 1.5px dashed #86efac;
+    border-right: 1.5px dashed var(--tier-border);
     padding-right: 2rem;
     flex-shrink: 0;
 }
@@ -172,13 +180,13 @@
 .score-large {
     font-size: 2.75rem;
     font-weight: 800;
-    color: #15803d;
+    color: var(--tier-strong);
     line-height: 1;
 }
 
 .score-denom {
     font-size: 1.1rem;
-    color: #4ade80;
+    color: var(--tier-text);
     font-weight: 600;
 }
 
@@ -186,7 +194,7 @@
     font-size: 0.75rem;
     font-weight: 700;
     text-transform: uppercase;
-    color: #166534;
+    color: var(--tier-text);
     margin-top: 0.4rem;
     letter-spacing: 0.04em;
 }
@@ -194,14 +202,14 @@
 .summary-text-column h4 {
     margin: 0 0 0.4rem 0;
     font-size: 1rem;
-    color: #14532d;
+    color: var(--tier-text);
     font-weight: 800;
 }
 
 .summary-text-column p {
     margin: 0;
     font-size: 0.88rem;
-    color: #166534;
+    color: var(--tier-text);
     line-height: 1.55;
 }
 

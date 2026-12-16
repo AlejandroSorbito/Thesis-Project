@@ -91,13 +91,13 @@ document.addEventListener('DOMContentLoaded', async () => {
                 || `https://ui-avatars.com/api/?name=${encodeURIComponent(initialsName)}&background=0038A8&color=fff&size=128`;
         }
 
-        const status = String(profile.verification_status || profile.account_status || profile.status || '').toLowerCase();
-        const flag = String(profile.is_verified || profile.is_approved || profile.verified || '').toLowerCase();
-        const isVerified = ['true', '1', 'yes'].includes(flag) || ['verified', 'approved'].includes(status);
+        // An admin approves each principal account (supabase/principal_approval.sql).
         const badge = document.getElementById('verificationBadge');
         if (badge) {
-            badge.textContent = isVerified ? 'Verified' : 'Pending Admin Verification';
-            badge.className = `status-badge ${isVerified ? 'status-verified' : 'status-pending-verification'}`;
+            const approved = !window.isUnapprovedPrincipal(profile);
+            badge.textContent = approved ? 'Approved' : 'Waiting for approval';
+            badge.className = `status-badge ${approved ? 'status-verified' : 'status-pending-verification'}`;
+            badge.hidden = false;
         }
 
         const reminder = document.getElementById('profileCompletionReminder');

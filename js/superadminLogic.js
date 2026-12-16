@@ -330,7 +330,7 @@ function renderFacultyTable(facultyList) {
             <td>${safe(f.name)}</td>
             <td>${safe(f.grade)}</td>
             <td>${f.model}</td>
-            <td><span class="badge-status-active">Verified</span></td>
+            <td><span class="badge-status-active">Active</span></td>
         </tr>
     `).join('');
 }

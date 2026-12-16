@@ -26,9 +26,11 @@
     const formatDate = (isoDate) => new Date(`${String(isoDate).slice(0, 10)}T00:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
     const dateRange = (start, end) => (start === end ? formatDate(start) : `${formatDate(start)} to ${formatDate(end)}`);
     const dayCount = (start, end) => Math.round((new Date(`${end}T00:00:00`) - new Date(`${start}T00:00:00`)) / 86400000) + 1;
-    const snapshot = (id) => {
-        const text = document.getElementById(id)?.textContent.trim();
-        return text && text !== '—' ? text : null;
+    // The teacher's workload right now, kept with the request so the principal
+    // sees what it was when filed. Worked out by teacherDashboard.js on loading.
+    const currentWorkloadText = () => {
+        const workload = window.dashboardWorkload;
+        return workload?.totalHours ? `${workload.totalHours.toFixed(1)} hrs (${workload.totalJDS.toFixed(1)} WLU)` : null;
     };
 
     // Friendly text for a failed request call.
@@ -129,7 +131,7 @@
             end_date: endDate,
             substitute_id: substituteId || null,
             reason,
-            workload_snapshot: snapshot('modal-current-load')
+            workload_snapshot: currentWorkloadText()
         });
         if (!filed) return false;
 
@@ -386,7 +388,7 @@
                 proposed_assignee_id: assigneeInput?.dataset.id || null,
                 effective_date: effectiveDate,
                 reason: remarks,
-                workload_snapshot: snapshot('modal-current-load')
+                workload_snapshot: currentWorkloadText()
             });
             if (!filed) return;
 

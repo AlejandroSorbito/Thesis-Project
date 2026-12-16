@@ -56,13 +56,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         document.getElementById('display-department-pill').innerText = profile.department || "No Department";
         document.getElementById('display-advisory-pill').innerText = profile.advisory_class || "No Advisory";
 
-        const verificationStatus = String(profile.verification_status || profile.account_status || profile.status || '').toLowerCase();
-        const verificationFlag = String(profile.is_verified || profile.is_approved || profile.verified || '').toLowerCase();
-        const isVerified = ['true', '1', 'yes'].includes(verificationFlag) || ['verified', 'approved'].includes(verificationStatus);
-        const verificationBadge = document.getElementById('verificationBadge');
-        verificationBadge.textContent = isVerified ? 'Verified' : 'Pending Admin Verification';
-        verificationBadge.className = `status-badge ${isVerified ? 'status-verified' : 'status-pending-verification'}`;
-
         const requiredHrFields = [
             profile.deped_employee_id,
             profile.plantilla_item_no,
