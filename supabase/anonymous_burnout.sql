@@ -260,11 +260,13 @@ begin
 end;
 $$;
 
+-- No hours at all means nothing was recorded, so there is no level.
 create or replace function public.workload_level_of(p_wlu numeric)
 returns text
 language sql immutable
 as $$
-    select case when p_wlu > 75 then 'overload'
+    select case when coalesce(p_wlu, 0) = 0 then null
+                when p_wlu > 75 then 'overload'
                 when p_wlu >= 66 then 'maximized'
                 when p_wlu >= 54 then 'high'
                 when p_wlu >= 36 then 'optimal'

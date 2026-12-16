@@ -136,6 +136,7 @@ async function loadPrincipalDashboardData() {
         let highCount = 0;
         let optimalCount = 0;
         let underloadedCount = 0;
+        let noRecordCount = 0; // nothing recorded yet, so their load is unknown
 
         const deptMap = {};
 
@@ -151,15 +152,18 @@ async function loadPrincipalDashboardData() {
             else if (wlu.status === 'MAXIMIZED') maximizedCount++;
             else if (wlu.status === 'HIGH') highCount++;
             else if (wlu.status === 'OPTIMAL') optimalCount++;
-            else underloadedCount++;
+            else if (wlu.status === 'UNDERLOAD') underloadedCount++;
+            else noRecordCount++;
 
             // Department Aggregation (JDS/WLU)
             const deptName = teacher.department || 'General Education';
             if (!deptMap[deptName]) {
                 deptMap[deptName] = { totalWLU: 0, count: 0 };
             }
-            deptMap[deptName].totalWLU += wlu.totalJDS;
-            deptMap[deptName].count += 1;
+            if (wlu.status !== 'NO RECORD') {
+                deptMap[deptName].totalWLU += wlu.totalJDS;
+                deptMap[deptName].count += 1;
+            }
 
             const tCode = teacher.teacher_code || '—';
 
@@ -169,6 +173,7 @@ async function loadPrincipalDashboardData() {
                 fullName: `${teacher.last_name || ''}, ${teacher.first_name || 'Teacher'}`,
                 totalLoadHrs: wlu.totalHours,
                 totalJDS: wlu.totalJDS,
+                teachingHours: wlu.teachingHours,
                 status: wlu.status
             };
         });
@@ -185,7 +190,8 @@ async function loadPrincipalDashboardData() {
             optimalCount: optimalCount,
             highCount: highCount,
             maximizedCount: maximizedCount,
-            overloadedCount: overloadedCount
+            overloadedCount: overloadedCount,
+            noRecordCount: noRecordCount
         });
 
         // Burnout assessment summary cards
@@ -226,6 +232,15 @@ function updatePrincipalSummaryCards(metrics) {
     if (optimalEl) optimalEl.innerText = optimal;
     if (maximizedEl) maximizedEl.innerText = highAndMax;
     if (overloadedEl) overloadedEl.innerText = overloaded;
+
+    const noRecord = metrics.noRecordCount || 0;
+    const noRecordNote = document.getElementById('workloadNoRecordNote');
+    if (noRecordNote) {
+        noRecordNote.hidden = !noRecord;
+        document.getElementById('workloadNoRecordText').textContent = noRecord === 1
+            ? '1 teacher has no workload record for this school year yet, so they are not counted in any card below.'
+            : `${noRecord} teachers have no workload record for this school year yet, so they are not counted in any card below.`;
+    }
 
     // Fallback Target by CSS Card Classes
     const cardInfoNum = document.querySelector('.risk-card--info .risk-card-number');
@@ -385,6 +400,14 @@ function renderDepartmentTracker(deptMap) {
         html += `<p style="font-size: 0.85rem; color: #64748b;">No department records found.</p>`;
     } else {
         deptEntries.forEach(([dept, data]) => {
+            if (!data.count) {
+                html += `
+                <div class="dept-row" style="margin-bottom: 0.85rem; display: flex; justify-content: space-between; font-size: 0.82rem;">
+                    <span class="dept-name" style="font-weight: 600; color: #334155;">${escapeDashboardHtml(dept)}</span>
+                    <span class="dept-score" style="color: #64748b;">No records yet</span>
+                </div>`;
+                return;
+            }
             const avgWLU = parseFloat((data.totalWLU / data.count).toFixed(1));
             const level = window.workloadLevel(avgWLU);
             const statusText = level.label;
@@ -479,8 +502,9 @@ function buildReallocationPlan(teachers) {
         .filter((t) => t.totalJDS > OVERLOAD_WLU)
         .map((t) => ({ teacher: t, projected: t.totalJDS }))
         .sort((a, b) => b.projected - a.projected);
-    const underloaded = teachers.filter((t) => t.totalJDS < 36);
-    const recipients = underloaded.map((t) => ({ teacher: t, projected: t.totalJDS }));
+    const underloaded = teachers.filter((t) => t.status === 'UNDERLOAD');
+    // Without teaching hours on record, how busy a teacher really is isn't known.
+    const recipients = underloaded.filter((t) => t.teachingHours > 0).map((t) => ({ teacher: t, projected: t.totalJDS }));
 
     const suggestions = [];
     donors.forEach((donor) => {
@@ -530,7 +554,7 @@ function renderReallocationPlan(teachers) {
         if (overloadedCount === 0) intro.textContent = 'No teacher is above 75 WLU this school year, so no reallocation is needed.';
         else if (suggestions.length === 0) intro.textContent = underloadedCount === 0
             ? 'Some teachers are overloaded, but no underloaded teacher is available to take on their ancillary duties.'
-            : 'Some teachers are overloaded, but none of their recorded ancillary duties fit within an underloaded teacher\'s capacity (up to 54 WLU).';
+            : 'Some teachers are overloaded, but none of their recorded ancillary duties fit within an underloaded teacher\'s capacity (up to 54 WLU). Teachers who have no class program on record are not suggested.';
         else intro.textContent = 'Each row moves one ancillary duty from an overloaded teacher (above 75 WLU) to an underloaded teacher (below 36 WLU), without pushing the receiving teacher past 54 WLU. Nothing changes until you press Apply; both teachers are then notified.';
     }
 
@@ -794,7 +818,8 @@ function renderPrincipalFacultyTable(teachers) {
                     MAXIMIZED: ['high', 'Maximized'],
                     HIGH: ['high', 'High'],
                     OPTIMAL: ['optimal', 'Optimal'],
-                    UNDERLOAD: ['underload', 'Underload']
+                    UNDERLOAD: ['underload', 'Underload'],
+                    'NO RECORD': ['neutral', 'No record yet']
                 }[teacher.status] || ['neutral', teacher.status || 'Unknown'];
                 const statusBadge = `<span class="wl-badge wl-badge--${badge[0]}">${escapeDashboardHtml(badge[1])}</span>`;
 
@@ -830,8 +855,8 @@ function renderPrincipalFacultyTable(teachers) {
             card.innerHTML = `
                 <div class="esf-header" style="margin-bottom: 1rem;">
                     <div>
-                        <div class="esf-name" style="font-weight: 600; font-size: 1.1rem;">${teacher.fullName}</div>
-                        <div class="esf-role" style="color: #64748b; font-size: 0.9rem;">${department}</div>
+                        <div class="esf-name" style="font-weight: 600; font-size: 1.1rem;">${escapeDashboardHtml(teacher.fullName)}</div>
+                        <div class="esf-role" style="color: #64748b; font-size: 0.9rem;">${escapeDashboardHtml(department)}</div>
                         <div style="margin-top: 0.5rem; font-size: 0.85rem;">
                             <strong>Job Demand Score:</strong> ${teacher.totalJDS} WLU
                         </div>

@@ -99,7 +99,7 @@ async function loadFacultyDirectory() {
 
             card.innerHTML = `
                 <div class="faculty-avatar-wrapper">
-                    <div class="faculty-avatar ${colorClass}">${initials}</div>
+                    <div class="faculty-avatar ${colorClass}">${esc(initials)}</div>
                     <span class="status-indicator online" title="Status: Active"></span>
                 </div>
                 <div class="faculty-info">

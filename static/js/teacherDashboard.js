@@ -659,8 +659,8 @@ async function applyExtractedProgramToDashboard(data) {
             timetableBody.innerHTML = '';
             const teaches = window.taughtSubjectFilter(data);
             const dayCell = (value) => (window.isTeachingSubject(value) && !teaches(value)
-                ? `<td class="not-taught-cell" title="Taught by another teacher">${value}</td>`
-                : `<td>${value || ''}</td>`);
+                ? `<td class="not-taught-cell" title="Taught by another teacher">${escapeHtml(value)}</td>`
+                : `<td>${escapeHtml(value)}</td>`);
             data.scheduleMatrix.forEach(row => {
                 const tr = document.createElement('tr');
                 const isRecess = (row.mon || '').toLowerCase().includes('recess');
@@ -668,7 +668,7 @@ async function applyExtractedProgramToDashboard(data) {
                     tr.className = 'homeroom-row';
                 }
                 tr.innerHTML = `
-                    <td class="time-col"><strong>${row.time || ''}</strong></td>
+                    <td class="time-col"><strong>${escapeHtml(row.time)}</strong></td>
                     ${['mon', 'tue', 'wed', 'thu', 'fri'].map((day) => dayCell(row[day])).join('')}
                 `;
                 timetableBody.appendChild(tr);
@@ -807,10 +807,10 @@ function renderWorkloadFromClassProgram(data) {
 
         return `
             <tr>
-                <td><strong>${item.name}</strong></td>
-                <td>${section}</td>
+                <td><strong>${escapeHtml(item.name)}</strong></td>
+                <td>${escapeHtml(section)}</td>
                 <td>${daysStr}</td>
-                <td>${item.time || '-'}</td>
+                <td>${escapeHtml(item.time || '-')}</td>
                 <td><span class="badge" style="background:#e0f2fe; color:#0369a1; padding:2px 8px; border-radius:4px; font-size:0.8rem;">Teaching</span></td>
                 <td>${hoursStr}</td>
                 <td><span class="status-badge status-confirmed"><i class="fas fa-check"></i> Assigned</span></td>
@@ -1534,8 +1534,8 @@ function renderOfficialWorkloadTable(teachingLoads, ancillaryDuties, pendingReal
         const hours = (load.minutes_per_week / 60).toFixed(1);
         const tr = document.createElement('tr');
         tr.innerHTML = `
-            <td><strong>${load.subject_category}</strong></td>
-            <td>${load.grade_level || 'Grade Level'}</td>
+            <td><strong>${escapeHtml(load.subject_category)}</strong></td>
+            <td>${escapeHtml(load.grade_level || 'Grade Level')}</td>
             <td>MON-FRI</td>
             <td>${load.minutes_per_week} mins/wk</td>
             <td><span class="badge" style="background:#e0f2fe; color:#0369a1; padding:2px 8px; border-radius:4px; font-size:0.8rem;">Teaching</span></td>
@@ -1556,7 +1556,7 @@ function renderOfficialWorkloadTable(teachingLoads, ancillaryDuties, pendingReal
             : '<span class="status-badge status-confirmed"><i class="fas fa-check"></i> Assigned</span>';
         const tr = document.createElement('tr');
         tr.innerHTML = `
-            <td><strong>${duty.duty_title}</strong></td>
+            <td><strong>${escapeHtml(duty.duty_title)}</strong></td>
             <td>School Wide</td>
             <td>-</td>
             <td>-</td>

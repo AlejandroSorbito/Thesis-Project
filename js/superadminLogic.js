@@ -51,6 +51,9 @@ let currentLiveFaculty = [];
 let facultyLoadFailed = false;
 let schoolLoadId = 0; // counts school switches, so a slow answer for an earlier school is ignored
 
+// Names, grades and school details are typed by people, so they are escaped.
+const safe = (value) => String(value ?? '').replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
+
 function setPrincipalNote(text, missing = false) {
     const note = document.getElementById('currentSchoolPrincipalNote');
     if (!note) return;
@@ -132,9 +135,9 @@ function renderManagedSchools() {
 
     schoolsTable.innerHTML = Object.values(schoolData).map(school => `
         <tr>
-            <td><strong>${school.code}</strong> — ${school.fullName}</td>
-            <td>${school.schoolId}</td>
-            <td>${school.location.split(',')[0]}</td>
+            <td><strong>${safe(school.code)}</strong> — ${safe(school.fullName)}</td>
+            <td>${safe(school.schoolId)}</td>
+            <td>${safe(school.location.split(',')[0])}</td>
             <td><span class="badge-status-active">Managed</span></td>
         </tr>
     `).join('');
@@ -321,8 +324,6 @@ function renderFacultyTable(facultyList) {
         return;
     }
 
-    // People type their own names and grades, so escape them.
-    const safe = (value) => String(value ?? '').replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
     facTable.innerHTML = facultyList.map(f => `
         <tr>
             <td><strong>${safe(f.code)}</strong></td>

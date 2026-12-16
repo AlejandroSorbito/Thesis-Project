@@ -112,7 +112,9 @@ window.calculateWLUDetails = function(teacherProfile) {
     let tierKey = 'optimal';
     let statusClass = 'text-success';
 
-    if (totalJDS > 75) { status = 'OVERLOAD'; tierKey = 'overload'; statusClass = 'text-danger'; }
+    // No teaching or duty hours at all means nothing was recorded, not a light load.
+    if (totalHours === 0) { status = 'NO RECORD'; tierKey = 'norecord'; statusClass = 'text-muted'; }
+    else if (totalJDS > 75) { status = 'OVERLOAD'; tierKey = 'overload'; statusClass = 'text-danger'; }
     else if (totalJDS >= 66) { status = 'MAXIMIZED'; tierKey = 'high'; statusClass = 'text-warning'; }
     else if (totalJDS >= 54) { status = 'HIGH'; tierKey = 'high'; statusClass = 'text-warning'; }
     else if (totalJDS >= 36) { status = 'OPTIMAL'; tierKey = 'optimal'; statusClass = 'text-success'; }

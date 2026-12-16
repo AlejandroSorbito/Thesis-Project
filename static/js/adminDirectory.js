@@ -28,7 +28,8 @@ const STATUS_BADGES = {
     MAXIMIZED: 'badge-orange',
     HIGH: 'badge-orange',
     OPTIMAL: 'badge-green',
-    UNDERLOAD: 'badge-sky'
+    UNDERLOAD: 'badge-sky',
+    'NO RECORD': 'badge-muted'
 };
 
 let directoryPeople = [];
@@ -187,6 +188,21 @@ function fillSchoolChoices(current) {
     select.value = current || '';
 }
 
+// Teachers type their employment status and attainment freely, so a saved value
+// may not be one of the list's choices. It is added as its own choice, so that
+// opening and saving never clears it.
+function setFieldValue(field, value) {
+    if (field.tagName === 'SELECT') {
+        field.querySelectorAll('[data-saved-value]').forEach((option) => option.remove());
+        if (value && ![...field.options].some((option) => option.value === value)) {
+            const option = new Option(value, value);
+            option.dataset.savedValue = '';
+            field.add(option);
+        }
+    }
+    field.value = value;
+}
+
 function openEditor(id) {
     const person = directoryPeople.find((item) => item.id === id);
     if (!person) return false;
@@ -194,7 +210,7 @@ function openEditor(id) {
 
     Object.entries(EDIT_TEXT_FIELDS).forEach(([fieldId, column]) => {
         const field = byId(fieldId);
-        if (field) field.value = person[column] ?? '';
+        if (field) setFieldValue(field, person[column] ?? '');
     });
     byId('editYearStarted').value = window.yearStartedInputValue(person);
     byId('editTeacherCode').value = person.teacher_code || 'Not assigned';
@@ -243,6 +259,22 @@ async function saveEditor() {
         `Move ${displayName(person)} from ${currentSchool || 'no school'} to ${updates.school}? ` +
         'They will then appear to that school\'s principal instead.'
     )) {
+        return;
+    }
+
+    // Send only what was changed here, so newer details the teacher saved in the
+    // meantime are kept.
+    const shownYear = window.yearStartedInputValue(person);
+    const yearChanged = String(yearStarted.year ?? '') !== String(shownYear ?? '');
+    Object.keys(updates).forEach((column) => {
+        const changed = ['year_started', 'years_in_service'].includes(column)
+            ? yearChanged
+            : (updates[column] || '') !== String(person[column] ?? '').trim();
+        if (!changed) delete updates[column];
+    });
+    if (!Object.keys(updates).length) {
+        closeEditor();
+        await window.showMessage('Nothing was changed.');
         return;
     }
 

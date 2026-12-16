@@ -56,6 +56,15 @@
         return el('span', `wl-badge wl-badge--${level.badge}`, level.label);
     }
 
+    // Without teaching hours on record, how busy a teacher really is isn't known.
+    const loadIsKnown = (teacher) => (teacher?.teachingHours || 0) > 0;
+
+    function currentBadge(teacher) {
+        return teacher.status === 'NO RECORD'
+            ? el('span', 'wl-badge wl-badge--neutral', 'No record yet')
+            : badge(teacher.totalJDS || 0);
+    }
+
     function impactLine(label, before, after) {
         const line = el('div', 'request-impact-line');
         line.appendChild(el('span', 'request-impact-name', label));
@@ -84,6 +93,7 @@
             const after = (receiver.totalJDS || 0) + wlu;
             container.appendChild(impactLine(nameOf(moveTo), receiver.totalJDS || 0, after));
             if (after > 75) container.appendChild(el('p', 'request-impact-warn', `${nameOf(moveTo)} would be overloaded (above 75 WLU). Consider someone else.`));
+            else if (!loadIsKnown(receiver)) container.appendChild(el('p', 'request-impact-warn', `${nameOf(moveTo)} has no class program on record, so their real workload may be higher than shown.`));
         }
     }
 
@@ -133,7 +143,7 @@
         if (teacher) {
             const current = el('p', 'request-current');
             current.appendChild(document.createTextNode(`Current workload this school year: ${(teacher.totalJDS || 0).toFixed(1)} WLU `));
-            current.appendChild(badge(teacher.totalJDS || 0));
+            current.appendChild(currentBadge(teacher));
             const link = el('a', 'request-report-link', 'Open workload report');
             link.href = `workload_report.html?id=${encodeURIComponent(request.teacher_id)}`;
             current.appendChild(document.createTextNode(' · '));
@@ -162,13 +172,15 @@
             moveSelect.appendChild(new Option('Do not move it (approve the request only)', NO_MOVE));
             [...teachersById.values()]
                 .filter((t) => t.id !== request.teacher_id)
-                .sort((a, b) => (a.totalJDS || 0) - (b.totalJDS || 0))
+                .sort((a, b) => loadIsKnown(b) - loadIsKnown(a) || (a.totalJDS || 0) - (b.totalJDS || 0))
                 .forEach((t) => {
-                    const level = window.workloadLevel(t.totalJDS || 0);
-                    moveSelect.appendChild(new Option(`${nameOf(t.id)} · ${(t.totalJDS || 0).toFixed(1)} WLU (${level.label})`, t.id));
+                    const load = loadIsKnown(t)
+                        ? `${(t.totalJDS || 0).toFixed(1)} WLU (${window.workloadLevel(t.totalJDS || 0).label})`
+                        : 'no class program on record';
+                    moveSelect.appendChild(new Option(`${nameOf(t.id)} · ${load}`, t.id));
                 });
             const proposed = request.proposed_assignee_id && teachersById.has(request.proposed_assignee_id) ? request.proposed_assignee_id : null;
-            const lightest = [...moveSelect.options].find((o) => o.value && o.value !== request.teacher_id);
+            const lightest = [...moveSelect.options].find((o) => loadIsKnown(teachersById.get(o.value)));
             moveSelect.value = proposed || (dutyWlu(request) && lightest ? lightest.value : NO_MOVE);
             form.appendChild(label);
             form.appendChild(moveSelect);

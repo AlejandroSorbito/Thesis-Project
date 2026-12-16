@@ -102,18 +102,18 @@ async function loadReport() {
     setText('subtotalAncillaryLoad', `${hours(wlu.ancillaryHours + wlu.assignmentHours)}/wk`);
 
     const findings = [];
-    if (wlu.teachingHours > TEACHING_LIMIT_HOURS) {
+    const noRecord = wlu.tierKey === 'norecord';
+    if (noRecord) {
+        findings.push({ ok: false, text: `No workload has been recorded for this teacher for SY ${schoolYear}, so the limits cannot be checked yet.` });
+    } else if (wlu.teachingHours > TEACHING_LIMIT_HOURS) {
         findings.push({ ok: false, text: `Teaching load is ${hours(wlu.teachingHours - TEACHING_LIMIT_HOURS)} over the 30-hour weekly limit.` });
     } else {
         findings.push({ ok: true, text: `Teaching load (${hours(wlu.teachingHours)}) is within the 30-hour weekly limit.` });
     }
-    if (wlu.totalHours > COMBINED_LIMIT_HOURS) {
+    if (!noRecord && wlu.totalHours > COMBINED_LIMIT_HOURS) {
         findings.push({ ok: false, text: `Combined workload is ${hours(wlu.totalHours - COMBINED_LIMIT_HOURS)} over the 40-hour weekly limit. Consider redistributing ancillary duties.` });
-    } else {
+    } else if (!noRecord) {
         findings.push({ ok: true, text: `Combined workload (${hours(wlu.totalHours)}) is within the 40-hour weekly limit.` });
-    }
-    if (!teachingLoads.length && !duties.length && wlu.totalHours === 0) {
-        findings.push({ ok: false, text: `No workload has been recorded for this teacher for SY ${schoolYear}.` });
     }
     document.getElementById('evaluationList').innerHTML = findings.map((finding) => `
         <li class="${finding.ok ? 'text-success' : 'text-danger'}">
