@@ -155,7 +155,7 @@ async function handleAssessmentSubmit(event) {
         const { data: { session } } = await window.supabaseClient.auth.getSession();
         if (!session) {
             await window.showMessage("Session expired. Please log in again.");
-            window.location.href = "login.html";
+            window.location.href = "../general/login.html";
             return;
         }
 

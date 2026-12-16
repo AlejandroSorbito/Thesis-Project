@@ -1306,17 +1306,19 @@ document.addEventListener('DOMContentLoaded', () => {
         const now = new Date();
         return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     };
+    // Nobody can file these before they happen, so past dates are allowed.
+    const allowsPastDates = (leaveType) => ['Sick Leave', 'Emergency Leave'].includes(leaveType);
     const updateDateConstraints = () => {
         if (!startDate || !endDate) return;
-        const sickLeave = leaveTypeSelect?.value === 'Sick Leave';
-        startDate.min = sickLeave ? '' : localToday();
-        endDate.min = sickLeave ? (startDate.value || '') : (startDate.value > localToday() ? startDate.value : localToday());
+        const pastAllowed = allowsPastDates(leaveTypeSelect?.value);
+        startDate.min = pastAllowed ? '' : localToday();
+        endDate.min = pastAllowed ? (startDate.value || '') : (startDate.value > localToday() ? startDate.value : localToday());
         if (startDate.value && startDate.min && startDate.value < startDate.min) startDate.value = startDate.min;
         if (endDate.value && endDate.min && endDate.value < endDate.min) endDate.value = endDate.min;
         const dateHint = document.getElementById('leaveDateHint');
         if (dateHint) {
-            dateHint.textContent = sickLeave
-                ? 'Sick leave can be filed for past dates when you return to school.'
+            dateHint.textContent = pastAllowed
+                ? 'Sick and emergency leave can be filed for past dates when you return to school.'
                 : 'This leave type must start today or on a future date.';
         }
     };
@@ -1333,9 +1335,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Default dates to today
         const today = localToday();
-        const sickLeave = leaveTypeSelect?.value === 'Sick Leave';
-        if (startDate && (!startDate.value || (!sickLeave && startDate.value < today))) startDate.value = today;
-        if (endDate && (!endDate.value || (!sickLeave && endDate.value < today))) endDate.value = today;
+        const pastAllowed = allowsPastDates(leaveTypeSelect?.value);
+        if (startDate && (!startDate.value || (!pastAllowed && startDate.value < today))) startDate.value = today;
+        if (endDate && (!endDate.value || (!pastAllowed && endDate.value < today))) endDate.value = today;
         updateDateConstraints();
     };
 
@@ -1381,8 +1383,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 await window.showMessage('The end date must be on or after the start date.');
                 return;
             }
-            if (leaveType !== 'Sick Leave' && startDate < today) {
-                await window.showMessage('Vacation and personal leave must start today or on a future date.');
+            if (!allowsPastDates(leaveType) && startDate < today) {
+                await window.showMessage('Only sick and emergency leave can start on a past date. Please choose today or a later date.');
                 return;
             }
             if (!reason) {

@@ -23,6 +23,8 @@ window.ACTIVITY_TYPES = {
     'section.remove': { title: 'Class section removed', category: 'update', icon: 'fa-layer-group' },
     'grades.save': { title: 'Learner grades saved', category: 'submission', icon: 'fa-graduation-cap', important: true },
     'grades.delete': { title: 'Learner grades deleted', category: 'update', icon: 'fa-graduation-cap', important: true },
+    'request.approve': { title: 'Teacher request approved', category: 'update', icon: 'fa-circle-check', important: true },
+    'request.decline': { title: 'Teacher request declined', category: 'update', icon: 'fa-circle-xmark', important: true },
     'reallocation.apply': { title: 'Duty moved to another teacher', category: 'update', icon: 'fa-right-left', important: true },
     'school.edit': { title: 'School details edited', category: 'admin', icon: 'fa-school', important: true },
     'school.create': { title: 'School registered', category: 'admin', icon: 'fa-school', important: true },

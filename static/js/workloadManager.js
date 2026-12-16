@@ -407,11 +407,10 @@ function calculateWSI(data) {
     let afterHoursMins = 0;
 
     const breakKeywords = ['break', 'recess', 'lunch'];
-    // Periods of subjects another teacher takes are not this teacher's teaching
-    // time; with a subject list, a period counts for the days they teach it.
+    // A period counts for the days this teacher teaches it, the same rule as
+    // deriveTeachingLoads: not flag ceremony, vacant periods, empty days or
+    // subjects another teacher takes.
     const teaches = window.taughtSubjectFilter(data);
-    const hasSubjectList = Array.isArray(data.taughtSubjects);
-    const isVacant = (cell) => window.VACANT_KEYWORDS.some((keyword) => String(cell || '').toLowerCase().includes(keyword));
 
     data.scheduleMatrix.forEach(row => {
         const timeObj = parseTimeToMinutes(row.time);
@@ -429,13 +428,9 @@ function calculateWSI(data) {
             breakMins += durationMins;
         } else if (isAfterHours) {
             afterHoursMins += durationMins;
-        } else if (hasSubjectList) {
+        } else {
             const taughtDays = SUBJECT_DAY_KEYS.filter((day) => window.isTeachingSubject(row[day]) && teaches(row[day])).length;
             teachingMins += durationMins * taughtDays / SUBJECT_DAY_KEYS.length;
-        } else {
-            // Vacant periods are not teaching time, on the days they are vacant.
-            const vacantDays = SUBJECT_DAY_KEYS.filter((day) => isVacant(row[day])).length;
-            teachingMins += durationMins * (SUBJECT_DAY_KEYS.length - vacantDays) / SUBJECT_DAY_KEYS.length;
         }
     });
 
