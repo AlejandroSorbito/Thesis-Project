@@ -1715,6 +1715,7 @@ async function loadLatestBurnoutAssessment(userId) {
         showNextAssessmentDue(latest?.created_at, status, window.alertEnabled(userId, 'notifAssessment'));
         if (!latest) return;
         const risk = Number(latest.risk_index);
+        showBurnoutWarning(risk, latest.created_at, userId);
         const riskLevel = { high: 'High', moderate: 'Moderate', low: 'Low' }[window.riskTierFromIndex(risk)];
         const riskIndex = document.getElementById('burnoutRiskIndex');
         if (riskIndex) riskIndex.innerHTML = `${risk.toFixed(0)}<span class="risk-index-max">/100</span>`;
@@ -1724,6 +1725,18 @@ async function loadLatestBurnoutAssessment(userId) {
     } catch (error) {
         console.error('Could not load the latest burnout assessment:', error);
     }
+}
+
+// Notice at the top of the dashboard while the latest assessment is High.
+// Can be turned off on the Settings page.
+function showBurnoutWarning(risk, takenAt, userId) {
+    const notice = document.getElementById('burnoutWarning');
+    if (!notice) return;
+    notice.hidden = window.riskTierFromIndex(risk) !== 'high' || !window.alertEnabled(userId, 'notifBurnout');
+    if (notice.hidden) return;
+    const takenOn = new Date(takenAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+    document.getElementById('burnoutWarningText').textContent =
+        `Your burnout risk was High (${Math.round(risk)}/100) on ${takenOn}. This is not a medical diagnosis. Please consider talking to your principal or someone you trust. You can also ask to move a duty under My Requests.`;
 }
 
 // Once per trimester. Without trimester dates, about one trimester's length.

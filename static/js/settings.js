@@ -310,7 +310,7 @@ function initPasswordChangeForm() {
 }
 
 // ALERTS (static/js/alertPreferences.js)
-const ALERT_IDS = ['notifAssessment', 'notifWorkload', 'notifMessages'];
+const ALERT_IDS = ['notifAssessment', 'notifWorkload', 'notifBurnout', 'notifMessages'];
 let alertUserId = null;
 
 // Each alert is offered only to the roles that get it.

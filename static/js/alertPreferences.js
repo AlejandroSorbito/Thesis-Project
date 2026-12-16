@@ -3,6 +3,7 @@
 //
 //   notifAssessment  the "assessment due" pop-up on the teacher dashboard
 //   notifWorkload    the high-workload notice on the teacher dashboard
+//   notifBurnout     the high burnout risk notice on the teacher dashboard
 //   notifMessages    the unread count beside Messages on the dashboards
 
 (function () {

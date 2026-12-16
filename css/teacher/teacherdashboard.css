@@ -244,6 +244,7 @@
 .workload-pill { color: #64748b; font-weight: 600; border-left: 1px solid #cbd5e1; padding-left: 1.5rem; }
 .workload-warning { display: flex; align-items: center; gap: 0.6rem; margin: 0 0 1.25rem; padding: 0.75rem 1rem; border: 1px solid #fecaca; border-left: 4px solid #C8102E; border-radius: 8px; background: #fef2f2; color: #991b1b; font-size: 0.88rem; }
 .workload-warning[hidden] { display: none; }
+.workload-warning a { color: inherit; font-weight: 700; text-decoration: underline; }
 .workload-pill--underload { color: #0369a1; }
 .workload-pill--optimal { color: #059669; }
 .workload-pill--high, .workload-pill--maximized { color: #d97706; }
